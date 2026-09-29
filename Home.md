@@ -8,10 +8,13 @@ content. The repo itself is [enumeratio/enumeratio](https://github.com/enumerati
 
 ## Where to start
 
-- **[[Roadmap]]** — open projects and open questions, by area, each with a one-line
-  status. Start here for "what's next."
-- **[[Lanes]]** — how coordinators and subagents divide up parallel work, land it through
-  pull requests, and keep a shared ledger.
+- **Project** (sidebar): how the project runs.
+  - **[[Roadmap]]**: open projects and open questions, by area, each with a one-line
+    status. Start here for "what's next."
+  - **[[Contributing]]**: the toolchain, the names, where a change goes, and what it has to
+    pass before it lands.
+  - **[[Lanes]]**: how coordinators and subagents divide up parallel work, land it through
+    pull requests, and keep a shared ledger.
 - **Design** (sidebar) — the settled design docs: how the symbol catalogue, the notatio
   layer, packaging, naming and the toolchain fit together. Each doc's own `Status:` line
   is the authority on how settled it is.

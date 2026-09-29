@@ -1,9 +1,8 @@
 **[[Home]]**
 
-**Roadmap**
+**Project**
 - [[Roadmap]]
-
-**Lanes**
+- [[Contributing]]
 - [[Lanes]]
 
 **Design**
