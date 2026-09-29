@@ -15,16 +15,15 @@ content. The repo itself is [enumeratio/enumeratio](https://github.com/enumerati
     pass before it lands.
   - **[[Lanes]]**: how coordinators and subagents divide up parallel work, land it through
     pull requests, and keep a shared ledger.
-- **Design** (sidebar) — the settled design docs: how the symbol catalogue, the notatio
-  layer, packaging, naming and the toolchain fit together. Each doc's own `Status:` line
-  is the authority on how settled it is.
-- **Speculative design** (sidebar) — open proposals and thinking-in-progress. Nothing in
-  this group is committed; several pages are literally split-off "open questions" sections
-  from a design doc.
-- **Archive & surveys** (sidebar) — content carried over from the project's earlier,
-  Postgres-era incarnation: ecosystem surveys (Sage, Rust, Haskell, Lean mathlib4) and a
-  handful of ideas that were never built there either and are still open here. Each page
-  says what's changed since.
+- **[[Design]]** (sidebar): the index of every design page.
+  - **Settled** pages say how the symbol catalogue, the notatio layer, packaging, naming and
+    the toolchain fit together; each one's own `Status:` line is the authority on how settled
+    it is.
+  - **Speculative** pages are open proposals and thinking-in-progress; nothing in them is
+    committed, and several are split-off "open questions" sections of a settled page.
+  - **Archive** pages were carried over from the project's earlier, Postgres-era incarnation:
+    ecosystem surveys (Sage, Rust, Haskell, Lean mathlib4) and ideas still open here. Each
+    says what's changed since.
 
 ## What moved here, and what didn't
 

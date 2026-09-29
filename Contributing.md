@@ -35,12 +35,12 @@ vp test
   form of an expression). notatio is not a syntax: the text is Epsil.
 - The line runs by what the word governs. enumeratio owns _meaning_ ("a head", "defined
   as", "evaluates to"); notatio owns _writing and showing_ ("written as", "prints as",
-  InputForm, the `*Form` heads). See [[Syntax-and-Formats|Syntax and Formats]].
+  InputForm, the `*Form` heads). See [[Syntax and Formats|Syntax-and-Formats]].
 - In the reference data, an example's retypeable text form is keyed `epsil`, and `notatio`
   keys its component serialisation, the vdom as Vue/React markup
-  ([[Examples-as-Data|Examples as Data]] §2).
+  ([[Examples as Data|Examples-as-Data]] §2).
 - Symbol names are spelled out, not abbreviated. Package names haven't all caught up; don't
-  rename them in passing (see [[Component-Naming|Component Naming]] for how renames wait).
+  rename them in passing (see [[Component Naming|Component-Naming]] for how renames wait).
 
 ## Where a change goes
 

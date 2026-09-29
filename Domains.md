@@ -4,7 +4,7 @@
 > machinery lives in `@enumeratio/structures` ([[Structures]] § Carriers), and each carrier is
 > declared by the package that owns it ([[Packages]] § Carrier ownership). Combinatorics'
 > `domains/` area keeps only `map.ts`, `laws.ts`, `frontier-maps.ts` and `recursion.ts`, which
-> move out in [[Speculative-Combinatorics-Layering-and-Plausible|the layering plan]]'s steps
+> move out in [[the layering plan|Speculative-Combinatorics-Layering-and-Plausible]]'s steps
 > 6–7. The page below is the design as it stood, kept for its reasoning.
 
 Status: **built, minus the lattice**. `@enumeratio/domains` mints a nominal type per carrier

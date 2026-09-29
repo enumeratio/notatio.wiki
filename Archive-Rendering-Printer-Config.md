@@ -5,7 +5,7 @@
 > Design note settling the **printer-config** model behind a property's presentation. Thesis: how a property is
 > *named* and whether it *links* in a table/Properties cell is not a fixed rendering — it is **config for the printer**
 > that renders that property, alongside the visual axes. Ties the render axes (representation × format × medium ×
-> alphabet, see [[Archive Render Assets|Render-Assets]]) to a broader "printer config" that also covers naming, linking, and the target
+> alphabet, see [[Render Assets|Archive-Render-Assets]]) to a broader "printer config" that also covers naming, linking, and the target
 > **environment**. Unblocks the per-column context menu ([#62](https://github.com/enumeratio/enumeratio/issues/62)).
 
 ## The shift: presenting a property IS printer config
@@ -111,5 +111,5 @@ source, two surfaces.
 - The environment-capability resolution layer (progressive-enhancement engine) — a printer picks the richest form its
   environment supports.
 
-Related: [[Archive Render Assets|Render-Assets]] (figures as data, the render axes + styling hooks), Query-Model (the column IS a
+Related: [[Render Assets|Archive-Render-Assets]] (figures as data, the render axes + styling hooks), Query-Model (the column IS a
 `SELECT` projection; push/replace URL state), Sort-and-Filter.

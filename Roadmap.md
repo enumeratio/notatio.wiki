@@ -75,6 +75,14 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   into TeX today; a reader onto boxes (the symbol table is linear.ts's) would put it on the
   same path as MathML and give us the dialect to control.
 
+- **StandardForm in the terminal, and forms per environment** — idea. The CLI maps
+  `standardform` to InputForm because a terminal can't typeset boxes, but it can do a lot:
+  Unicode, script characters, colour, weight, sometimes a second line. StandardForm there
+  should be an enriched text rendering of the same boxes (OutputForm, plus styling and 2D
+  layout where the terminal allows), and the alias lifted. More generally each form should
+  say what it becomes in each [[Rendering Environments|Rendering-Environments]] environment
+  (web, print, tty, pipe, compact); the forms table on [[Syntax and Formats|Syntax-and-Formats]]
+  is the start of that.
 ## Evaluation & testing infrastructure
 
 - **Controlled evaluation for our own test suites** — idea. An isolated evaluation process
