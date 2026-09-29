@@ -135,6 +135,12 @@ its size and can't convert back to a permutation; our `CycleDecomposition` keeps
 - An option that **changes the result type** has to be visible to overload resolution, which
   compute-engine does by argument types, not option values. Either the option becomes an
   argument type (a marker value), or the head with the option is a different head.
+- **Option keys are never domain names** (the maintainer's ruling). A ring or domain is an
+  option's value, not its key: `FactorInteger(n, Over -> GaussianIntegers)`, not Wolfram's
+  `GaussianIntegers -> True`. A domain name as a key collides with the typed plural of the same
+  name. The Wolfram transpiler still writes Wolfram's spelling, so the oracle rows line up.
+  `Over` is also the live case of the previous point: the factors come back as Gaussian
+  integers.
 - Sizes in types (`permutation<N>`, a length variable in the type) would let a carrier carry
   its size in the type rather than the value; it is proposed upstream (cortex-js #364) and
   undecided.
