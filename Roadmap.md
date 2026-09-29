@@ -96,8 +96,10 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   - **Verification:** the old hand kernels become the reference: exact agreement, and timings
     over sizes spanning orders of magnitude (small in the standard run, large nightly).
   - **Unblocking the compiler:** `["Typed", …]` annotations in definitions, list membership,
-    self-recursion, and our own heads inside a body. Upstream: a `Range` codegen capture bug and
-    `IndexOf` over lazy `Map` (drafted with the CE upstream session).
+    self-recursion, and our own heads inside a body. Upstream (drafted with the CE upstream session): a `Range` codegen
+    capture bug, `IndexOf` answering "not found" for operands it can't see into, and inferring a
+    fold accumulator's type from its init and body (a `Typed` annotation isn't trusted today),
+    which blocks most of what doesn't compile.
 
 - **Controlled evaluation for our own test suites** — idea. An isolated evaluation process
   with per-test `TimeConstraint`/`MemoryConstraint`, the way the oracle scans are already
