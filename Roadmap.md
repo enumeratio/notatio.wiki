@@ -91,8 +91,11 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   - **At run time:** compute-engine's JavaScript compiler, typed from the carrier's shape,
     cached, memoized by value, interpreter as fallback (#422; 10 of 35 map definitions compile
     so far).
-  - **Ahead of time:** a build step emitting plain JS from the Epsil, with the source and a
-    hash beside it and a drift test.
+  - **Ahead of time:** statistics compile at build time into plain JS with each definition's
+    hash (#430; 66 of 84). Maps next. Upstream ask: export the compiled-code runtime helpers.
+  - **Findings so far** (nightly timing table against the hand kernels): linear statistics are
+    within 2–5× (allocation per `Range`/`Filter`; loop fusion would close it), `Inversions` ~40×,
+    and `CycleCount` is super-linear as defined, which is the definition to fix.
   - **Verification:** the old hand kernels become the reference: exact agreement, and timings
     over sizes spanning orders of magnitude (small in the standard run, large nightly).
   - **Unblocking the compiler:** `["Typed", …]` annotations in definitions, list membership,
