@@ -20,6 +20,11 @@ InputForm, see below), so what you type is what you get back.
   or behind the `:latex` pragma for a whole line. **Bare LaTeX is not accepted** — a
   line starting with `\` is an Epsil error. This is deliberate: Epsil is the default,
   and LaTeX is the escape hatch, not the other way round.
+- **AsciiMath** and **MathML** read whole lines behind `:asciimath` / `:mathml` (`-i asciimath`,
+  `-i mathml` on the command line) and import through the registry. They are notation, not
+  a program: they reach an expression through TeX (AsciiMath, by asciimath2tex) or boxes
+  (MathML, `parseMathML`) and compute-engine's LaTeX parser, until MakeExpression reads boxes
+  directly (see [[Roadmap]]).
 - We lean on **Epsil**, not a fork — the goal is compute-engine's syntax as-is.
   Restricting an attribute or cell to one expression is a gate over it, not a new
   grammar.
@@ -93,16 +98,44 @@ attribute as a template iff it parses as an expression and carries a matching
 wildcard. In a plot, the wildcards are the bound parameters and the remaining bare
 symbol is the plot axis.
 
+## Forms: what each one promises (decided 2026-09-29)
+
+A *form* is a way of writing an expression; each one makes a different promise about reading
+it back. Wolfram's names, with our meaning pinned down:
+
+| Form | What it is | Reads back? | Where |
+| --- | --- | --- | --- |
+| **FullForm** | Every head in prefix: MathJSON, or Epsil with no operators (`Add(Power(x, 2), 1)`) | exactly | `:fullform`, the `mathjson` form, oracle traffic |
+| **InputForm** | **Epsil**, one expression, in printable ASCII (a string's contents aside): infix operators where Epsil has them (`x^2 + 1`, `a <= b`, `n!`), calls as `Name(args)`, lists as `[…]`, one canonical spelling | exactly: printer and reader round-trip, tested | the default text everywhere; text/plain on copy; the `epsil` column of the reference data |
+| **StandardForm** | The default display: `makeBoxes` notation, typeset (KaTeX). Unambiguous: a head without notation stays `Head(args)` | yes: copy carries InputForm and a LaTeX compute-engine (and MathLive) reads back | reference cells, notebooks, `<Head>` tags in prose |
+| **TraditionalForm** | Textbook notation (`₂F₁(a, b; c; z)`, implied products, conventional names). May be ambiguous | best effort, through its TeX | asked for explicitly; **TeXForm** is its TeX |
+| **OutputForm** | StandardForm as one line of Unicode text (`x² ≤ π`), boxes' `toText` | no | terminals, outlines, titles, logs, search |
+| **DisplayForm** | Boxes shown as themselves | n/a | a result that is already boxes |
+
+**Epsil is our InputForm.** It already has what Wolfram's InputForm has over FullForm: infix,
+prefix and postfix operators and one linear, retypeable spelling. It is not AsciiMath: every
+head must be spellable exactly, and AsciiMath has no spelling for most of them. A `$…$`
+island is LaTeX inside Epsil, written by hand; the printer never emits one.
+
+**AsciiMath is a format, not a form**: the ASCII text of StandardForm's *notation*
+(`x^2 <= pi`, `sqrt(x)`, `x in RR`, `sum_(n = 1)^oo n^(-2)`), boxes' `toAscii`. It exports what
+it can spell and imports through asciimath2tex; which expressions survive the trip is pinned
+in `packages/formats/tests/asciimath.golden.json` (a binomial doesn't: AsciiMath has none).
+
+**MathML** is the same notation as markup: out through `makeBoxes` → `toMathML`, in through
+`parseMathML` → boxes → an expression.
+
 ## Output forms & the registry
 
 Every output form is a registered **format** (`:formats` lists them, with MIME type
 and import/export capability). Forms: `inputform`, `tex`, `mathjson`, `wolfram`,
-`epsil`, `numpy`, `glsl`, `wgsl`, `js`. The code forms are real compute-engine
-compilation targets. `:mime <type>` is Wolfram's `MIMETypeToFormatList`.
+`epsil`, `asciimath`, `mathml`, `numpy`, `glsl`, `wgsl`, `js`. The code forms are real
+compute-engine compilation targets. `:mime <type>` is Wolfram's `MIMETypeToFormatList`.
 
 The `InputForm` and `Epsil` registry formats share the `serializeEpsil` serializer;
 they differ on import — `InputForm` enforces the single-expression restriction,
-`Epsil` accepts full Epsil.
+`Epsil` accepts full Epsil. `TeX`, `MathML` and `AsciiMath` read and write; the code forms
+only write.
 
 ## Shell escaping (command line)
 

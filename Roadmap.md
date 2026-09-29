@@ -60,10 +60,20 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   and MathJSON map one to one. See [[Speculative Vdom Canonical Form]].
 - **Writing more of the docs in enumeratio's own terms** — idea. Builds on the canonical
   `<Head>` form above. See [[Speculative Docs in Enumeratio]].
-- **Prose through the engine** (BL-8, folds in "notatio prose islands") — designing, out for
-  the maintainer's review. Math written once as notatio (`2^53`) and projected into every text form
-  (pretty inline render, plain-text outline/slug/search/copy). Takes over BL-8 and
-  implements step 4 ("Prose and Markdown") of [[Boxes]]. See [[Speculative Prose Pipeline]].
+- **Prose through the engine** (BL-8, folds in "notatio prose islands") — in flight. Record
+  prose reads into prose boxes and renders with KaTeX at build (#409); every typeset formula,
+  example cells included, is KaTeX, with MathLive only to edit (#416). Next: guides onto the
+  same renderer, holes filled by the page's environment, `<Head>` tags evaluated in prose.
+  See [[Speculative Prose Pipeline]].
+- **MakeExpression: boxes read back as expressions** — idea. MathML and AsciiMath input reach
+  an expression through the boxes' LaTeX and compute-engine's parser (`boxesToExpression` in
+  `@enumeratio/formats`), which loses what LaTeX can't say and trips on notation CE reads
+  differently. A reader from boxes straight to MathJSON (Wolfram's `MakeExpression`, the
+  inverse of `makeBoxes`) replaces that seam, and is exact for our own output wherever the
+  boxes carry their expression. See [[Boxes]].
+- **AsciiMath through boxes** — idea, after MakeExpression. AsciiMath is read by asciimath2tex
+  into TeX today; a reader onto boxes (the symbol table is linear.ts's) would put it on the
+  same path as MathML and give us the dialect to control.
 
 ## Evaluation & testing infrastructure
 
