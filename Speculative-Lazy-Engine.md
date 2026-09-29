@@ -147,10 +147,17 @@ repo:
    in the session worker, never the page's own realm.
 
 **Names.** The catalogue is one global namespace, and a registry mustn't be able to shadow
-it. A registry name is qualified by the registry (`registry/Name`), and a document binds the
-ones it uses up front (`Needs("registry/Name@1.2")`, like Wolfram's `ResourceFunction`); an
-unqualified name that only a registry has is an error that says which import would fix it,
-not a silent fetch. A registry symbol may declare new heads, and add typed overloads once
+it. Two spellings, both from [[Namespaces]] §3: the qualified call, `Resource("registry/Name")(x)`
+(Wolfram's `ResourceFunction`, which compute-engine already evaluates as resolve-then-apply),
+and a document-level binding, `Needs("registry/Name@1.2")`, after which the bare name works.
+An unqualified name only a registry has is an error that says which binding would fix it, not
+a silent fetch.
+
+**Resolve before canonicalising.** Parsed text can name a head nobody has declared yet, and
+compute-engine keeps that repairable only until canonicalisation ([[Namespaces]] §3.2: the
+unary `Foo(3)` is an `InvisibleOperator` before, a `Multiply` after). So the resolver works on
+the non-canonical parse: collect names, load what declares them, then canonicalise. The same
+order applies to local packages, and it's how a `<Head>` tag in prose resolves. A registry symbol may declare new heads, and add typed overloads once
 overloads are data (above), but never widen someone else's head by wrapping it: that's the
 order-dependence problem, imported.
 

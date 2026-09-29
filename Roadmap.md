@@ -151,7 +151,8 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   carrying its own examples and tests). [[Namespaces]] §3 has the `ResourceFunction`
   analysis; [[Speculative Namespaces]] has the lazy-context idea it leads to. Nearly every
   catalog addition, including the combinatorics areas above, is a candidate for the
-  repository rather than core.
+  repository rather than core. The registry side (static index, Epsil definitions as data,
+  pinning, examples as the install check) is designed in [[Lazy Engine|Speculative-Lazy-Engine]] §3.
 - **Collections as pure data** — idea (the maintainer, 2026-09-29). As much of a collection as
   possible — carrier, family, statistics, glyphs, rendering — becomes data in its symbol
   metadata rather than bespoke code per collection. Glyphs and renderers become expressions
