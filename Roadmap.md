@@ -85,6 +85,20 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   is the start of that.
 ## Evaluation & testing infrastructure
 
+- **Epsil definitions everywhere, compiled** — in flight (#415, #422). Every definition
+  (maps now; statistics and collection kernels next) is Epsil; hand-written TypeScript is never
+  an input. Fast paths are the compiler's output:
+  - **At run time:** compute-engine's JavaScript compiler, typed from the carrier's shape,
+    cached, memoized by value, interpreter as fallback (#422; 10 of 35 map definitions compile
+    so far).
+  - **Ahead of time:** a build step emitting plain JS from the Epsil, with the source and a
+    hash beside it and a drift test.
+  - **Verification:** the old hand kernels become the reference: exact agreement, and timings
+    over sizes spanning orders of magnitude (small in the standard run, large nightly).
+  - **Unblocking the compiler:** `["Typed", …]` annotations in definitions, list membership,
+    self-recursion, and our own heads inside a body. Upstream: a `Range` codegen capture bug and
+    `IndexOf` over lazy `Map` (drafted with the CE upstream session).
+
 - **Controlled evaluation for our own test suites** — idea. An isolated evaluation process
   with per-test `TimeConstraint`/`MemoryConstraint`, the way the oracle scans are already
   capped today. See [[Speculative Evaluation]] (note: this doc's own provenance line points
