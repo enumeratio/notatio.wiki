@@ -129,8 +129,9 @@ machinery ([[Structures]] § Carriers). Since [#417](https://github.com/enumerat
   every host.
 - `GlyphKind` isn't wired into the reference engine, since that would make a
   reference ↔ frontend cycle. The roadmap's "Collections as pure data" replaces it.
-- Each owning package declares its carriers' plurals in a separate call, and the reference
-  engine skips that step on purpose (see [[Structures]] § Carriers).
+- `declareCarriers` declares each carrier's plural too. Only `combinatorics` splits that
+  step out, so a plural can't collide with a collection of the same name (see [[Structures]] §
+  Carriers).
 
 ### Tooling
 

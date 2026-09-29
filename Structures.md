@@ -215,12 +215,13 @@ Since [#417](https://github.com/enumeratio/enumeratio/pull/417), `@enumeratio/st
 - Around those sit the extend, representation (`Render`/`ParseAs`), restriction and
   `Compose` pieces.
 
-Each owning package calls these with its own carrier data. **Declaring the plural is a
-separate call per owning package, and that's load-bearing.** A minted plural is typed `set<…>`,
-which breaks its use as a bare option value (`IsPrime(n, GaussianIntegers -> True)`), so the
-reference engine deliberately skips the plural step. Where two packages would mint the same
-plural, a registry settles it. For who owns which carrier, see [[Packages]] § Carrier
-ownership.
+Each owning package calls these with its own carrier data. Since [#420](https://github.com/enumeratio/enumeratio/pull/420),
+`declareCarriers` also declares the plurals and `Element` by default (opt out with
+`{ plurals: false }`), and every engine declares the plurals, the reference engine
+included. Only `combinatorics` still declares them separately: a carrier's plural
+(`Permutations`) can collide with the collection family of the same name, which
+`declareCollections` mints right after. Where two packages would mint the same plural, a
+registry settles it. For who owns which carrier, see [[Packages]] § Carrier ownership.
 
 ## Upstream
 

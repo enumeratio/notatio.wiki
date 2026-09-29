@@ -141,6 +141,13 @@ its size and can't convert back to a permutation; our `CycleDecomposition` keeps
   name. The Wolfram transpiler still writes Wolfram's spelling, so the oracle rows line up.
   `Over` is also the live case of the previous point: the factors come back as Gaussian
   integers.
+  **Built ([#420](https://github.com/enumeratio/enumeratio/pull/420)):** `Over -> R`, with `R` either `Integers` or `GaussianIntegers`,
+  chooses the ring for `IsPrime`, `FactorInteger`, `Divisors`, `DivisorSigma`, `PrimeNu`,
+  `PrimeOmega`, `MoebiusMu` and `IsSquareFree`. The result types needed no new overload,
+  since those signatures were already loosely typed. Dispatch is a table of rings for now.
+  The plan is to replace it with protocols (`UniqueFactorizationMonoid`, `EuclideanDomain`,
+  `NormalizationMonoid`; see [[Structures]]), leaving the call sites alone. Our heads don't
+  accept `GaussianIntegers -> True` as input.
 - Sizes in types (`permutation<N>`, a length variable in the type) would let a carrier carry
   its size in the type rather than the value; it is proposed upstream (cortex-js #364) and
   undecided.
