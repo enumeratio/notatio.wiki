@@ -71,14 +71,48 @@ vp test
 
 ## Tests
 
-- **Golden data, not snapshots**, in `packages/`. Assert against a committed golden JSON file
-  (`expect(actual).toEqual(golden[id])`), regenerated behind an `UPDATE_*` flag, because it's
-  plain data you can review and reuse. A guard test enforces this.
+- **Examples are the snapshots.** A head's expected values are its reference examples
+  (`expected`, `known`, and the generated `examples.values.<system>.tsv`), and a test of what
+  a head evaluates to asserts against them, not a golden file of its own. A case too many to
+  show on the page is a `role: test` example.
+- **Golden JSON only for output that isn't a head's value** (CLI demos, rendered forms,
+  visuals): `expect(actual).toEqual(golden[id])`, regenerated behind an `UPDATE_*` flag. No
+  `toMatchSnapshot` in `packages/`: a guard test forbids it.
+- **Cross-check the routes.** Where a fix can differ by route, the same inputs go through
+  `evaluate()`, `.N()`, the parse route and the compiled code, and agree.
 - **Patches in `upstream/` test the way their upstream does**, snapshots included, so a test
   can go upstream with its code.
 - **Long sweeps run nightly.** A test that samples or enumerates takes a small budget by
   default and its full one under `DEEP_TESTS=1`. Keep the important cases in the standard
   run as fixed examples, not left to the sample. Don't just raise a test timeout.
+
+## Code
+
+Much of this is what compute-engine's maintainer adds to the patches we send (see
+[[Upstreaming]]); we hold our own code to it too.
+
+- **Every route in the same change.** A fix to what a head evaluates to also fixes `.N()`,
+  simplification and each compile target (JavaScript, WGSL). A fact that must hold on
+  several routes lives in one helper they all call, not a copy per route.
+- **Numerics: decline rather than answer wrong.** A kernel that can't vouch for its digits
+  leaves the expression unevaluated: not `NaN` (a floating-point result with no value) and
+  not a sentinel like `0`. Before sending one, check:
+  - convergence needs several consecutive small, decreasing terms and a tail bound, not one
+    small term;
+  - every loop has a cap (shifts, recurrences, retries), and past it the kernel declines;
+  - error targets are relative to the result, and a result is returned only with the digits
+    asked for;
+  - guard radii and accuracy claims are measured on a grid against an oracle (mpmath), and
+    stated as measured;
+  - a float operand gives a float result;
+  - the type handler never claims `real` on a branch cut or at a pole;
+  - past the double range a value is carried scaled, or stays symbolic.
+- **Comments** state the current rule in the present tense, short and next to the code:
+  - cite the formula (DLMF 25.11.1);
+  - give the case that breaks without the code;
+  - a guard threshold is a named constant, commented with the case that needs it.
+
+  No history ("this used to…") and no bare references to a design section.
 
 ## Git
 
@@ -97,19 +131,9 @@ vp test
 
 - **The gate** (`ci.yml`, every push and PR): build the library packages, then `vp check`,
   the per-package tests and the site build.
-- **Production** (`enumeratio.dev`) ships from GitHub Pages on merge to `main`.
-- **Previews.** Every build of every commit also goes up as a Cloudflare Pages preview at
-  `<sha7>.enumeratio.pages.dev`. The PR's sticky preview comment carries the URL; review links
-  go below its first two lines, which each push rewrites. Previews are cleaned up nightly: a
-  closed PR's a day after it closes, untagged ones after 30 days.
-- **Advisory sweeps**, never required checks:
-  - `plausible.yml` samples the collection kernels on every push that touches them, and
-    deeply each night ([[Plausible]]).
-  - `nightly.yml` rescans the oracle lanes against the committed values nightly: Python
-    (mpmath, SymPy), Julia (Nemo, Combinatorics.jl) and Rust. Each lane also runs the oracle
-    Plausible, which resamples the documented examples toward the edges of each domain.
-    Weekly, it rescans Oscar, Mathlib, Sage and Wolfram the same way.
-  - A lane fails when an answered row changes verdict, classification or input, not on a
-    float's printed digits.
-  - Failures file rolling issues labelled `nightly-fixup`. A nightly routine reads them and
-    opens fix PRs, but never merges.
+- **Production** (`enumeratio.dev`) ships from GitHub Pages on merge to `main`; every build
+  also gets a Cloudflare Pages preview at `<sha7>.enumeratio.pages.dev`.
+- **Advisory sweeps** (Plausible, the nightly and weekly oracle rescans) never block a merge;
+  their failures file rolling `nightly-fixup` issues.
+
+The workflows, secrets and artifacts are on [[CI and Deployment|CI-and-Deployment]].

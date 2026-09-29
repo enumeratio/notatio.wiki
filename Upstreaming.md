@@ -656,3 +656,44 @@ code written in our repo, shaped for theirs.
 
 The pull requests themselves are built in a compute-engine checkout beside this repo,
 `~/Playground/@enumeratio/compute-engine`, with the `enumeratio` fork as its push remote.
+
+## 11. Writing a compute-engine PR
+
+Before merging a PR we send, compute-engine's maintainer takes it as the base and pushes a
+review commit onto it. What those commits add is the checklist below; a PR that already does
+it lands as sent. Our own code follows the same rules ([[Contributing]], "Code").
+
+- **Where code goes.** Keep the files the fix touches; don't reorganise. A fact that must
+  hold under `evaluate()`, `.N()` and `simplify()` lives in `boxed-expression/`, and all
+  three import it.
+- **Every lane in the same PR.** The compiled JavaScript target, and the GPU targets where
+  they apply, get the matching fix. Test that the compiled lane agrees with the interpreter.
+- **Tests.**
+  - Jest `describe`/`test`, table-driven with a plain `for` over a typed cases array, and
+    test names that carry the expected value.
+  - Each case goes through `evaluate()`, `.N()`, `.simplify()`, the parse route and a
+    compound argument that reduces to it.
+  - A single-issue fix gets its own file, `test/compute-engine/item-<issue>-<topic>.test.ts`.
+  - Explicit assertions, not snapshots, for anything with a semantic answer.
+- **Numerics.** Apply the checklist in [[Contributing]], "Code". Beyond it, the review
+  passes also ask for:
+  - a result that can't be represented stays symbolic;
+  - the engine's caches (the Bernoulli table, say) are reused rather than recomputed;
+  - the residual limits are recorded in compute-engine's `ROADMAP.md`.
+- **Comments** follow compute-engine's `docs/COMMENTING-GUIDELINES.md`: the current rule in
+  the present tense, a formula reference (DLMF), the case that motivates the code, named
+  guard constants. No history, no bare references to design sections.
+- **CHANGELOG**, in the same commit as the fix, under `## [Unreleased]` → `### Issues
+  Resolved`:
+  - a bold one-line claim about the resulting behaviour;
+  - then concrete before-and-after values;
+  - credit as `(#N, contributed by [enumeratio](https://github.com/enumeratio))`.
+
+  After a rebase, check the entry is still under Unreleased: git slides it under a
+  just-released version heading.
+- **Commit messages.** One long subject in clauses joined by `;`, ending `Fix #N` (closes
+  the issue) or `Part of #N`. The rationale goes in comments and the CHANGELOG, not the body.
+- **CI.** compute-engine's `main` is often red on its own: prettier drift in `lint`,
+  `corpus-pipeline`, and single failing tests. Before fixing a red check on our PR, compare
+  it with the same job on `main`; say nothing about checks that fail there too.
+- **Allow edits by maintainers**, so the review commit can land on our branch.
