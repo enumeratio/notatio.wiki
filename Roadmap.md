@@ -65,6 +65,11 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   example cells included, is KaTeX, with MathLive only to edit (#416). Next: guides onto the
   same renderer, holes filled by the page's environment, `<Head>` tags evaluated in prose.
   See [[Speculative Prose Pipeline]].
+- **A small engine, resolved per expression; a site that pays for what it uses** — designing.
+  An expression's heads, closed over the manifest and their Epsil definitions, name the
+  packages to load, at build and in the browser alike; the site stops preloading the engine on
+  every page and stops re-bundling package sources. Measured: 419 s of the 439 s site build is
+  bundling, and every page preloads 7.2 MB. See [[Lazy Engine|Speculative-Lazy-Engine]].
 - **MakeExpression: boxes read back as expressions** — idea. MathML and AsciiMath input reach
   an expression through the boxes' LaTeX and compute-engine's parser (`boxesToExpression` in
   `@enumeratio/formats`), which loses what LaTeX can't say and trips on notation CE reads

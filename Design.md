@@ -39,6 +39,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Evaluation|Speculative-Evaluation]]
 - [[Graphics and Space|Speculative-Graphics-and-Space]]
 - [[Knots|Speculative-Knots]]
+- [[Lazy Engine|Speculative-Lazy-Engine]]
 - [[Namespaces|Speculative-Namespaces]]
 - [[Numeral Naming|Speculative-Numeral-Naming]]
 - [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]
