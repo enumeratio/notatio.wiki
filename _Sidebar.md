@@ -41,6 +41,7 @@
 - [[Speculative-Knots|Knots]]
 - [[Speculative-Namespaces|Namespaces]]
 - [[Speculative-Numeral-Naming|Numeral Naming]]
+- [[Speculative-Options-Restrictions-and-Orders|Options, Restrictions and Orders]]
 - [[Speculative-Plausible|Plausible]]
 - [[Speculative-Prose-Pipeline|Prose Pipeline]]
 - [[Speculative-Rendering-Environments|Rendering Environments]]

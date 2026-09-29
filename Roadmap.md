@@ -24,6 +24,13 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
 - **Upstream candidates ready to send** — designing. See [[Upstreaming]] §8 for what's ready
   today, each with its reproduction; each draft needs the maintainer's sign-off before posting
   (see [[Lanes]]).
+- **Equality and `SameTest`** — idea. compute-engine has `IsSame` (structural, doesn't
+  evaluate its arguments), `Same` (evaluates, variadic) and `Equal` (compares lists whole,
+  threads a scalar against a list). Wolfram has `SameQ`, `Equal`, and a `SameTest` option
+  (`VerificationTest`, `Union`, `DeleteDuplicates`, `Gather`) taking a binary predicate, used
+  for "within tolerance" and, with a canonical form, "equal up to". Align ours with that, and
+  decide whether a named equivalence or tolerance head (`Almost`?) earns its place. See
+  [[Speculative Options Restrictions and Orders]] §6.
 - **Declaration order is load-bearing** (BL-13) — designing. Which head-overload wins
   currently depends on package declaration order (`declareMaps` vs. `declareDomainPlurals`);
   the fix makes winners explicit via a golden test now, and specificity-based overload
@@ -91,6 +98,11 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   package). See [[Speculative Combinatorics Layering and Plausible]].
 - **`CombinatorialStat`/`CombinatorialMap`: statistics and maps live on their collection**
   — in flight. Signed off; phases 1 and 2 built. See [[Speculative Statistics and Maps]].
+- **Carriers, collections, orders, restrictions and options** — designing. The vocabulary
+  (carrier set, carrier, collection, representation, restriction), orders as first-class
+  (implied or chosen; siblings for distinct orders), grading and filtration, species, and
+  when an option is an option vs a separate carrier. See
+  [[Speculative Options Restrictions and Orders]].
 - **A function repository** — idea. Symbol definitions should keep growing without the core
   packages growing with them — the model is Wolfram's Function Repository
   (`ResourceFunction["Name"]` resolving through a registry to a lazily-loaded definition
@@ -144,7 +156,10 @@ doesn't yet; the catalogue itself came across whole, the gap is behaviour. Full 
   families (hypersimplex, Birkhoff, type-B permutahedron), multi-polytope overlay, guide
   content. [[Legacy Port]] §2.
 - **Combinatorial species** — idea; open decision on whether species become the backbone
-  here or stay an annotation. About thirty readings on `main`-equivalent branches, another
+  here or stay an annotation. Every collection's record should name its species, and ideally
+  species are values in Epsil (+, ·, ∘, derivative, evaluation at a label set, generating
+  functions, cycle indices), with L-species as where a collection's order comes from. See
+  [[Speculative Options Restrictions and Orders]] §5. About thirty readings on `main`-equivalent branches, another
   thirty on an unmerged branch, plus the cycle-index/plethysm machinery and a slow
   definitional-enumerator oracle. [[Legacy Port]] §3.
 - **Collections without kernels** — idea. 184 of 282 catalogued collections have no
