@@ -92,7 +92,7 @@ Side: **e** = enumeratio (meaning: declaring and evaluating, and checking that e
 | `number-theory` | arithmetic    | Past ℤ/m: Gaussian integers, rational reconstruction, Hermite normal form, valuations.                                                                                                                                  | `residues`, `numerals`, `for-compute-engine` |
 | `adeles`        | arithmetic    | Profinite numbers, adèles and idèles over ℚ (port of Hertogh's Sage `adeles`).                                                                                                                                          | `residues`, `numerals`, `number-theory`      |
 | `analytic`      | analysis      | Special functions: Hurwitz zeta and friends.                                                                                                                                                                            | `for-compute-engine`                         |
-| `combinatorics` | combinatorics | Merged `collections` + `domains`, one package, `./collections` and `./domains` subpaths: lazy indexed collections (`Combinations`, `Subsets`, `Tuples`, …) and carrier domains as nominal types with held constructors. | `residues`, `formats`                        |
+| `combinatorics` | combinatorics | Collections and their carriers by area: lazy indexed collections (`Combinations`, `Subsets`, `Tuples`, …), the combinatorial carriers, and a `domains/` area left with the maps and their laws. | `residues`, `formats`, `structures`          |
 | `statistics`    | combinatorics | Combinatorial statistics and maps, defined in Epsil over their carriers.                                                                                                                                                | —                                            |
 | `polytope`      | combinatorics | Polytopes as face posets, with a projection into scene space.                                                                                                                                                           | —                                            |
 | `hypercomplex`  | algebras      | Multicomplex, split, dual and Clifford units as subscripted symbols.                                                                                                                                                    | `structures`                                 |
@@ -109,6 +109,28 @@ Side: **e** = enumeratio (meaning: declaring and evaluating, and checking that e
 
 All are enumeratio. `combinatorics` (its `collections` area) → `formats` is the one edge
 from a symbol package into the interface side.
+
+### Carrier ownership
+
+A carrier is declared by the package that owns it, through `@enumeratio/structures`' carrier
+machinery ([[Structures]] § Carriers). Since [#417](https://github.com/enumeratio/enumeratio/pull/417):
+
+| Package         | Carriers                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `combinatorics` | the combinatorial carriers, by area; FindStat's `FindStatHit` and `DistributionMatchHit` in its `findstat/` area                      |
+| `number-theory` | the Gaussian carriers, `Factorization`/`IntegerFactorization`, `PythagoreanTriple`, `GoldbachPartition`, `CollatzTrajectory`, `ContinuedFraction`, `EgyptianFraction` |
+| `residues`      | `ModularResidue`                                                                                                                      |
+| `numerals`      | `Fraction`, `FractionalNumber`, `RationalNumber`                                                                                      |
+| `hypercomplex`  | `Multicomplex`                                                                                                                        |
+| `frontend`      | `GlyphKind`, for now                                                                                                                  |
+
+- `ContinuedFraction` sits in `number-theory`, not `numerals`, because its constructor
+  overload has to follow `modular`'s widening, and `number-theory` runs after `modular` in
+  every host.
+- `GlyphKind` isn't wired into the reference engine, since that would make a
+  reference ↔ frontend cycle. The roadmap's "Collections as pure data" replaces it.
+- Each owning package declares its carriers' plurals in a separate call, and the reference
+  engine skips that step on purpose (see [[Structures]] § Carriers).
 
 ### Tooling
 

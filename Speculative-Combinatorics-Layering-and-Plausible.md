@@ -134,6 +134,13 @@ below are where the pieces end up once it is carved.
 
 ## 4. Migration
 
+> **Progress, 2026-09-29.** [#408](https://github.com/enumeratio/enumeratio/pull/408) merged the packages (step 2), and
+> [#411](https://github.com/enumeratio/enumeratio/pull/411) added `declareCombinatorics` (step 3). [#417](https://github.com/enumeratio/enumeratio/pull/417) retired `domains`:
+> the carrier machinery went to `@enumeratio/structures`, and each carrier moved to its
+> owning package ([[Packages]] § Carrier ownership). That covers step 4 and the carrier half
+> of step 8. `domains/` keeps only `map.ts`, `laws.ts`, `frontier-maps.ts` and `recursion.ts`,
+> which leave in steps 6–7.
+
 Every step ships on its own. Each one must keep the reference run, the site build and the CLI
 demo goldens green, with only a record's `library` field changing.
 

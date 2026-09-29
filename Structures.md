@@ -200,6 +200,28 @@ a `Ring` -- waits until an algebra's elements have types to dispatch on. Until t
 product (`NonCommutativeMultiply`, `GeometricProduct`, `CircleTimes`) stays a registry of
 products, each declining what isn't its own, in `@enumeratio/structures`.
 
+## Carriers
+
+Since [#417](https://github.com/enumeratio/enumeratio/pull/417), `@enumeratio/structures` owns the generic carrier machinery that
+`domains` used to hold:
+
+- `declareCarriers(ce, carriers)` mints each carrier's nominal type and held constructor.
+- `declareCarrierPlurals` mints the plural type-space name (`Permutations`, `GaussianIntegers`).
+- `declareCarrierElement` wires `Element` over the carriers.
+- `attachConversion` adds a converter as an overload of the target carrier's constructor.
+- `contentsOf` reads a carrier value's contents.
+- The data type is `CarrierDeclaration`, renamed from `Domain`; a deprecated `Domain` alias
+  stays.
+- Around those sit the extend, representation (`Render`/`ParseAs`), restriction and
+  `Compose` pieces.
+
+Each owning package calls these with its own carrier data. **Declaring the plural is a
+separate call per owning package, and that's load-bearing.** A minted plural is typed `set<…>`,
+which breaks its use as a bare option value (`IsPrime(n, GaussianIntegers -> True)`), so the
+reference engine deliberately skips the plural step. Where two packages would mint the same
+plural, a registry settles it. For who owns which carrier, see [[Packages]] § Carrier
+ownership.
+
 ## Upstream
 
 This is the layer compute-engine's protocols were built to carry, and they have no hierarchy

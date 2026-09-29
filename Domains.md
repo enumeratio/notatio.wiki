@@ -1,5 +1,12 @@
 # Design: carrier domains, representations, and the maps between them
 
+> **Retired ([#417](https://github.com/enumeratio/enumeratio/pull/417), 2026-09-29).** `@enumeratio/domains` is gone. The carrier
+> machinery lives in `@enumeratio/structures` ([[Structures]] § Carriers), and each carrier is
+> declared by the package that owns it ([[Packages]] § Carrier ownership). Combinatorics'
+> `domains/` area keeps only `map.ts`, `laws.ts`, `frontier-maps.ts` and `recursion.ts`, which
+> move out in [[Speculative-Combinatorics-Layering-and-Plausible|the layering plan]]'s steps
+> 6–7. The page below is the design as it stood, kept for its reasoning.
+
 Status: **built, minus the lattice**. `@enumeratio/domains` mints a nominal type per carrier
 and declares a held constructor for each ([`declare.ts`](https://github.com/enumeratio/enumeratio/blob/main/packages/symbols/combinatorics/combinatorics/domains/src/declare.ts),
 [`types.ts`](https://github.com/enumeratio/enumeratio/blob/main/packages/symbols/combinatorics/combinatorics/domains/src/types.ts)), so a head declared over `permutation`
