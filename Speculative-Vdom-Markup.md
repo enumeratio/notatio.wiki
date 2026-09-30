@@ -88,9 +88,20 @@ with thin adapters from what produces one:
   children today by their own route; they call the reader instead.
 
 It returns non-canonical MathJSON plus errors (`parseExpression`'s contract), so resolution
-(§3) runs before canonicalisation. It needs no engine: a text run goes through
-`parseExpression`, and a name's parameters and options come from the manifest when there is
-one, else a named attribute is read as an option.
+(§3) runs before canonicalisation. A name's parameters and options come from the manifest
+when there is one, else a named attribute is read as an option.
+
+**The reader is engine-free, and so is anything a page loads eagerly.** The theme may
+statically import only the markup structure (tags, attributes, the tag→head map); Epsil text,
+`$…$` islands, evaluation and reduction load on first render. That keeps compute-engine out
+of the chunk every page preloads (a static import of the Vue wrappers put it there: 5.6 MB;
+without it, 93 KB), checked after a build by `grep -c ComputeEngine` on the theme chunk
+being 0. It matters for the reader because compute-engine's `epsil` subpath is not
+engine-free today: measured on 0.139, `epsil.js` is 191 KB but imports the 2.5 MB chunk
+that holds the engine and its integration rules. So `readMarkup` takes its text parser
+injected (`readMarkup(node, { parseText })`, as `parseExpression` already takes
+`parseLatex`), and the module that supplies `parseExpression` is the lazy import. Upstream
+ask: an `epsil` entry that parses and serialises without the engine.
 
 The printer is its inverse: `markupOf(expr)` emits one spelling (below), and
 `readMarkup(parseMarkup(markupOf(e)))` equals `e` over every reference example, as a test.
