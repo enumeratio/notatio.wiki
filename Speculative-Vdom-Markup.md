@@ -400,21 +400,24 @@ notation) and the reference examples against the last release, and that's the bu
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
 `epsil` entry (§2); later, a lazy record, whose missing field asks a hook, for load-and-resume.
 
-### 4.4 What a library tracks beyond its symbols (proposed)
+### 4.4 Mappings: what a library tracks beyond its symbols (proposed)
 
 Our records carry every system's forms and answers for every head (`examples.values.<system>.tsv`,
 oracle sidecars, crosswalk ids), most of them empty for any one package. A library should say
-what it tracks instead, and publish it in one shape:
+what it tracks instead, and publish it in one shape. Both kinds are **mappings**: a symbol
+mapped to something outside it, either a system that evaluates it (Wolfram, mpmath, Sage:
+checkable, the oracles) or a source that documents it (Wikidata, DLMF, Fungrim, OEIS, FindStat).
 
 - The **contract is JSON under a common JSON Schema** (generated from `@enumeratio/entry`'s
-  types, as the records' schema already is), not our files: per symbol, `implementations.json`
-  (each tracked system's input, output, verdict) and `concepts.json` (ids in the concept
-  sources: Wikidata, DLMF, Fungrim, OEIS, FindStat). How the author keeps the source is theirs;
-  our TSV sidecars are one way, packed into that JSON by `pack-library`.
-- The library's `enumeratio` field names what it tracks: `"implementations": ["wolfram",
-  "mpmath"]`, `"concepts": ["dlmf", "wikidata"]`. That's what the scans and the form collector
-  run for it, so a package no one checks against Sage has no Sage column, and a catalog knows
-  which oracles a library's claims rest on.
+  types, as the records' schema already is), not our files: per symbol, `mappings.json`, each
+  target's entry (a system's input, output and verdict per example; a source's id). How the
+  author keeps the source is theirs; our TSV sidecars are one way, packed into that JSON by
+  `pack-library`.
+- The library's `enumeratio` field names its targets: `"mappings": ["wolfram", "mpmath",
+  "dlmf", "wikidata"]`. That's what the scans and the form collector run for it, so a package
+  no one checks against Sage has no Sage column, and a catalog knows which oracles a library's
+  claims rest on. Whether a target evaluates or documents is the target's, known once, not
+  each library's to say.
 
 Our own packages would declare the same, which trims the columns we keep today.
 
