@@ -43,6 +43,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Namespaces|Speculative-Namespaces]]
 - [[Numeral Naming|Speculative-Numeral-Naming]]
 - [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]
+- [[Overloads as Data|Speculative-Overloads-as-Data]]
 - [[Plausible|Speculative-Plausible]]
 - [[Prose Pipeline|Speculative-Prose-Pipeline]]
 - [[Rendering Environments|Speculative-Rendering-Environments]]

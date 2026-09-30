@@ -1,0 +1,104 @@
+# Overloads as data
+
+> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+
+Status: **speculative** (2026-09-30), for review before any migration. Follows
+[[Lazy Engine|Speculative-Lazy-Engine]] §2: the resolver can only stay small, and declare order
+can only stop mattering, once a package's extension of someone else's head is data rather than
+a wrapper.
+
+## What we do today
+
+A package extends a head it doesn't own in code, in place:
+
+- `wrapOperator(ce, ["Add", …], applies, handler)` captures the head's current `evaluate` and
+  installs one that tries `applies(ops)` first and falls back to what it captured. 278 call
+  sites.
+- `widenSignature(ce, name, signature)` assigns the head a wider signature so boxing lets the
+  new arguments through. 59 call sites.
+
+Both chain by capture, so **declare order is semantics**. Two failures follow, both measured by
+the resolver test (`reference/tests/resolver.test.ts`):
+
+- **Clobbers.** `widenSignature` assigns, so the last package to widen `Fibonacci` decides
+  its signature: adeles' clobbers number-theory's unless number-theory is declared last, though
+  adeles depends on it. modular's `Inverse` does the same to combinatorics' permutation form.
+- **Opacity.** From outside, a wrapper is a closure. The manifest knows a widening exists (a
+  record row with `overrides`), not when it applies, so the resolver has to load every package
+  that widens `Add` for every `Add`: arithmetic pulls in most of the math.
+
+## The observation that makes it tractable
+
+Read the `applies` predicates and most say the same thing: **an operand is one of my
+carriers**. adeles' `Add` applies when an operand's head is `Adele` or `ProfiniteNumber` (and
+not both kinds); residues' when one is `IntegerMod`; hypercomplex's when one is a multivector.
+Those are carrier heads, and carriers are already data (`declareCarriers`, the manifest).
+
+That's the condition the resolver needs: an overload triggered by an `Adele` operand can only
+matter if an `Adele` exists, and only adeles' own heads make one, so it comes along with them.
+What remains are the genuinely general widenings (number-theory's `Fibonacci(1.5)`,
+structures' `Floor(x, m)`), which apply to plain numbers and have to be loaded with the head.
+They're few, and saying so is the point.
+
+## The model
+
+An **overload** is a row, declared once, into a per-head table the engine dispatches from:
+
+```ts
+defineOverload(ce, "Add", {
+  package: "adeles",
+  on: ["Adele"],                 // applies when an operand's head is one of these carriers
+  unless: ["Idele"],             // … and none is one of these
+  arity: { min: 2 },
+  evaluate: (ops) => …,          // may decline with undefined, falling through
+});
+defineOverload(ce, "Fibonacci", {
+  package: "number-theory",
+  signature: "(real, real?) -> any", // general: applies by type, no carrier
+  evaluate: (ops) => …,
+});
+```
+
+- **Dispatch** reads the table, not a chain: overloads whose `on` matches, most specific first;
+  then general overloads whose `signature` matches the operands' types, most specific type
+  first; then the head's native `evaluate`. An overload may decline (`undefined`) and the next
+  one tries. The head's signature is the union of its rows' signatures and the native one,
+  computed, never assigned.
+- **Order is data, not timing.** Specificity decides first. Where two rows would both apply to
+  the same call and neither is more specific, the record's `overrides` says which wins
+  (the manifest already carries it). Anything still ambiguous is an error when the table is
+  built, not whichever package loaded last.
+- **Records say it.** A signature row gains `on` (and `unless`), beside the `type` and
+  `overrides` it has. The manifest carries them, the drift tests check code and record agree,
+  and the resolver reads them: an `on` row doesn't pull its package; a general row does.
+
+`wrapOperator` stays as the escape hatch for a condition no row can state, and each remaining
+use is a flagged exception rather than the default.
+
+## Migration
+
+1. **The table and dispatcher** in `@enumeratio/engine` (`defineOverload`), coexisting with
+   `wrapOperator`: a head that has rows dispatches through them, then through whatever chain it
+   had. No package changes behaviour.
+2. **Pilot on the failures.** `Fibonacci`/`LucasL` (adeles, number-theory) and `Inverse`
+   (combinatorics, modular) become rows; the resolver test's known list loses them. Then the
+   arithmetic chain (`Add`, `Multiply`, `Divide`, `Negate`, `Power` in adeles, numerals,
+   residues, hypercomplex, analytic) with `on` triggers.
+3. **Records and resolver.** `on`/`unless` on signature rows, through the manifest into
+   `packagesFor`. Measured by the same histogram as before: how many libraries the median
+   example needs, which should fall well below 3.
+4. **The rest, by package**, with the resolver test (every head, nightly) as the net: each
+   package's `wrapOperator` sites become rows, and its `widenSignature` calls go away.
+
+## Open
+
+- **Specificity between carriers.** `on: ["Adele"]` against `on: ["ProfiniteNumber"]` with
+  both operands present: adeles resolves this inside one package today (`onlyProfinite`); across
+  packages, `overrides` has to.
+- **Lazy heads.** `Add` and `Multiply` hand a wrapper unevaluated operands, and `wrapOperator`
+  evaluates them once per wrapper. A table evaluates them once per call, which is also a speed
+  win on the hot heads.
+- **Canonicalisation hooks** (`Multiply`'s `InvisibleOperator` seam) are not overloads; they
+  stay global effects the resolver loads by mark.
+- **External registries** ([[Lazy Engine|Speculative-Lazy-Engine]] §3) may add rows, never
+  wrappers: this is what makes that rule enforceable.

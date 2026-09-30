@@ -70,6 +70,11 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   packages to load, at build and in the browser alike; the site stops preloading the engine on
   every page and stops re-bundling package sources. Measured: 419 s of the 439 s site build is
   bundling, and every page preloads 7.2 MB. See [[Lazy Engine|Speculative-Lazy-Engine]].
+- **Overloads as data** — designing, for review. A package's extension of another's head (278
+  `wrapOperator`, 59 `widenSignature` sites) becomes a row in a per-head dispatch table:
+  triggered by a carrier operand (`on: ["Adele"]`) or by type, ordered by specificity and the
+  record's `overrides`, never by declare order. Fixes the resolver's two clobbers and lets
+  arithmetic stop pulling in most of the math. See [[Overloads as Data|Speculative-Overloads-as-Data]].
 - **MakeExpression: boxes read back as expressions** — idea. MathML and AsciiMath input reach
   an expression through the boxes' LaTeX and compute-engine's parser (`boxesToExpression` in
   `@enumeratio/formats`), which loses what LaTeX can't say and trips on notation CE reads
