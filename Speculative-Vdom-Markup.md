@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
-the search path (#449) landed, npm (§4.2) in review; open points at the end. Supersedes
+the search path (#449) and npm (#453) landed, the install check (§4.2) in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -325,9 +325,15 @@ used. Our own packages would publish the same way, which is the dogfood.
 
 Built: `npmRegistry(["@ada/primes@1.0.0", …])` reads exact versions over jsDelivr (the fetch
 is injectable), checks the scope, and serves a definition only if it hashes to its index's
-pin; `scripts/pack-symbols.ts <dir>` writes the index. Not built yet: the install check
-(examples), the generated JavaScript entry, resolving a range or a lock to a version, and
-the system range check.
+pin; `scripts/pack-symbols.ts <dir>` writes the index.
+
+The install check is built too: packing writes each symbol's examples from its record as
+`examples.json` (not part of the pin, so fixing a test doesn't change the symbol), and the
+index counts them. With `check: { engine, mode }`, the resolver runs a definition's examples
+in a scratch engine, its name locked to its pin, before declaring it, once per pin: enforced,
+a failing example refuses it (and whatever depends on it); flagged, it is declared and the
+failures reported. Not built yet: the generated JavaScript entry, resolving a range or a lock
+to a version, and the system range check.
 
 **Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
