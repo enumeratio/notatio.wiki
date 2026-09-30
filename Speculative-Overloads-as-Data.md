@@ -87,6 +87,11 @@ use is a flagged exception rather than the default.
 3. **Records and resolver.** `on`/`unless` on signature rows, through the manifest into
    `packagesFor`. Measured by the same histogram as before: how many libraries the median
    example needs, which should fall well below 3.
+   Landed (#450): census writes `on` only where a package does nothing to the head but add
+   rows, and the resolver skips it only for carriers it declares itself (analytic's rows on
+   compute-engine's `Interval` still count). It also follows canonical forms (`Lb` is `Log`).
+   `Add(1, 2)` went from 7 libraries to 3; the mean example from 3.4 to 2.8; the median stays
+   3, held there by hypercomplex's general rows and analytic's wrappers on the arithmetic heads.
 4. **The rest, by package**, with the resolver test (every head, nightly) as the net: each
    package's `wrapOperator` sites become rows, and its `widenSignature` calls go away.
 
