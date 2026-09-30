@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **speculative**. Nothing here is decided or built.
+Status: **superseded** by [[Speculative Vdom Markup|Speculative-Vdom-Markup]] §2, which folds this in.
 
 The `<Head>` syntax ([[Vdom]]) is the same tree as a MathJSON expression under a
 renaming: heads are tags, arguments are children, options are attributes. For a given

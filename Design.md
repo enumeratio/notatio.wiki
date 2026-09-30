@@ -50,7 +50,8 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Symbol Metadata|Speculative-Symbol-Metadata]]
 - [[Symbols|Speculative-Symbols]]
 - [[Syntax and Formats|Speculative-Syntax-and-Formats]]
-- [[Vdom Canonical Form|Speculative-Vdom-Canonical-Form]]
+- [[Vdom Canonical Form|Speculative-Vdom-Canonical-Form]] (superseded by Vdom Markup)
+- [[Vdom Markup|Speculative-Vdom-Markup]]
 
 ## Archive (from the earlier, Postgres-era enumeratio)
 
