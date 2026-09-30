@@ -103,8 +103,10 @@ use is a flagged exception rather than the default.
    **Paused (2026-09-30).** What's left mostly improves compute-engine's own heads on plain
    input (analytic's numerics, number-theory's Gaussian and real-index cases, structures' order
    on complex numbers and strings, combinatorics' list threading), so as rows they'd still be
-   general and still load their package. A carrier-type trigger for `extendBuiltin` rows was
-   measured at 2 examples and dropped. The remaining conversions buy declare-order
+   general and still load their package. A carrier-type trigger (`types`, #493) moves little
+   today, but it's how an external package extends a common head for a carrier that is a
+   type: the resolver skips such a row only for the package that mints every type it names
+   (`CARRIER_TYPES`, beside `DECLARERS`). The remaining conversions buy declare-order
    independence, not a smaller engine; they wait for a pass that retires `wrapOperator`, which
    needs rows that see operands as written (`N` holds its arguments) and can call the head's
    own handler.
@@ -123,4 +125,8 @@ use is a flagged exception rather than the default.
 - **Canonicalisation hooks** (`Multiply`'s `InvisibleOperator` seam) are not overloads; they
   stay global effects the resolver loads by mark.
 - **External registries** ([[Lazy Engine|Speculative-Lazy-Engine]] §3) may add rows, never
-  wrappers: this is what makes that rule enforceable.
+  wrappers: this is what makes that rule enforceable. A row can only answer or decline, and
+  its conditions (`on`, `symbols`, `types`) are data the host reads before loading anything.
+  New call shapes on an existing head are fine while they're disjoint from what's there;
+  overriding or specialising someone else's case is a different, open question (conflicts,
+  and likely forcing the host to deoptimise, i.e. load everything that could apply).
