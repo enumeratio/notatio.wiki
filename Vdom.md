@@ -1,6 +1,9 @@
 # Design: the AST as a vdom
 
-Status: **landed** (structural tree, frameworks, generics, options; 2026-09-16). Companion to
+Status: **landed** (structural tree, generics, options; 2026-09-16). The Vue and React
+wrappers and `<Notatio>` are gone (#439); the written form of this tree is now FullForm as
+JSX, read and printed by `@enumeratio/formats/markup` ([[Speculative Vdom Markup|Speculative-Vdom-Markup]]).
+The pseudo-Vue spellings below predate it. Companion to
 [components-and-symbols.md](Components-and-Symbols): that note says a symbol and its
 component are the same thing seen from two ends; this one writes out what the tree
 looks like from the component end, so the shape can be judged before anything is built.
@@ -228,7 +231,7 @@ since an expression is self-contained by intent; hand-written markup needs none.
 
 ## Where the lowering lives
 
-Only in the elements. `frontend/vue` and `frontend/react` render `structuralOf` and
+Only in the elements. A host that renders `structuralOf` (`toVNode` over any `h`) does
 nothing else: heads to tags, arguments to children, options to props. A `<Plot>` that
 reaches the DOM with a `<Sin>` inside it is lowered by `<notatio-plot>` when it adopts
 its children (`structure.ts`), and a `<Dynamic>` beside a `<Slider>` reads the slider's
@@ -258,25 +261,21 @@ Two, split along the dependency that matters:
 
 | package                  | what                                                                                                                                                                                                                     | depends on              |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `@enumeratio/frontend`   | the base: `symbols.ts` (head → tag, the lowering), `vdom.ts`, the control contract, the arithmetic of scrubbing and playback, the pure SVG renderers, the shared engine; and the framework glue at `./vue` and `./react` | compute-engine, formats |
+| `@enumeratio/frontend`   | the base: `symbols.ts` (head → tag, the lowering), `vdom.ts`, the control contract, the arithmetic of scrubbing and playback, the pure SVG renderers, the shared engine | compute-engine, formats |
 | `@enumeratio/components` | every `notatio-*` element, the DOM half of the contract (`define.ts`), structural adoption, the frame loops, bindings, styles, popovers, MathLive, xterm                                                                 | frontend, lit, mathlive |
 
-The base has no UI framework and no DOM at import; the CLI draws through it in Node.
-`./vue` and `./react` are subpaths, so they cost nothing unless imported, and `vue` /
-`react` are optional peers: each is `<Notatio expr>` over `structuralOf` and
-`toVNode(h)` plus the generated per-symbol wrappers (`<Slider>`, `<Plot>`,
-`<Binomial>`), sixty lines of glue that name the elements without registering them --
-a page imports `@enumeratio/components` once for that. The vue and react packages of
-the first split (2026-09-16) folded back the same day: they had no dependency of their
-own to justify a package. The lit package stays separate because MathLive and xterm
-are heavy and DOM-only, and a Node consumer must not install them.
+The base has no UI framework and no DOM at import; the CLI draws through it in Node. It
+had Vue and React glue (`./vue`, `./react`: `<Notatio expr>` and generated per-symbol
+wrappers) until #439 removed it: the elements are the component form, and the markup is
+framework-free. The lit package stays separate because MathLive and xterm are heavy and
+DOM-only, and a Node consumer must not install them.
 
 ## Where it is
 
 - `vdom.ts` in the base: `structuralOf(expr)` for the verbatim tree and `toVNode(h)`
-  over it; `vue.ts` and `react.ts` are each a `<Notatio expr>` over those, and
-  `generate.ts` the per-symbol wrapper generator, so both frameworks get `<Slider>`,
-  `<Plot>`, `<Binomial>`.
+  over it, for any framework's `h`.
+- `markup.ts` in `formats`: the tree written as FullForm in JSX, `readMarkup` /
+  `markupOf`, engine-free ([[Speculative Vdom Markup|Speculative-Vdom-Markup]]).
 - `options.ts` in `formats`: `optionsOf` / `withOptions`; `lowerOptions` and
   `VisualSymbol.options` in the base's `symbols.ts`; `primitives.ts` for what `Epilog`
   carries.

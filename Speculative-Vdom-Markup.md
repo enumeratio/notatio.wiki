@@ -2,7 +2,8 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **direction agreed** (2026-09-29); open points at the end. Supersedes
+Status: **direction agreed** (2026-09-29); slice 1 landed (#439), slice 2 in review; open
+points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -28,7 +29,7 @@ the markup, never about which head it is.
 | element children and text tokens, in order | positional arguments |
 | a text run | whitespace-separated tokens, each an atom: a number (`2`, `-1.5`), a symbol (`n`, `NaN`), a string (`"hello"`) |
 | `<NaN/>`, any element with no children | a symbol, the same as the bare token `NaN` |
-| `<Apply><Random/></Apply>` | a call with no arguments: `["Random"]` (compute-engine canonicalises `Apply(Random)` to it; measured) |
+| `<Apply>Random</Apply>` | a call with no arguments: `["Random"]` (compute-engine canonicalises `Apply(Random)` to it; measured). `<Apply><Random/></Apply>` reads the same |
 | `PlotRange="All"` (PascalCase) | a named slot: a trailing `KeyValuePair(PlotRange, All)`, the pair `optionsOf` reads (§1.2) |
 | `Foo` alone | `KeyValuePair(Foo, True)` |
 | `value="…"` (lowercase: reserved) | the element's arguments as Epsil, in place of children (§1.3) |
@@ -50,6 +51,11 @@ whitespace-only runs that contain a line break, but leaves a text run as **one**
 `<Binomial>n 2</Binomial>` has the single child `"n 2"`. Splitting it into tokens is our
 pass, and the only one. Element tags keep their case, and `Stats.Mean` comes through as the
 tag name (both measured with htm).
+
+`<` can't sit in htm's or JSX's text, even inside a string, so a string holding one writes
+it `\u003c` (the printer escapes `<`, `>`, `{`, `}`, `&`, `'` and backticks that way). A
+number keeps its spelling where a JSON number wouldn't (`1e3` is `{ num: "1e3" }`), so a
+round trip is exact.
 
 A childless element can't be told from an empty one: `<Random/>` and `<Random></Random>`
 parse the same (and a formatter rewrites one into the other). So childless is a symbol, and
@@ -122,9 +128,10 @@ interface MarkupNode {
 
 The printer is its inverse: `markupOf(expr)` emits one spelling, and
 `readMarkup(parseMarkup(markupOf(e)))` equals `e` over every reference example, as a test.
-Canonical: tokens for atom arguments, elements for the rest, options as slots in `optionsOf`
-order, `Apply` for nullary calls, heads namespaced where not global (§4). No `value`: that's
-for authors.
+Canonical: tokens for atom arguments, elements for the rest, trailing atom-valued options as
+slots in order (a tree-valued one stays a `KeyValuePair` child), `Apply` for nullary calls and
+heads no tag can spell, heads namespaced where not global (§4). No `value`: that's for
+authors. Over every reference example (6,600-odd), the trip is exact.
 
 The reader reads the **structural** tree only. What a page shows is what evaluation returns
 (boxes, or a component head such as `ComplexPlot`), realized for the environment by the

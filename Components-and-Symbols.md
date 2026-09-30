@@ -1,7 +1,9 @@
 # Design: components and symbols
 
-Status: **landed** (renames, heads, argument map, wrapper generator, `Chart` family head,
-controls — all shipped 2026-09-15; §5–§6a below). Open questions moved to
+Status: **landed** (renames, heads, argument map, `Chart` family head, controls — all
+shipped 2026-09-15; §5–§6a below). The generated Vue and React wrappers (§2, §5 item 4)
+were removed in #439: the elements are the component form, and the markup is FullForm as
+JSX ([[Speculative Vdom Markup|Speculative-Vdom-Markup]]). Open questions moved to
 [[Speculative Components and Symbols]]. The idea: a symbol and its component are
 the same thing seen from two ends. `<Cell>` in a markdown page is the symbol `Cell` as a
 Vue component; `Histogram(data)` in a cell is the same symbol as an expression; the web
@@ -36,6 +38,9 @@ the part component-naming already owns.
   rendered inside `<ClientOnly>` with everything undeclared falling through as attributes.
 
 ## 2. Symbols as Vue components
+
+> **Removed** (#439). Kept for the reasoning; the wrappers drifted from the elements and
+> tied the syntax to two frameworks.
 
 The wrappers are named for the **symbols**: `<Cell>`, `<Plot>`, `<Histogram>`,
 `<Manipulate>` — not `<NotatioPlot>`. Each is a thin convenience over the web component
@@ -192,6 +197,5 @@ symbol -- `Slider`, `VerticalSlider`, `Animator`, `Slider2D`, `IntervalSlider`,
   entries are `Labeled(value, "label")`, since Epsil's `->` is a `KeyValuePair` that
   wants a string key.
 
-The Vue wrappers follow for free: `<Slider>`, `<SetterBar>`, `<Row>`, … are generated
-from the element sources like the rest, and the reference follows a class's attributes
-up its parents (`NotatioAnimator extends NotatioSlider`).
+The reference follows a class's attributes up its parents (`NotatioAnimator extends
+NotatioSlider`).

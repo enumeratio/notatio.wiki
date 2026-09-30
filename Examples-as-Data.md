@@ -97,7 +97,7 @@ Our own forms are implementations too. They are how we write the example, the sa
 | --------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `epsil`                                       | `UPDATE_FORMS=1`      | the standard form: InputForm of `expr` and `expected`, text you can retype                                                |
 | `tex`, `traditional`                          | `UPDATE_FORMS=1`      | TeXForm, and TraditionalForm where it differs from `tex`                                                                  |
-| `notatio`                                     | `UPDATE_FORMS=1`      | the vdom serialisation (`[[Vdom]]`'s structural tree as markup), which drops into Markdown, Vue or MDX as it stands |
+| `notatio`                                     | `UPDATE_FORMS=1`      | the vdom as markup: FullForm written as JSX (`markupOf`, [[Speculative Vdom Markup|Speculative-Vdom-Markup]]), framework-free; `back` where it doesn't read back as the example (none do) |
 | `<system>.in`                                 | `UPDATE_FORMS=1`      | what our transpiler emits — `@enumeratio/wolfram` for Wolfram, `@enumeratio/oracle`'s `MAPPINGS` for the rest             |
 | `<system>.out`, `tex`, `verdict`              | the scan's `--accept` | what that kernel answered. `verdict` is left out when it is `agree`                                                       |
 | `<system>.kind`, `note`, `issue`, `tolerance` | hand                  | the classification of any non-`agree` verdict, and a comparison tolerance where 1e-9 is too tight                         |
