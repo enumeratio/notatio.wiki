@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
-the search path (#449), npm (#453), the install check (#485) and the JS entry (#488) landed, version ranges (§4.2) in review; open points at the end. Supersedes
+the search path (#449), npm (#453), the install check (#485), the JS entry (#488) and version ranges (#505) landed, the system range (§4.2) in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -349,7 +349,15 @@ versions to read, closed over the symbol packages they depend on (a dependency i
 `package.json` has an `enumeratio` field; others are npm's business). Per package, the highest
 version every range asking for it admits (`semver`), one version per package; a locked
 version holds while every range still admits it, and ranges no version meets throw, naming who
-asked. The version list comes from jsDelivr's data API. Not built yet: the system range check.
+asked. The version list comes from jsDelivr's data API.
+
+The system range is checked too. The system is versioned as a whole, by the repository's own
+version (`SYSTEM_VERSION`, 0.0.0 until we release), so a package states the range it was
+written against (`"system": "0.x"`). `lockPackages` chooses the highest version the ranges
+admit whose `system` admits the system's version, and moves a lock that no longer runs;
+`npmRegistry` refuses a package that doesn't. Open: whether the range should live in npm's own
+`engines` (`"engines": { "enumeratio": "0.x" }`), which the registry's metadata carries per
+version, so choosing needn't read each candidate's `package.json`.
 
 **Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
