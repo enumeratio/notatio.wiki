@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
-the search path (#449), npm (#453), the install check (#485), the JS entry (#488) and version ranges (#505) landed, the system range (§4.2) in review; open points at the end. Supersedes
+the search path (#449), npm (#453), the install check (#485), the JS entry (#488) and version ranges (#505) landed, the system range and package hosts (§4.2) in review, versioning (§4.3) proposed; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -267,7 +267,7 @@ writes the bare heads it brings in qualified (`Sq(3)` is `bob.Sq(3)`), symbols u
 returns that expression. A registry serves a namespace's index (`names`) for this; nothing
 else needs one. Aliasing (`ada.Sq` as `AdaSq`) isn't built.
 
-### 4.2 npm as a registry
+### 4.2 Package hosts as registries (npm first)
 
 npm already has most of what a registry needs, and a CDN in front of it:
 
@@ -358,6 +358,38 @@ admit whose `system` admits the system's version, and moves a lock that no longe
 `npmRegistry` refuses a package that doesn't. Open: whether the range should live in npm's own
 `engines` (`"engines": { "enumeratio": "0.x" }`), which the registry's metadata carries per
 version, so choosing needn't read each candidate's `package.json`.
+
+All of this lives in `@enumeratio/manifest/symbol-packages`, so the resolver alone doesn't
+bring `semver`, and reads from a `PackageHost`: npm and GitHub (a repository's tags) over
+jsDelivr today, the namespace being whatever name the host reserves (npm's scope, GitHub's
+owner). GitLab, or a private registry, is another host.
+
+### 4.3 What a version number promises (proposed)
+
+Not settled. Pins make a dependency exact, so semver isn't what keeps a definition correct;
+it's what a range (`^1.2.0`) trusts when it pulls in a newer version. So the bump should be
+**computed**, not declared: `pack-symbols --since <previous>` diffs the package against its
+last published version and refuses a version number smaller than the change needs. The
+surface it diffs, per symbol:
+
+| surface | minor (compatible) | major (breaking) |
+| --- | --- | --- |
+| names | a symbol added | a symbol removed or renamed |
+| signature | a parameter widened, a return narrowed, an optional parameter or overload added (by compute-engine's subtype check) | a parameter narrowed, a return widened, arity reduced, an overload removed |
+| named slots (options, named parameters) | one added | one removed, or its type narrowed |
+| attributes (hold, listable, …) | | any change: it changes what evaluates |
+| notation (LaTeX triggers, serialization) | a trigger added | a trigger removed or rebound (a document stops parsing, or means something else) |
+| behaviour: the previous version's examples | new examples | one of them now fails |
+| system range | widened | narrowed |
+
+Everything else, a body whose pin changed with all of the above intact, is a **patch**.
+Examples are the behavioural contract: the previous version's examples run against the new
+definitions, and one that fails is a break, unless it was `aspirational` (or disagreed with
+its `known`), in which case it's a fix and stays a patch.
+
+The same tool versions the system: diff the manifest (every head's signatures, attributes,
+notation) and the reference examples against the last release, and that's the bump for
+`SYSTEM_VERSION`.
 
 **Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
