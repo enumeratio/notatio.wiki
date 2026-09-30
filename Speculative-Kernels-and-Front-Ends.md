@@ -186,6 +186,23 @@ triggers. Three checks:
 3. interference: each package's example inputs parse the same with only its own entries as
    with everyone's, the check an external package's arrival needs most.
 
+### Formats
+
+Every other syntax an expression is read from or written to (AsciiMath, MathML, Wolfram,
+Python, GLSL, WGSL, JavaScript) is a format, and a format is a package too. Two kinds:
+- **A fixed syntax** (AsciiMath, MathML, Wolfram): the format package owns the whole
+  mapping, a table from head names to spellings (and back), naming the symbols it covers
+  without importing them. A symbol package doesn't claim AsciiMath syntax; AsciiMath defines
+  it.
+- **An open target** (the code forms): what a head compiles to can't be listed up front,
+  so symbol packages contribute their heads' rules to it, registered on the engine as
+  notation is (`registerFormat(ce, "python", rules)`), over compute-engine's own per-target
+  rules. A fixed syntax can take the same hook for the heads its table doesn't cover.
+
+Writing a format needs whatever its rules need: AsciiMath and MathML come off the
+TraditionalForm boxes (no engine), the code forms compile against the engine's definitions
+(so they're written in the kernel and sent back as text).
+
 ## 7. Building on it without notebooks
 
 Much of the use is sites and interfaces that never show a notebook, where someone takes a
