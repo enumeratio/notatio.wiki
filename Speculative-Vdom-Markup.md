@@ -267,7 +267,9 @@ writes the bare heads it brings in qualified (`Sq(3)` is `bob.Sq(3)`), symbols u
 returns that expression. A registry serves a namespace's index (`names`) for this; nothing
 else needs one. Aliasing (`ada.Sq` as `AdaSq`) isn't built.
 
-### 4.2 Package hosts as registries (npm first)
+### 4.2 Libraries, and catalogs of them on package hosts (npm first)
+
+A **library** is a published package of symbols; a registry of libraries is a **catalog**.
 
 npm already has most of what a registry needs, and a CDN in front of it:
 
@@ -289,7 +291,7 @@ the package, so npm is the transport and the index is ours.
 ```json
 {
   "name": "@ada/primes",
-  "keywords": ["enumeratio-symbols"],
+  "keywords": ["enumeratio-library"],
   "enumeratio": { "namespace": "ada", "index": "./symbols/index.json", "system": ">=0.1" },
   "exports": { ".": "./dist/index.js", "./symbols/*": "./symbols/*" },
   "peerDependencies": { "@cortex-js/compute-engine": "*" }
@@ -323,9 +325,9 @@ Epsil can't express) is a code package, loaded only from origins the host trusts
 definitions pin, so installing it installs them; the pins in `index.json` decide what's
 used. Our own packages would publish the same way, which is the dogfood.
 
-Built: `npmRegistry(["@ada/primes@1.0.0", …])` reads exact versions over jsDelivr (the fetch
+Built: `catalog(["@ada/primes@1.0.0", …])` reads exact versions over jsDelivr (the fetch
 is injectable), checks the scope, and serves a definition only if it hashes to its index's
-pin; `scripts/pack-symbols.ts <dir>` writes the index.
+pin; `scripts/pack-library.ts <dir>` writes the index.
 
 The install check is built too: packing writes each symbol's examples from its record as
 `examples.json` (not part of the pin, so fixing a test doesn't change the symbol), and the
@@ -344,7 +346,7 @@ and the list broadcasting even a call of another definition gets) isn't exported
 runtime isn't public: an **upstream ask**, to export it from `compute-engine/compile` so every
 compiled symbol can ship standalone.
 
-Ranges are built too: `lockPackages(["@bob/extra@^2.0.0"], { lock })` returns the exact
+Ranges are built too: `lockLibraries(["@bob/extra@^2.0.0"], { lock })` returns the exact
 versions to read, closed over the symbol packages they depend on (a dependency is one when its
 `package.json` has an `enumeratio` field; others are npm's business). Per package, the highest
 version every range asking for it admits (`semver`), one version per package; a locked
@@ -353,13 +355,13 @@ asked. The version list comes from jsDelivr's data API.
 
 The system range is checked too. The system is versioned as a whole, by the repository's own
 version (`SYSTEM_VERSION`, 0.0.0 until we release), so a package states the range it was
-written against (`"system": "0.x"`). `lockPackages` chooses the highest version the ranges
+written against (`"system": "0.x"`). `lockLibraries` chooses the highest version the ranges
 admit whose `system` admits the system's version, and moves a lock that no longer runs;
-`npmRegistry` refuses a package that doesn't. Open: whether the range should live in npm's own
+the catalog refuses a package that doesn't. Open: whether the range should live in npm's own
 `engines` (`"engines": { "enumeratio": "0.x" }`), which the registry's metadata carries per
 version, so choosing needn't read each candidate's `package.json`.
 
-All of this lives in `@enumeratio/manifest/symbol-packages`, so the resolver alone doesn't
+All of this lives in `@enumeratio/manifest/libraries`, so the resolver alone doesn't
 bring `semver`, and reads from a `PackageHost`: npm and GitHub (a repository's tags) over
 jsDelivr today, the namespace being whatever name the host reserves (npm's scope, GitHub's
 owner). GitLab, or a private registry, is another host.
@@ -368,7 +370,7 @@ owner). GitLab, or a private registry, is another host.
 
 Not settled. Pins make a dependency exact, so semver isn't what keeps a definition correct;
 it's what a range (`^1.2.0`) trusts when it pulls in a newer version. So the bump should be
-**computed**, not declared: `pack-symbols --since <previous>` diffs the package against its
+**computed**, not declared: `pack-library --since <previous>` diffs the package against its
 last published version and refuses a version number smaller than the change needs. The
 surface it diffs, per symbol:
 
@@ -387,6 +389,9 @@ Examples are the behavioural contract: the previous version's examples run again
 definitions, and one that fails is a break, unless it was `aspirational` (or disagreed with
 its `known`), in which case it's a fix and stays a patch.
 
+For now (2026-09-30): a notation change that only changes printing is a **patch**, and
+narrowing the system range is **major**; both are open.
+
 The same tool versions the system: diff the manifest (every head's signatures, attributes,
 notation) and the reference examples against the last release, and that's the bump for
 `SYSTEM_VERSION`.
@@ -394,6 +399,24 @@ notation) and the reference examples against the last release, and that's the bu
 **Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
 `epsil` entry (§2); later, a lazy record, whose missing field asks a hook, for load-and-resume.
+
+### 4.4 What a library tracks beyond its symbols (proposed)
+
+Our records carry every system's forms and answers for every head (`examples.values.<system>.tsv`,
+oracle sidecars, crosswalk ids), most of them empty for any one package. A library should say
+what it tracks instead, and publish it in one shape:
+
+- The **contract is JSON under a common JSON Schema** (generated from `@enumeratio/entry`'s
+  types, as the records' schema already is), not our files: per symbol, `implementations.json`
+  (each tracked system's input, output, verdict) and `concepts.json` (ids in the concept
+  sources: Wikidata, DLMF, Fungrim, OEIS, FindStat). How the author keeps the source is theirs;
+  our TSV sidecars are one way, packed into that JSON by `pack-library`.
+- The library's `enumeratio` field names what it tracks: `"implementations": ["wolfram",
+  "mpmath"]`, `"concepts": ["dlmf", "wikidata"]`. That's what the scans and the form collector
+  run for it, so a package no one checks against Sage has no Sage column, and a catalog knows
+  which oracles a library's claims rest on.
+
+Our own packages would declare the same, which trims the columns we keep today.
 
 ## 5. The `notatio` example column
 
@@ -422,6 +445,15 @@ stays `notatio`. Component stories' `vue` and `react` snippets go, for this one 
    `evaluateMarkup`, namespaces as records, named slots placed at canonicalisation.
 
 ## Open
+
+- **A catalog viewer**, in its own repo: browse a catalog's libraries, their docs and examples,
+  run a library's examples in the reader's browser (the install check, on the page), and
+  optionally contribute the results (browser, system, pass or fail) to shared statistics.
+  Needs its own plan: where results go, what's collected, and consent.
+- **`@enumeratio/catalog`** predates this: the combinatorial catalogue's records plus a first
+  resource registry and search path (`ResourceRegistry`, [[Namespaces]] §8), which
+  `@enumeratio/manifest`'s registry and search path now cover. Fold or retire it, and settle
+  the name, since "catalog" now means a registry of libraries.
 
 - **Named slots vs options** on one head: the signature decides, so a parameter and an option
   can't share a name. A lint over the records holds that.
