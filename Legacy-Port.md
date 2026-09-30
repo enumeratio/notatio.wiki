@@ -136,7 +136,7 @@ order), `auto/notebook-exact-irrationals` (exact algebraic irrationals in output
 - **Counting guides** — `docs/learn/guides/` (permutations, stars and bars, subsets and
   partitions, words and compositions, lattice paths and trees) and
   `docs/learn/explorations/` (bijections, set partitions, subset sum and q-binomials,
-  tableaux, computer science). `web/guide` has no introductory combinatorics.
+  tableaux, computer science). the guides have no introductory combinatorics.
 - **Wiki design pages with no counterpart in `design/`** — Grading, Triangular-Grading,
   Number-Gradings, Sequence-Transforms, Maps-and-Bijections, Function-Properties,
   Family-Parameters-and-Numerals (and branch `design/family-parameter-tier`),
