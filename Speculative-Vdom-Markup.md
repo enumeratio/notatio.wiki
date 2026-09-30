@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
-the search path (#449), npm (#453) and the install check (#485) landed, the JS entry (§4.2) in review; open points at the end. Supersedes
+the search path (#449), npm (#453), the install check (#485) and the JS entry (#488) landed, version ranges (§4.2) in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -342,8 +342,14 @@ self-contained JavaScript is exported as a plain function, and checked against i
 at pack time. Code that needs compute-engine's compiled runtime (`_SYS`: special functions,
 and the list broadcasting even a call of another definition gets) isn't exported, since that
 runtime isn't public: an **upstream ask**, to export it from `compute-engine/compile` so every
-compiled symbol can ship standalone. Not built yet: resolving a range or a lock to a version,
-and the system range check.
+compiled symbol can ship standalone.
+
+Ranges are built too: `lockPackages(["@bob/extra@^2.0.0"], { lock })` returns the exact
+versions to read, closed over the symbol packages they depend on (a dependency is one when its
+`package.json` has an `enumeratio` field; others are npm's business). Per package, the highest
+version every range asking for it admits (`semver`), one version per package; a locked
+version holds while every range still admits it, and ranges no version meets throw, naming who
+asked. The version list comes from jsDelivr's data API. Not built yet: the system range check.
 
 **Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
