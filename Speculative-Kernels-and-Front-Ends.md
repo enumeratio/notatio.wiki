@@ -1,0 +1,201 @@
+# Kernels and front ends
+
+> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+
+Status: **speculative** (2026-09-30). Who owns an expression's code, where it runs, and who
+draws the answer. Follows [[Lazy Engine|Speculative-Lazy-Engine]] (the resolver) and
+[[Overloads as Data|Speculative-Overloads-as-Data]] (which decides when an engine can be
+shared); [[Compute Host|Speculative-Compute-Host]] (`notatio serve`) is one placement of what
+this calls a kernel.
+
+## 1. Where we are
+
+Four engines, and none of them resolves:
+
+- **The page engine** (`frontend/src/engine.ts`): one per page, on the main thread. The theme
+  declares every library into it at startup (`engine-libraries.ts`). It parses LaTeX and
+  Epsil, and evaluates every cell outside a worker module.
+- **Session workers**: one dedicated `Worker` per `<notatio-dynamic-module evaluator="Worker">`,
+  with the same library list. The page parses and sends MathJSON. A `SharedWorker` factory
+  exists and nothing uses it.
+- **The CLI's `Session`**: its own hand-picked subset (combinatorics, statistics, formats).
+- **The reference engine** (build time, Node): one per package, the resolver's only user
+  (its tests).
+
+## 2. Terms
+
+- **Engine**: a compute-engine `ComputeEngine` and the declarations in it: symbol table,
+  canonicaliser, evaluator. A library object: no I/O, no lifecycle, no notion of who asks.
+- **Kernel**: a service holding one or more engines and running them for callers. It owns:
+  - the protocol;
+  - sessions (a scope, history, `Out`: a notebook is a session);
+  - resolution and loading, under the host's policy;
+  - time limits and aborts;
+  - messages;
+  - the requests it sends to a front end.
+
+  Wolfram's kernel is both; we separate them because a kernel may hold several engines.
+- **Host**: the site, the app, the CLI install. It owns:
+  - the library catalogue: what's *available*, *installed* and *enabled by default*;
+  - resolution policy (lazy or eager, pinned versions, registries, who may override);
+  - system defaults (precision, notation, forms);
+  - the capabilities it grants: network and registry fetch, storage, clipboard, time and
+    randomness, GPU, files;
+  - shared caches.
+
+  Everything a host starts inherits its configuration by default.
+- **System**: what the host runs on: a browser and origin, a Node process, Electron, an OS.
+  Tracked as its own record (Wolfram's `$System`, `$OperatingSystem`); the rendering
+  environment ([[Rendering Environments]]) is a front end's slice of it.
+- **Front end**: anything that **updates itself**: it takes input from a user or the system,
+  or messages from a kernel, and redraws. A page is one, and so is a TUI or an app. A printed
+  page isn't, and neither is a build that renders boxes to HTML. A front end needn't be a
+  notebook interface.
+- **Document**: a unit inside a front end with its own evaluator (Wolfram's notebook and its
+  `Evaluator` option; our `<notatio-dynamic-module evaluator=…>`). One front end per page; a
+  page may still talk to several kernels, one per document that needs its own.
+
+Evaluating needs no front end. A build, a pipe or an API call asks a kernel for values and
+boxes and never redraws. A front end adds interactivity to the same outputs where its
+capabilities allow.
+
+## 3. Sharing an engine
+
+A kernel's engine can serve many callers as long as what's declared into it only **adds**:
+- rows ([[Overloads as Data|Speculative-Overloads-as-Data]]);
+- new heads;
+- read-only data;
+
+all disjoint from what's there. Order stops mattering and no caller's answer changes.
+Anything that **overrides, specialises or changes ambient context** makes the engine diverge
+from its prototype, and needs an engine of its own.
+
+That gives two levels:
+
+- **Host-wide.** The host's base configuration, which every kernel it starts shares. It can
+  change, but changing it is loud and deliberate: compiled artifacts and caches keyed on it
+  go dirty and are recomputed. It decides:
+  - which packages are available, preinstalled, or enabled by default, varying by site and
+    its purpose;
+  - read-only **data packages**. How they rest (a CDN, disk, IndexedDB) is the host's and
+    system's business; a caller wanting to mutate one gets its own kernel, with an overlay.
+- **Per document.** A notebook that installs a package, overrides a case, or changes its
+  context gets a **custom kernel** of its own, forked from the prototype.
+
+Lazily loading an additive, catalogued library into the shared engine is neither: it is how
+the base kernel grows, and it needs no fork.
+
+## 4. Placement
+
+On the web:
+
+- **Service worker = host.** It holds the configuration and the catalogue, and serves the
+  shared cache: library chunks and registry fetches, through the Cache API. It is stopped
+  whenever idle, so configuration persists in IndexedDB. It is an authority, not a runtime.
+- **SharedWorker = the base kernel.** It runs the host's defaults, is available as soon as the
+  site is installed, and any front end can use it that doesn't need a kernel of its own. It
+  runs a pool of workers to drain its queue.
+- **Dedicated worker = a custom kernel** for a document that diverges, with its own pool if it
+  needs one.
+- **Main thread**: a fallback kernel, and the place for what can't cross a thread.
+
+To check before relying on it:
+- The HTML spec exposes `Worker` inside a `SharedWorker`, so it can spawn its pool, but
+  browser support has lagged, and so has `SharedWorker` itself (historically Chrome on
+  Android).
+- The fallback is the page spawning the workers and the base kernel reaching them through a
+  `MessageChannel`, or a dedicated base kernel per page.
+
+On Node:
+- the host is the process (a configuration file, a disk cache);
+- kernels are worker threads or child processes;
+- the build is a kernel with no front end;
+- the CLI is a kernel plus a terminal front end.
+
+Remote: the same protocol over a socket ([[Compute Host|Speculative-Compute-Host]]).
+
+## 5. What crosses the boundary
+
+**Front end to kernel.** Evaluate an expression in a session (MathJSON, or text the kernel
+parses), abort, complete, describe.
+
+**Kernel to front end.** Each result carries:
+- **MathJSON**, the value, to reuse, copy or bind;
+- **boxes** ([[Syntax and Formats]], `@enumeratio/boxes`) in the forms the front end asked
+  for. Formatting belongs to definitions (a package's `MakeBoxes` rules and forms), so the
+  kernel builds boxes. The front end renders them: KaTeX or MathML on a page,
+  `toText`/`toAscii` in a terminal, components for graphics heads. TeX is one rendering,
+  not the contract;
+- messages;
+- the libraries the call declared.
+
+It can also send requests the front end honours or refuses by capability. This is our
+`FrontEndExecute`: print a cell, write into a document, ask for input, set a control, show
+progress, offer a download.
+
+**Compiled code instead of an engine in the front end.** For interaction that must be fast
+(a knob dragged at 60 fps), the kernel ships a compiled function (compute-engine's JavaScript
+and WGSL targets, which Manipulate and the complex-function portraits already use), and the
+front end runs it. Anything that needs definitions stays in the kernel.
+
+**Parsing.** The kernel parses, since notation comes with packages. The front end keeps
+notation *data* (the manifest's LaTeX dictionaries) for editing. A page then needs no engine
+at all.
+
+## 6. Building on it without notebooks
+
+Much of the use is sites and interfaces that never show a notebook, where someone takes a
+dependency to:
+- write documents, interactive or not;
+- build whole interfaces from the universal syntax, the packages and the shared caches.
+
+So each layer stands alone:
+- a host configuration and catalogue;
+- a base kernel to evaluate against;
+- boxes to render with any renderer;
+- elements to draw with.
+
+None of them should assume the others beyond the protocol.
+
+## 7. compute-engine
+
+As far as we have found, compute-engine offers engine-level controls only: scopes,
+`timeLimit` and deadlines, precision, assumptions. It has no kernel, session protocol or
+worker placement, so this layer is ours. If it grows one, we follow its names and shapes
+rather than diverge.
+
+## 8. Steps
+
+1. **Session workers resolve** (landed with this page). A worker kernel starts with no
+   libraries, and declares each one from the host's catalogue (`web/.vitepress/theme/worker-catalogue.ts`)
+   when a call first needs it (`@enumeratio/evaluation`'s `createKernel`). Its answers
+   report what they declared.
+   - Libraries the resolver doesn't know yet (formats' graphics, geometric, the frontend's
+     carriers) are declared with the first call that declares anything.
+   - structures comes first, and analytic loads only where a call needs it. The
+     frontend-carriers library names only the dependency declaring them needs, because
+     `frontend`'s own package dependencies include analytic.
+   - Evidence that load order is safe: the reference examples of `Floor`, `Min`, `Max`,
+     `Clamp`, `Sign`, `Inverse`, `Element`, `Sort` and `Reverse` agree with the full engine
+     under two scrambled library orders.
+2. **Boxes in results**, and a page that parses and renders without an engine.
+3. **The base kernel** in a `SharedWorker`, under a host configuration served by a service
+   worker, with the cache.
+4. **Custom kernels** forked for diverging documents.
+5. **The build** as a kernel: prose tags evaluated ahead of time, each page's resolved
+   libraries emitted as preload hints.
+6. **The CLI** on the full catalogue.
+
+## Open
+
+- **Our packages as a library hierarchy.** A small base (engine, structures), with each
+  package an extension over it, whose `requires` follows that hierarchy rather than
+  package.json runtime dependencies, which mix UI and math: analytic should never be
+  needed just to run a kernel. Mapping it out is backlog BL-31.
+
+- Overrides and specialisations from external packages: how conflicts resolve, and when they
+  force a host to load everything that could apply.
+- Kernel-to-front-end requests: the capability vocabulary, and which requests a front end may
+  refuse silently.
+- Caches and read-only data shared across hosts.
+- Parsing latency: a keystroke-level parse is a round trip to the kernel.
