@@ -96,7 +96,20 @@ use is a flagged exception rather than the default.
    `ExponentialE` for analytic's e^a·e^b), and a row on another package's carrier counts only
    where the carrier is named. Median 2, mean 2.4; about half the examples need at most one
    library, and `Add(1, 2)` none.
-4. **The rest, by package**, with the resolver test (every head, nightly) as the net: each
+4. **The rest, by package.** Carrier packages first (#479): adeles' remaining wrappers and
+   widenings, and residues' `ChineseRemainder` of `IntegerMod`s and `QuotientRing(Integers, m)`,
+   are rows; examples loading adeles fell from about 400 to about 100.
+
+   **Paused (2026-09-30).** What's left mostly improves compute-engine's own heads on plain
+   input (analytic's numerics, number-theory's Gaussian and real-index cases, structures' order
+   on complex numbers and strings, combinatorics' list threading), so as rows they'd still be
+   general and still load their package. A carrier-type trigger for `extendBuiltin` rows was
+   measured at 2 examples and dropped. The remaining conversions buy declare-order
+   independence, not a smaller engine; they wait for a pass that retires `wrapOperator`, which
+   needs rows that see operands as written (`N` holds its arguments) and can call the head's
+   own handler.
+
+   Originally planned:, with the resolver test (every head, nightly) as the net: each
    package's `wrapOperator` sites become rows, and its `widenSignature` calls go away.
 
 ## Open
