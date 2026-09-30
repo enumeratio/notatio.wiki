@@ -1,175 +1,189 @@
-# The vdom as markup: one syntax, read back, evaluated lazily
+# The vdom as markup: FullForm in JSX, read without knowing the symbols, evaluated lazily
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **speculative** (2026-09-29), awaiting sign-off. Supersedes
-[[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]], which it folds in (§3).
+Status: **direction agreed** (2026-09-29); open points at the end. Supersedes
+[[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
 that tree reaches authors through generated Vue and React wrappers (`@enumeratio/frontend/vue`,
-`/react`, from `generate.ts`), which tie the syntax to two frameworks, drift from the
-elements they wrap, and cost a codegen step in every build. This page replaces them with:
+`/react`, from `generate.ts`), which tie the syntax to two frameworks and drift from the
+elements they wrap. They go, and in their place:
 
-1. one markup syntax for the vdom, parsable as JSX and usable in MDX, owned by no framework;
-2. a reader from that markup to MathJSON;
+1. one markup syntax that is **FullForm written as JSX**: any expression, readable into
+   MathJSON without knowing anything about the symbols it names;
+2. a small reader, engine-free, over a tiny JSX-like parser;
 3. evaluation that declares only what the expression names, resolved by name through a
-   registry, so no host has to install, or even know, the whole catalogue;
-4. `.` as the namespace separator, in the markup and in Epsil alike.
+   registry, so no host installs, or even knows, the whole catalogue;
+4. `.` as the namespace separator, which Epsil already parses as field access.
 
 ## 1. The syntax
 
-The rules [[Vdom]] already has, restated for JSX:
+The point is that the reader needs **no symbol knowledge**: every rule is about the shape of
+the markup, never about which head it is.
 
 | markup | MathJSON |
 | --- | --- |
-| `<Binomial>…</Binomial>` | `["Binomial", …]`: the tag is the head |
-| an element child | a positional argument |
-| a text run | Epsil, read as an argument list: `<Binomial>n, 2</Binomial>` |
-| `<Symbol>NaN</Symbol>`, `<Integer>2</Integer>`, `<Real>`, `<String>` | atoms: the text is the literal, not Epsil |
-| `name="…"` | an option (`plot-range="(-1, 1)"` is `PlotRange -> (-1, 1)`), or a named argument of a fixed signature (`<Binomial n="5" k="2" />`); the value is Epsil |
-| `name` alone | `True` |
-| `name={…}` | a literal: number, boolean, string (Epsil), or an array (MathJSON) |
-| `slot="name"` on a child | an option whose value is that child |
+| `<Binomial>…</Binomial>` | an application; the tag is the head, verbatim |
+| element children and text tokens, in order | positional arguments |
+| a text run | whitespace-separated tokens, each an atom: a number (`2`, `-1.5`), a symbol (`n`, `NaN`), a string (`"hello"`) |
+| `<NaN/>`, any element with no children | a symbol, the same as the bare token `NaN` |
+| `<Apply><Random/></Apply>` | a call with no arguments: `["Random"]` (compute-engine canonicalises `Apply(Random)` to it; measured) |
+| `PlotRange="All"` (PascalCase) | a named slot: a trailing `KeyValuePair(PlotRange, All)`, the pair `optionsOf` reads (§1.2) |
+| `Foo` alone | `KeyValuePair(Foo, True)` |
+| `value="…"` (lowercase: reserved) | the element's arguments as Epsil, in place of children (§1.3) |
 | `<Stats.Mean>` | a namespaced head (§4) |
 
-So these are the same expression:
-
 ```jsx
-<Plot plot-range="(-1, 1)">
-  <Sin><Multiply>k, x</Multiply></Sin>
-  <Tuple>x, 0, 10</Tuple>
+<Plot PlotRange="All">
+  <Sin><Multiply>k x</Multiply></Sin>
+  <Tuple>x 0 10</Tuple>
 </Plot>
 ```
 
-```
-Plot(Sin(k x), (x, 0, 10), PlotRange -> (-1, 1))
-```
+is `Plot(Sin(k x), (x, 0, 10), PlotRange -> All)`.
 
-What JSX forces, and what it rules out:
+### 1.1 What a JSX parse gives, and the pass on top
 
-- **Case.** Tags are PascalCase heads, which JSX reads as components, not HTML. The DOM
-  spelling (`<notatio-plot>`) stays the web-component rendering of the same tree, and the
-  reader accepts both; HTML folds case, so `<Plot>` in raw HTML is not the syntax.
-- **`<`, `>`, `{`, `}` in text.** JSX text can't hold them, so Epsil that uses them
-  (comparisons, `->`, dictionaries) goes in an attribute or a string container:
-  `<If>{"x < 0"}, -x, x</If>`. Options are attributes anyway, so this bites rarely.
-- **Attribute names.** JSX allows `plot-range`; kebab stays the canonical spelling, since
-  it is also the DOM's. The reader maps it back to `PlotRange` through the symbol's options.
-- **No `a:b` tags.** JSX's namespaced names (`<svg:rect>`) are refused by React and MDX
-  alike; `.` (a JSX member expression) is the one separator every JSX parser takes.
-- **`{…}` holds literals only.** MDX would evaluate a JS expression there; the reader takes
-  a literal and refuses anything else, so a document means the same with or without a JS
-  runtime.
+A JSX parser (and htm, §2) gives element children as separate nodes and drops
+whitespace-only runs that contain a line break, but leaves a text run as **one** string:
+`<Binomial>n 2</Binomial>` has the single child `"n 2"`. Splitting it into tokens is our
+pass, and the only one. Element tags keep their case, and `Stats.Mean` comes through as the
+tag name (both measured with htm).
 
-In MDX the same markup is a JSX block (`mdxJsxFlowElement`) or inline (`mdxJsxTextElement`);
-the [[Speculative Prose Pipeline|Speculative-Prose-Pipeline]]'s `<Head>` tags are exactly
-these. In markdown-it (the site today), a tag stays raw HTML until the prose pipeline reads
-it; the site uses the `notatio-*` spelling there until then.
+A childless element can't be told from an empty one: `<Random/>` and `<Random></Random>`
+parse the same (and a formatter rewrites one into the other). So childless is a symbol, and
+the rare nullary call is spelled with `Apply`, which is its FullForm anyway.
+
+### 1.2 Attributes are named slots
+
+A PascalCase attribute is a **named slot**: read as a trailing option pair, whatever the
+head. The reader doesn't know whether `PlotRange` on `Plot` is an option or `s` on `PolyLog`
+a parameter, and doesn't need to: once the symbol is loaded, evaluation decides.
+
+- For an **option**, the pair is already the form options take (Wolfram's rules, `optionsOf`).
+- For a **named parameter**, the symbol's signature says which slot names are parameters, and
+  canonicalisation moves them into position.
+- Kept apart from the children, named slots are also how the head is **drawn**: the
+  subscript slots of a function (`<PolyLog s="2">z</PolyLog>` as Li₂(z), ζ_H's `H`), separate
+  from the arguments in parentheses.
+
+A slot's value is a single token, or Epsil when it can't be one (`PlotRange="(-1, 1)"`),
+parsed like `value` (§1.3). A slot whose value is a tree nobody wants as Epsil is written as
+the pair itself, as a child: `<KeyValuePair>PlotRange <List>-1 1</List></KeyValuePair>`.
+
+Case is the author's: the attribute is spelled as the option or parameter is. Kebab-case is
+the web components' concern (HTML folds case), not this syntax's.
+
+### 1.3 `value`: Epsil, in an attribute
+
+Epsil in a text run needs too much escaping (`<`, `>`, `{`, `}`), so Epsil only ever sits in
+an attribute. One reserved, lowercase attribute, on any element:
+
+- `value="…"` holds the element's arguments as Epsil, and the element then has no children:
+  `<Binomial value="n, 2" />` is `<Binomial>n 2</Binomial>`.
+- Lowercase is what keeps it from colliding: slots are PascalCase, like the options and
+  parameters they name.
+- For a whole expression, the element is the reading itself: Wolfram's `ToExpression`
+  (`<ToExpression value="Sin(k x)" />` is `Sin(k x)`, the head gone once read). Open: this
+  name, or `InputForm` (§Open).
+
+This is also what `<Notatio expr>` did, so it goes: `<ToExpression value="…" />` evaluated
+and rendered for the page's environment replaces it.
 
 ## 2. The reader
 
-`readMarkup(node) -> MathJSON`, in `@enumeratio/formats` next to `parseExpression` (writing
-belongs to notatio; this is a format). It reads one neutral node shape:
+`readMarkup(node, { parseText }) -> MathJSON`, in `@enumeratio/formats` next to
+`parseExpression` (writing belongs to notatio; this is a format). It reads one neutral shape,
+which is htm's `h(tag, props, ...children)` output:
 
 ```ts
 interface MarkupNode {
-  name: string;                       // "Plot", "Stats.Mean", "notatio-plot"
-  attributes: readonly { name: string; value: string | number | boolean | unknown[] | null }[];
+  tag: string;                                   // "Plot", "Stats.Mean"
+  props: Readonly<Record<string, string | true>> | null;
   children: readonly (MarkupNode | string)[];
 }
 ```
 
-with thin adapters from what produces one:
+- **The parser is [htm](https://github.com/developit/htm)** (the Preact ecosystem's JSX-like
+  parser, 1.2 KB, no dependencies): `parseMarkup(text)` is htm over the text with this `h`.
+  No MDX dependency; MDX's and estree's JSX nodes are the same shape and get a ten-line
+  adapter if a consumer wants one.
+- **It returns non-canonical MathJSON plus errors** (`parseExpression`'s contract), so
+  resolution (§3) runs before canonicalisation.
+- **It is engine-free, and so is anything a page loads eagerly.** The theme may statically
+  import only the markup structure; Epsil (`value`, Epsil slot values), `$…$` islands,
+  evaluation and reduction load on first render. A static import of the Vue wrappers put
+  compute-engine in the chunk every page preloads (5.6 MB; 93 KB without it), checked after a
+  build by `grep -c ComputeEngine` on the theme chunk being 0. compute-engine's `epsil`
+  subpath isn't engine-free (on 0.139, `epsil.js` imports the 2.5 MB chunk holding the
+  engine), so `parseText` is injected and supplied from the lazy side. Upstream ask: an
+  `epsil` entry that parses and serialises without the engine.
 
-- **estree JSX** (`JSXElement`), from `acorn-jsx`: the parser MDX itself uses, small, and
-  browser-safe. `parseMarkup(text)` is acorn-jsx plus this adapter.
-- **MDX's mdast** (`mdxJsxFlowElement` / `mdxJsxTextElement`): already this shape, nearly.
-- **a DOM element**, for `components`' generic elements and `structure.ts`, which read their
-  children today by their own route; they call the reader instead.
-
-It returns non-canonical MathJSON plus errors (`parseExpression`'s contract), so resolution
-(§3) runs before canonicalisation. A name's parameters and options come from the manifest
-when there is one, else a named attribute is read as an option.
-
-**The reader is engine-free, and so is anything a page loads eagerly.** The theme may
-statically import only the markup structure (tags, attributes, the tag→head map); Epsil text,
-`$…$` islands, evaluation and reduction load on first render. That keeps compute-engine out
-of the chunk every page preloads (a static import of the Vue wrappers put it there: 5.6 MB;
-without it, 93 KB), checked after a build by `grep -c ComputeEngine` on the theme chunk
-being 0. It matters for the reader because compute-engine's `epsil` subpath is not
-engine-free today: measured on 0.139, `epsil.js` is 191 KB but imports the 2.5 MB chunk
-that holds the engine and its integration rules. So `readMarkup` takes its text parser
-injected (`readMarkup(node, { parseText })`, as `parseExpression` already takes
-`parseLatex`), and the module that supplies `parseExpression` is the lazy import. Upstream
-ask: an `epsil` entry that parses and serialises without the engine.
-
-The printer is its inverse: `markupOf(expr)` emits one spelling (below), and
+The printer is its inverse: `markupOf(expr)` emits one spelling, and
 `readMarkup(parseMarkup(markupOf(e)))` equals `e` over every reference example, as a test.
+Canonical: tokens for atom arguments, elements for the rest, options as slots in `optionsOf`
+order, `Apply` for nullary calls, heads namespaced where not global (§4). No `value`: that's
+for authors.
 
-**Canonical form** (from the old Canonical Form page):
-
-- children for arguments; a run of atom arguments comma-joined as text;
-- named attributes only where the signature names its parameters *and* the entry writes
-  them by name; otherwise positional;
-- options as kebab attributes, in `optionsOf` order;
-- atoms at the root as their leaf tag (`<Integer>2</Integer>`);
-- tags as heads (`BarChart3D`), namespaced where the head is not global (§4).
+The reader reads the **structural** tree only. What a page shows is what evaluation returns
+(boxes, or a component head such as `ComplexPlot`), realized for the environment by the
+renderer (lit elements on a page); `<notatio-slider name="k">` is renderer output, never
+reader input.
 
 ## 3. Evaluation by name
 
 The resolver ([[Speculative Lazy Engine|Speculative-Lazy-Engine]] §2, `createResolver` in
-`@enumeratio/manifest`) already declares only the packages an expression's names need. What
-it lacks for markup from anywhere is that it resolves through one table generated from our
-own packages (`DECLARERS`, `SYMBOLS`): it has to know every name up front. The change is to
-put a registry interface between the resolver and that table:
+`@enumeratio/manifest`) already declares only the packages an expression's names need, but
+through one table generated from our own packages (`DECLARERS`, `SYMBOLS`): it has to know
+every name up front. A registry interface goes between the resolver and that table:
 
 ```ts
 interface Registry {
-  /** What declares `name` ("Mean", or qualified "Stats.Mean"), or undefined. */
+  /** What declares `name` ("Mean", or qualified "Statistics.Mean"), or undefined. */
   resolve(name: string): Promise<Resolution | undefined>;
 }
 type Resolution =
-  | { kind: "library"; library: Library }             // a package: today's case
+  | { kind: "library"; library: Library }                                   // a package
   | { kind: "definition"; head: string; json: unknown; signature: string }; // Epsil, as data
 ```
 
-- Our manifest is one registry (a synchronous one, wrapped). A remote registry
-  ([[Speculative Lazy Engine|Speculative-Lazy-Engine]] §3: `index.json` per namespace, a
-  record and a definition per name) is another. A host composes them in search-path order.
-- Nothing lists all names. A registry is asked about exactly the names an expression uses,
-  and a remote one fetches its index per namespace, not per catalogue.
-- A definition that is Epsil is declared head by head, not package by package, and its body's
-  names are resolved the same way, to a fixpoint. That's the granularity the "only the
-  subset" goal wants; a code package stays whole.
-- A name nobody resolves stays symbolic and is reported ([[Namespaces]] §5.3: hold, don't
-  throw).
-
-The loop, end to end:
+- Our manifest is one registry. A remote one ([[Speculative Lazy Engine|Speculative-Lazy-Engine]]
+  §3: an index per namespace, a record and definition per name) is another.
+- Nothing lists all names: a registry is asked about the names an expression uses, and a
+  remote one fetches its index per namespace, not per catalogue.
+- An Epsil definition is declared head by head, its body's names resolved the same way, to a
+  fixpoint. A code package stays whole.
+- A name nobody resolves stays symbolic and is reported ([[Namespaces]] §5.3).
 
 ```
-markup --parseMarkup/adapter--> MarkupNode --readMarkup--> MathJSON (non-canonical)
+markup --htm--> MarkupNode --readMarkup--> MathJSON (non-canonical)
   -> names (heads, symbols, qualified names) -> registry.resolve each -> declare
-  -> box (canonicalise) -> evaluate
+  -> box (canonicalise: named slots placed) -> evaluate -> render for the environment
 ```
 
-`evaluateMarkup(source, { engine, registry })` is that loop, and the same function serves a
-build (Node, SSR) and a page.
+`evaluateMarkup(source, { engine, registry })` is that loop, at build and on a page.
 
 ## 4. `.` as the namespace separator
 
-Epsil already parses `.`, and what it does with it is the answer:
+Epsil already parses `.` (measured, compute-engine 0.139):
 
 ```
 Stats.Mean(x)            -> ["MemberCall", "Stats", "'Mean'", "x"]
 canonical                -> ["Apply", ["Field", "Stats", "'Mean'"], "x"]
-enumeratio.Stats.Mean(x) -> MemberCall(Field(enumeratio, "Stats"), "Mean", x)
+xs.Mean                  -> ["Field", "xs", "'Mean'"]        record access
+xs.Mean()                -> ["MemberCall", "xs", "'Mean'"]   protocol functions only
 ```
 
 `MemberCall` decides at canonicalisation between a field of the receiver (a record holding a
-function), a protocol method on the receiver's type (`c.area(2)` is `area(c, 2)`), and a
-qualified protocol call (`Comparable.compare(x, y)`). **A namespace is the first case**: a
-constant symbol whose value is a record of functions. Measured on compute-engine 0.139,
-with no change to it:
+function), a protocol function on the receiver's type (`c.area(2)` is `area(c, 2)`), and a
+qualified protocol call (`Comparable.compare(x, y)`). It does **not** turn an arbitrary unary
+function into a property: `[1, 2, 3].Mean()` is `dot-call-not-a-protocol-function`, even for
+the native `Length`. So `xs.Mean()` is ours to give meaning through protocols
+([[Structures]]), and nothing else claims it.
+
+**A namespace is the first case**: a constant symbol whose value is a record of functions.
+With no change to compute-engine:
 
 ```ts
 ce.declare("Stats_Mean", { signature: "(list) -> number", evaluate: … });
@@ -178,82 +192,74 @@ ce.declare("Stats", { type: "dictionary<function>", isConstant: true,
 ce.box(["MemberCall", "Stats", "'Mean'", ["List", 1, 2, 3]]).evaluate();  // 42
 ```
 
-So `.` for namespaces does not collide with field access; it *is* field access, and the
-three readings stay three. The JSX side matches by construction: `<Stats.Mean>` is a JSX
-member expression, and the reader turns it into the `MemberCall` Epsil would have parsed.
-What the resolver does:
-
-- It sees `MemberCall(N, m, …)` / `Field(N, m)` whose base `N` is a free symbol, and asks the
-  registry for `N.m`.
-- It declares the member's head under an internal name (`Stats_Mean`, never written by
-  anyone: `.` is not legal in a compute-engine symbol name), and declares or extends `N` as a
-  constant record holding only the members this engine has resolved.
-- A promoted name ([[Namespaces]] §4's top rung) is also on the search path, so `Mean(x)`
-  resolves to the same head: promotion is a path change, and a qualified reference keeps
-  working.
+So a namespace doesn't collide with field access; it *is* field access. `<Stats.Mean>` reads
+into the same node Epsil parses. The resolver sees `MemberCall(N, m, …)` / `Field(N, m)`
+with a free base `N`, asks the registry for `N.m`, declares the member under an internal name
+(`.` isn't legal inside a compute-engine symbol name), and declares or extends `N` as a
+constant record of only the members resolved so far.
 
 Rules that keep the readings apart:
 
 - A namespace is a capitalised name that is neither a head nor a protocol; the registry
-  refuses one that is, and a lint holds our own to it.
-- A bound variable shadows a namespace (as in JS): inside `Function(Stats.Mean, Stats)` it is
-  the parameter's field. The resolver only resolves free symbols.
-- `x.Mean()` stays a protocol method call on `x`, never a namespace lookup.
+  refuses one that is.
+- A bound variable shadows a namespace; only free symbols resolve.
+- Fields before protocol functions, always: if property-style calls ever widen past protocols
+  (ours or upstream), `Stats.Mean(x)` must stay a namespace lookup, never `Mean(Stats, x)`.
 
-This also settles [[Namespaces]] §3.3's open separator: not `~`, `_` or a backtick, but `.`,
-which needs no new syntax, is legal in Markdown code spans, and is what JSX already uses.
+This settles [[Namespaces]] §3.3's separator: `.`, no new syntax, fine in Markdown code spans,
+and what JSX already uses.
 
-**Upstream** (compute-engine), smallest first:
+### 4.1 Which namespaces, and the search path
 
-1. Print `Apply(Field(N, "m"), args)` as `N.m(args)` (it prints `Apply(Stats.Mean, x)`
-   today), in Epsil and LaTeX.
-2. A `module` (or lazy-record) value: a record whose missing field asks a hook before
-   failing, so a namespace needn't be declared in full. Not needed while resolution runs
-   before evaluation; needed for load-and-resume.
-3. Nothing about `.` itself: the grammar stays as it is.
+- **Per curator** in a registry (`ada.WeakCompositions`), and **per package** for our own
+  (`Statistics.Mean`). Package namespaces aren't required of every package, but are the
+  default.
+- compute-engine's heads are the root.
+- A **search path** brings chosen namespaces' names into the global one. A signature conflict
+  between two of them is an error when the search path is set up, not at evaluation, and the
+  setup resolves it explicitly, per name (exclude one, alias one, prefer one). Promotion
+  ([[Namespaces]] §4) is adding to the default search path, so a qualified reference keeps
+  working.
 
-## 5. What replaces the `notatio` example column
+This needs more working out; the mechanism above doesn't depend on it.
 
-[[Examples-as-Data]] §2 keys `notatio` as "the vdom as Vue/React markup". It becomes **the
-canonical markup** (§2), framework-free, emitted by `markupOf` and pinned by the round-trip
-test; `collect-forms.ts` writes it with the other forms. The key name stays `notatio`
-([[Examples-as-Data]] §2, AGENTS.md Names). Component stories' separate `vue` and `react`
-snippets (`collect-stories.ts`) collapse into the same one column.
+**Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
+`N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
+`epsil` entry (§2); later, a lazy record, whose missing field asks a hook, for load-and-resume.
+
+## 5. The `notatio` example column
+
+[[Examples-as-Data]] §2 keys `notatio` as "the vdom as Vue/React markup". It becomes the
+canonical markup (§2), framework-free, from `markupOf`, pinned by the round-trip test. The key
+stays `notatio`. Component stories' `vue` and `react` snippets go, for this one column.
 
 ## 6. What gets deleted
 
-- `packages/frontend/src/generate.ts`, `vue.ts`, `react.ts`, the gitignored
-  `vue-generated.ts` / `react-generated.ts`; the `./vue`, `./react`, `./generate` exports;
-  `vue` and `react` as peers and dev dependencies; `reflect.ts`'s `wrapperName`.
+- `packages/frontend/src/generate.ts`, `vue.ts`, `react.ts` (and #436's `notatio-vue.ts`), the
+  gitignored `vue-generated.ts` / `react-generated.ts`; the `./vue`, `./react`, `./generate`
+  exports; `vue` and `react` as peers and dev dependencies; `reflect.ts`'s `wrapperName`.
 - `web/.vitepress/config.mts`'s `generate("vue")`; the theme's `registerNotatio`.
-- The handful of pages that use the wrappers (`<Plot>`, `<Cell>`, `<Row>`, …) switch to the
-  `notatio-*` elements. `<Notatio expr>` (not generated: `structuralOf` through Vue's `h`)
-  moves into the site's theme, where it is used, until the prose pipeline replaces it.
-- `collect-stories.ts`' `vue` / `react` markup, for the one `notatio` markup.
-- Docs: [[Vdom]] (The packages, Where it is), [[Components-and-Symbols]] (the generated
-  wrappers), [[Examples-as-Data]] §2, the playground pages that describe the wrappers, and
-  AGENTS.md's Names line.
+- `<Notatio>`: the pages using it, and those using `<Plot>`, `<Cell>`, `<Row>`, …, switch to
+  the `notatio-*` elements until markup renders through §3.
+- `collect-stories.ts`' `vue` / `react` snippets and their test.
+- Docs: [[Vdom]], [[Components-and-Symbols]] (the generated wrappers), [[Examples-as-Data]] §2,
+  the playground pages describing the wrappers, AGENTS.md's Names line.
 
 ## 7. Order
 
-1. **Delete** (§6), site still building; the elements are the only component form.
-2. **Reader and printer** in `formats`: `readMarkup`, adapters (estree JSX, mdast MDX, DOM),
-   `parseMarkup` over acorn-jsx, `markupOf`; round-trip test over the reference examples;
-   the `notatio` column. Generic elements and `structure.ts` read through it.
-3. **Registry**: the `Registry` interface in `manifest`, the manifest as the first one,
-   `evaluateMarkup`; namespaces as records (§4), with our packages' heads under their
-   package namespace and the current global names promoted.
+1. **Delete** (§6), the site still building, the theme chunk still free of the engine.
+2. **Reader and printer** in `formats`: htm, the token pass, `readMarkup`, `parseMarkup`,
+   `markupOf`; the round-trip test; the `notatio` column.
+3. **Registry**: the interface in `manifest`, the manifest as the first registry,
+   `evaluateMarkup`, namespaces as records, named slots placed at canonicalisation.
 
 ## Open
 
-- **Which namespaces.** One per package (`Statistics.Mean`), per domain, or per curator
-  ([[Namespaces]] §4)? The mechanism doesn't care; the names are forever.
-- **Named arguments vs options** on one element: a signature parameter named like an option
-  wins, or the entry must avoid the clash? Today `PARAMS` and `VisualSymbol.options` never
-  overlap by luck.
-- **`{…}` arrays as MathJSON.** Convenient for data (`data={[1, 2, 3]}`), and a second way
-  to write what text children already do. Keep it for data only?
-- **Realized markup.** Hand-written markup today is often the realized tree
-  (`<Slider name="k" …>`, [[Vdom]] §4), not the structural one. The reader reads structure;
-  whether it also reads a realized tree back into the expression, or the two stay separate
-  vocabularies, is undecided.
+- **`ToExpression` or `InputForm`** for the whole-expression element (§1.3). `InputForm` is
+  Wolfram's display wrapper (it prints as input), `ToExpression` its reading; the element here
+  is a reading.
+- **Named slots vs options** on one head: the signature decides, so a parameter and an option
+  can't share a name. A lint over the records holds that.
+- **`{…}` values** (JSX expression containers): not needed with tokens and `value`; revisit
+  if data props want them.
+- **The search path** (§4.1).
