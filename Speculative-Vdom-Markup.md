@@ -2,8 +2,8 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **direction agreed** (2026-09-29); slices 1 (#439) and 2 (#444) landed, slice 3 in
-review; open points at the end. Supersedes
+Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444) and 3 (#445) landed, pins
+(§3.1) in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -175,6 +175,28 @@ Built as `createRegistryResolver(registry).ensure(ce, json)` in `@enumeratio/man
 curator's Epsil definitions, `searchPath(...)` composes them. Held to the full engine over a
 sample of reference examples' markup, bare and qualified by their package's namespace
 (`reference`'s `markup-registry.test.ts`).
+
+### 3.1 Dependencies and pins
+
+A symbol's dependencies are the names its definition uses, so they're read off the body, not
+declared by hand. What a definition declares is **which version** of each:
+
+- **System names** (our packages, compute-engine's) are never pinned: they move with the
+  system, versioned as a whole. Packages stay the unit of loading code.
+- **Everything else** is named qualified and pinned in the definition's `requires`
+  (`{ "ada.Twice": "sha256-…" }`). A definition's pin is the SHA-256 of its signature, body
+  and requires, so a pin names content, not a mutable version label.
+- Its body is **declared against those pins**: each pinned name is replaced by that
+  version's own head (`ada_Twice_1a2b3c4d`), so a dependency can't change under it, and two
+  versions of one name live in one engine (a diamond resolves to two heads, not a conflict).
+- A remote name used without a pin is refused, not resolved to the latest.
+- The expression's own qualified names take a **lock** (`name → pin`); unlocked, they take
+  the latest, and `ensure` reports what it chose, which is the lock entry to keep.
+
+Built: `pinOf`, versions in `definitionRegistry`, `requires` and the lock in
+`createRegistryResolver`. Open: a contract looser than a pin (any version with this
+signature whose examples pass, the examples being the install check), and which system
+version a remote definition was written against.
 
 ## 4. `.` as the namespace separator
 
