@@ -392,6 +392,15 @@ its `known`), in which case it's a fix and stays a patch.
 For now (2026-09-30): a notation change that only changes printing is a **patch**, and
 narrowing the system range is **major**; both are open.
 
+Built as `pack-library <dir> --since <previous-dir>` (`check-version.ts`, `changesOf` /
+`versionSays` in `@enumeratio/manifest/libraries`): names, signatures (compute-engine's
+function subtyping decides widened), pins, examples added and the system range, plus the
+previous version's examples run against the new definitions. A caret range reads the version,
+so in 0.x a minor bump carries a break. One consequence it surfaced: changing a symbol changes
+its pin, so every symbol of the same library that pins it breaks until its `requires` moves
+too; `pack-library` should refuse a library whose own pins don't resolve. Attributes, named
+slots and notation aren't published yet, so they aren't diffed.
+
 The same tool versions the system: diff the manifest (every head's signatures, attributes,
 notation) and the reference examples against the last release, and that's the bump for
 `SYSTEM_VERSION`.
