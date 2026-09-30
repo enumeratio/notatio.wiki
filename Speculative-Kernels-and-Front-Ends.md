@@ -142,7 +142,35 @@ front end runs it. Anything that needs definitions stays in the kernel.
 notation *data* (the manifest's LaTeX dictionaries) for editing. A page then needs no engine
 at all.
 
-## 6. Building on it without notebooks
+## 6. Notation
+
+A package owns its heads' notation, in three parts:
+- **Output (TraditionalForm):** box rules for `makeBoxes`, registered on the engine when the
+  package declares (`registerNotation`), so they arrive with the definitions. Display only:
+  `F_n` is Fibonacci on the way out, but typed in it stays a subscripted symbol.
+- **Input (StandardForm):** LaTeX dictionary entries, each a parse and serialise pair. A
+  package's input notation *is* its StandardForm: what StandardForm writes parses back to the
+  same expression, and what the parser accepts is what StandardForm writes. InputForm (Epsil)
+  round-trips the same way; TraditionalForm needn't.
+- **Editing:** MathLive macros for any LaTeX command the package introduces, or the editor
+  shows it as an error.
+
+Output can load with a package's definitions; input can't. compute-engine takes a LaTeX
+dictionary only when an engine is built, so a kernel needs every catalogued package's parse
+entries before its first call. Each package therefore exposes its notation as its own light
+entry point (rules, dictionary entries, macros; no definitions), and a host loads all of them
+when it builds a kernel while declaring definitions lazily.
+
+**Ambiguity** is ours to check. MathLive flags LaTeX it can't read, not two packages reading
+the same input differently, and compute-engine warns on duplicate entry names, not on shared
+triggers. Three checks:
+1. static: across every package's entries, no trigger claimed by two entries of one kind;
+2. StandardForm round trip: each head with an entry, written and read back, gives the same
+   MathJSON;
+3. interference: each package's example inputs parse the same with only its own entries as
+   with everyone's, the check an external package's arrival needs most.
+
+## 7. Building on it without notebooks
 
 Much of the use is sites and interfaces that never show a notebook, where someone takes a
 dependency to:
@@ -157,14 +185,14 @@ So each layer stands alone:
 
 None of them should assume the others beyond the protocol.
 
-## 7. compute-engine
+## 8. compute-engine
 
 As far as we have found, compute-engine offers engine-level controls only: scopes,
 `timeLimit` and deadlines, precision, assumptions. It has no kernel, session protocol or
 worker placement, so this layer is ours. If it grows one, we follow its names and shapes
 rather than diverge.
 
-## 8. Steps
+## 9. Steps
 
 1. **Session workers resolve** (landed with this page). A worker kernel starts with no
    libraries, and declares each one from the host's catalogue (`web/.vitepress/theme/worker-catalogue.ts`)
