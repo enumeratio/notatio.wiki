@@ -96,7 +96,7 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
 ## Evaluation & testing infrastructure
 
 - **Epsil definitions everywhere, compiled** — in flight (#415, #422). Every definition
-  (maps now; statistics and collection kernels next) is Epsil; hand-written TypeScript is never
+  (maps and statistics; collection families under way) is Epsil; hand-written TypeScript is never
   an input. Fast paths are the compiler's output:
   - **At run time:** compute-engine's JavaScript compiler, typed from the carrier's shape,
     cached, memoized by value, interpreter as fallback (#422; 10 of 35 map definitions compile
@@ -106,6 +106,14 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   - **Findings so far** (nightly timing table against the hand kernels): linear statistics are
     within 2–5× (allocation per `Range`/`Filter`; loop fusion would close it), `Inversions` ~40×,
     and `CycleCount` is super-linear as defined, which is the definition to fix.
+  - **Collection families** (#491): a family is its count, unrank, rank and membership in Epsil,
+    its kernel built per engine (`kernelOn(ce, family)`): compiled while the fiber's count is a
+    safe integer, the interpreter's exact integers past it; ahead-of-time code hash-checked like
+    the maps. Pilot: the permutation families (SymmetricGroup, KPermutations, Signed, Cyclic,
+    Colored), a few times slower than their TS kernels on 0.141. Involutions and Derangements
+    wait for 0.142 (list-accumulator folds); the other areas follow, one PR each, via lanes.
+    CE bugs found: `Floor` of a big rational rounds through a double; `Length`/`At` on
+    `At(x, i)` of a `list<list<…>>` won't compile.
   - **Verification:** the old hand kernels become the reference: exact agreement, and timings
     over sizes spanning orders of magnitude (small in the standard run, large nightly).
   - **Unblocking the compiler:** `["Typed", …]` annotations in definitions, list membership,
