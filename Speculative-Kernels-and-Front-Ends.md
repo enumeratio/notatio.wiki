@@ -82,6 +82,17 @@ That gives two levels:
 - **Per document.** A notebook that installs a package, overrides a case, or changes its
   context gets a **custom kernel** of its own, forked from the prototype.
 
+**Sessions are scopes, and cheap.** A session is a compute-engine scope over the engine's
+own: a notebook's bindings, assumptions and `Out[n]` live in it, and dropping it forgets them
+all. So a transient session (process a transcript, then forget it) costs a scope, not a
+kernel: a call that names no session gets a scope of its own, discarded after it, and a
+session can be closed. A child scope sees its parent's bindings and writes its own, so
+forking a session is copy-on-write for bindings. What a scope can't hold is anything that
+mutates shared definitions in place (an override, a specialisation, engine-wide settings),
+which is what a custom kernel is for. Expressions are immutable in compute-engine; its
+definitions and scopes aren't, and nothing suggests persistent, structurally shared
+environments are coming, so scopes are the unit.
+
 Lazily loading an additive, catalogued library into the shared engine is neither: it is how
 the base kernel grows, and it needs no fork.
 
