@@ -155,6 +155,22 @@ A package owns its heads' notation, in three parts:
 - **Editing:** MathLive macros for any LaTeX command the package introduces, or the editor
   shows it as an error.
 
+**Dressed shorthands.** Many notations are shorthands that can't parse back on their own
+(`F_n`, `μ(n)`, `P_n`), and read differently in different packages. StandardForm can still use
+them, dressed: an `InterpretationBox` whose display is the shorthand and whose expression is the
+head it stands for (`Fibonacci(n)`), drawn with a visible marker (a faint tint or dotted
+underline) and a tooltip naming the symbol. Copying or editing it gives the expression back.
+- In LaTeX, one wrapper command carries both, e.g. `\sym{Fibonacci}{F_{n}}`: a MathLive macro
+  over `\mathtip` shows the shorthand with its tip, and one compute-engine dictionary entry
+  reads the head name and ignores the display. An editor can offer the fold as you type
+  (`Fibonacci(n)` offers the dressed `F_n`).
+- A plain, typed `F_n` is still a subscripted `F`: only the dressed form carries a symbol.
+- TraditionalForm and TeXForm keep the bare shorthand, for print; InputForm stays `Fibonacci(n)`.
+- A package's TraditionalForm rule is the display; marking it a shorthand makes StandardForm
+  wrap it. Since the display is never parsed, conflicting shorthands across packages don't
+  collide: the parser needs one trigger (the wrapper), not one per notation, and a package
+  keeps parse entries only for notation that is unambiguous as typed.
+
 Output can load with a package's definitions; input can't. compute-engine takes a LaTeX
 dictionary only when an engine is built, so a kernel needs every catalogued package's parse
 entries before its first call. Each package therefore exposes its notation as its own light
