@@ -79,7 +79,8 @@ not `OrderedAddCommGroup`); aliases later if wanted. Where we go past Mathlib, t
 | `Lattice`                         | `PartialOrder`                      | `GreatestLowerBound`, `LeastUpperBound`        | greatest lower / least upper bounds             | `Lattice`              |
 | `BoundedOrder`                    | `PartialOrder`                      | `Top`, `Bottom`                                | extremal                                        | `BoundedOrder`         |
 | `FloorOrder`                      | `PartialOrder`                      | `LowerTick`, `UpperTick`                       | the Galois connections above                    | extension              |
-| `MidpointOrder`                   | `FloorOrder`                        | `Midpoint`                                     | between, equidistant                            | extension (`midpoint`) |
+| `AffineMidpoint`                  | --                                  | `Midpoint`                                     | between, equidistant                            | extension (`midpoint`) |
+| `MidpointOrder`                   | `FloorOrder`, `AffineMidpoint`      | --                                             | ticks with midpoints between them               | extension              |
 | `TickParity`                      | `FloorOrder`                        | `IsEvenTick`                                   | alternates along consecutive ticks              | extension              |
 | `Ring`                            | --                                  | (compute-engine's `Add`, `Multiply`, `Negate`) | a ring                                          | `Ring`                 |
 | `FloorRing`                       | `LinearOrder`, `Ring`, `FloorOrder` | `IntegerFloor`, `IntegerCeil`                  | the Galois connections with ℤ                   | `FloorRing`            |
@@ -104,7 +105,10 @@ integer, and its `round` is the floor when `2 fract(x) < 1`, else the ceiling, s
 We follow it exactly. Below it sits `FloorOrder`, our extension: ticks in any order, no ring,
 so whole days or multiples of a step can floor too; a floor ring is a floor order whose ticks
 are its integers. `MidpointOrder` and `TickParity` extend that, for rounding without a ring's
-arithmetic and for Wolfram's half-to-even ties. `Round` compares against the midpoint when there
+arithmetic and for Wolfram's half-to-even ties. `Midpoint` itself is affine, not an order notion
+(Mathlib's `midpoint`, on an affine space where 2 is invertible), so it has a protocol of its own,
+`AffineMidpoint`, which numbers, complex numbers and lists conform to: lists componentwise, so
+vectors, matrices and `Point`s have midpoints as in Wolfram (#481). `Round` compares against the midpoint when there
 is one, and uses Mathlib's `round` otherwise.
 
 ## How heads use it
