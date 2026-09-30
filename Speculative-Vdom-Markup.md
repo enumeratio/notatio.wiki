@@ -85,8 +85,8 @@ an attribute. One reserved, lowercase attribute, on any element:
 - Lowercase is what keeps it from colliding: slots are PascalCase, like the options and
   parameters they name.
 - For a whole expression, the element is the reading itself: Wolfram's `ToExpression`
-  (`<ToExpression value="Sin(k x)" />` is `Sin(k x)`, the head gone once read). Open: this
-  name, or `InputForm` (§Open).
+  (`<ToExpression value="Sin(k x)" />` is `Sin(k x)`, the head gone once read). Not
+  `InputForm`: that is the display wrapper, printing as input; this is the reading.
 
 This is also what `<Notatio expr>` did, so it goes: `<ToExpression value="…" />` evaluated
 and rendered for the page's environment replaces it.
@@ -203,6 +203,10 @@ Rules that keep the readings apart:
 - A namespace is a capitalised name that is neither a head nor a protocol; the registry
   refuses one that is.
 - A bound variable shadows a namespace; only free symbols resolve.
+- **Protocols are ours.** We define the generic protocols; a registry's symbols may
+  implement them but never declare one, so `xs.Mean()` can't collide across sources. If
+  external protocols are ever wanted, they'd need the same namespacing and conflict rules as
+  names (§4.1).
 - Fields before protocol functions, always: if property-style calls ever widen past protocols
   (ours or upstream), `Stats.Mean(x)` must stay a namespace lookup, never `Mean(Stats, x)`.
 
@@ -255,9 +259,6 @@ stays `notatio`. Component stories' `vue` and `react` snippets go, for this one 
 
 ## Open
 
-- **`ToExpression` or `InputForm`** for the whole-expression element (§1.3). `InputForm` is
-  Wolfram's display wrapper (it prints as input), `ToExpression` its reading; the element here
-  is a reading.
 - **Named slots vs options** on one head: the signature decides, so a parameter and an option
   can't share a name. A lint over the records holds that.
 - **`{…}` values** (JSX expression containers): not needed with tokens and `value`; revisit
