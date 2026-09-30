@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
-the search path (#449), npm (#453), the install check (#485), the JS entry (#488) and version ranges (#505) landed, the system range and package hosts (§4.2) in review, versioning (§4.3) proposed; open points at the end. Supersedes
+the search path (#449), npm (#453), the install check (#485), the JS entry (#488), version ranges (#505), the system range and hosts (#509) landed, the version check (§4.3) in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -398,7 +398,8 @@ function subtyping decides widened), pins, examples added and the system range, 
 previous version's examples run against the new definitions. A caret range reads the version,
 so in 0.x a minor bump carries a break. One consequence it surfaced: changing a symbol changes
 its pin, so every symbol of the same library that pins it breaks until its `requires` moves
-too; `pack-library` should refuse a library whose own pins don't resolve. Attributes, named
+too, and `pack-library` refuses a library whose pins don't resolve (its own symbols, and
+those of dependencies installed beside it). Attributes, named
 slots and notation aren't published yet, so they aren't diffed.
 
 The same tool versions the system: diff the manifest (every head's signatures, attributes,
