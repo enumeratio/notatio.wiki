@@ -91,7 +91,11 @@ use is a flagged exception rather than the default.
    rows, and the resolver skips it only for carriers it declares itself (analytic's rows on
    compute-engine's `Interval` still count). It also follows canonical forms (`Lb` is `Log`).
    `Add(1, 2)` went from 7 libraries to 3; the mean example from 3.4 to 2.8; the median stays
-   3, held there by hypercomplex's general rows and analytic's wrappers on the arithmetic heads.
+   3, held there by hypercomplex's general rows and analytic's rows on `Interval`.
+   Then (#454): a row may be on `symbols` (a pattern over names: hypercomplex's generators,
+   `ExponentialE` for analytic's e^a·e^b), and a row on another package's carrier counts only
+   where the carrier is named. Median 2, mean 2.4; about half the examples need at most one
+   library, and `Add(1, 2)` none.
 4. **The rest, by package**, with the resolver test (every head, nightly) as the net: each
    package's `wrapOperator` sites become rows, and its `widenSignature` calls go away.
 
