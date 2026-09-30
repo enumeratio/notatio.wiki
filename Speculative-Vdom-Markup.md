@@ -2,8 +2,8 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444) and 3 (#445) landed, pins
-(§3.1) in review; open points at the end. Supersedes
+Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445) and pins (#446)
+landed, the search path (§4.1) in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -172,7 +172,7 @@ markup --htm--> MarkupNode --readMarkup--> MathJSON (non-canonical)
 Built as `createRegistryResolver(registry).ensure(ce, json)` in `@enumeratio/manifest`, after
 `readMarkupText`, then `ce.box(json).evaluate()`: the same at build and on a page.
 `manifestRegistry(libraries)` serves our packages, `definitionRegistry(namespace, defs)` a
-curator's Epsil definitions, `searchPath(...)` composes them. Held to the full engine over a
+curator's Epsil definitions, `combineRegistries(...)` composes them. Held to the full engine over a
 sample of reference examples' markup, bare and qualified by their package's namespace
 (`reference`'s `markup-registry.test.ts`).
 
@@ -261,7 +261,67 @@ and what JSX already uses.
   ([[Namespaces]] §4) is adding to the default search path, so a qualified reference keeps
   working.
 
-This needs more working out; the mechanism above doesn't depend on it.
+Built as `searchPath(registry, { use, prefer, exclude })`: every conflict is listed at once
+(`SearchPathError`), a name the system has can only be excluded, and with a path `ensure`
+writes the bare heads it brings in qualified (`Sq(3)` is `bob.Sq(3)`), symbols untouched, and
+returns that expression. A registry serves a namespace's index (`names`) for this; nothing
+else needs one. Aliasing (`ada.Sq` as `AdaSq`) isn't built.
+
+### 4.2 npm as a registry
+
+npm already has most of what a registry needs, and a CDN in front of it:
+
+- **Immutable versions and integrity.** A published version can't change (only be
+  deprecated, or unpublished within 72 hours), and each tarball carries a SHA-512.
+- **Namespaces with owners.** A scope (`@ada/…`) belongs to its owner, so a curator's
+  namespace is its scope: `@ada/primes` serves `ada.*`. That settles who may publish into a
+  namespace, which nothing else here does.
+- **Static files over HTTP.** jsDelivr, unpkg and esm.sh serve any file of any version with
+  CORS, so a browser fetches one symbol's files without installing anything, and the
+  build fetches the same URLs.
+- **Dependencies and semver**, for installing; a document's lock is still ours (below).
+
+What it lacks is per-symbol identity: npm pins a tarball, not a symbol. That lives inside
+the package, so npm is the transport and the index is ours.
+
+**The marker** is a `package.json` field, plus a keyword for search:
+
+```json
+{
+  "name": "@ada/primes",
+  "keywords": ["enumeratio-symbols"],
+  "enumeratio": { "namespace": "ada", "index": "./symbols/index.json", "system": ">=0.1" },
+  "exports": { ".": "./dist/index.js", "./symbols/*": "./symbols/*" },
+  "peerDependencies": { "@cortex-js/compute-engine": "*" }
+}
+```
+
+- `namespace` must be the scope's name (an unscoped package has to state one, and a
+  registry may refuse it); `system` is the range of the system it was written against.
+- `symbols/<Name>/` is a reference folder as ours are (`index.md`, `examples.tsv`), plus
+  `definition.json`: signature, body, requires.
+- `symbols/index.json` is generated at pack time: each name's signature, pin and
+  requires, so a search path and a resolver read one small file per namespace, then fetch
+  only the definitions an expression uses.
+- The examples are the install check: a definition whose examples don't evaluate to their
+  `expected` fails to install, or is flagged.
+
+**As a plain library too.** The same package's `exports["."]` is JavaScript generated at pack
+time, so it works without a registry:
+
+- `declare(ce)` declares every definition into a compute-engine, for a host that installs the
+  package the ordinary way;
+- each symbol compiled to a function (compute-engine's JavaScript target), for a caller with
+  no engine at all: `import { NextPrime } from "@ada/primes"`.
+
+Only the Epsil in `symbols/` is ever read by a resolver; the JavaScript is a convenience
+generated from it, never a second source. A package whose symbols need code (a kernel
+Epsil can't express) is a code package, loaded only from origins the host trusts
+([[Speculative Lazy Engine|Speculative-Lazy-Engine]] §3).
+
+**Dependencies.** A package's `dependencies` name the packages whose symbols its
+definitions pin, so installing it installs them; the pins in `index.json` decide what's
+used. Our own packages would publish the same way, which is the dogfood.
 
 **Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
