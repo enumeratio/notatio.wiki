@@ -2,8 +2,8 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445) and pins (#446)
-landed, the search path (§4.1) in review; open points at the end. Supersedes
+Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
+the search path (#449) landed, npm (§4.2) in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -322,6 +322,12 @@ Epsil can't express) is a code package, loaded only from origins the host trusts
 **Dependencies.** A package's `dependencies` name the packages whose symbols its
 definitions pin, so installing it installs them; the pins in `index.json` decide what's
 used. Our own packages would publish the same way, which is the dogfood.
+
+Built: `npmRegistry(["@ada/primes@1.0.0", …])` reads exact versions over jsDelivr (the fetch
+is injectable), checks the scope, and serves a definition only if it hashes to its index's
+pin; `scripts/pack-symbols.ts <dir>` writes the index. Not built yet: the install check
+(examples), the generated JavaScript entry, resolving a range or a lock to a version, and
+the system range check.
 
 **Upstream** (compute-engine), smallest first: print `Apply(Field(N, "m"), args)` as
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
