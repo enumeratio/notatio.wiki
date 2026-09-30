@@ -2,8 +2,8 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **direction agreed** (2026-09-29); slice 1 landed (#439), slice 2 in review; open
-points at the end. Supersedes
+Status: **direction agreed** (2026-09-29); slices 1 (#439) and 2 (#444) landed, slice 3 in
+review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -169,7 +169,12 @@ markup --htm--> MarkupNode --readMarkup--> MathJSON (non-canonical)
   -> box (canonicalise: named slots placed) -> evaluate -> render for the environment
 ```
 
-`evaluateMarkup(source, { engine, registry })` is that loop, at build and on a page.
+Built as `createRegistryResolver(registry).ensure(ce, json)` in `@enumeratio/manifest`, after
+`readMarkupText`, then `ce.box(json).evaluate()`: the same at build and on a page.
+`manifestRegistry(libraries)` serves our packages, `definitionRegistry(namespace, defs)` a
+curator's Epsil definitions, `searchPath(...)` composes them. Held to the full engine over a
+sample of reference examples' markup, bare and qualified by their package's namespace
+(`reference`'s `markup-registry.test.ts`).
 
 ## 4. `.` as the namespace separator
 
@@ -202,8 +207,10 @@ ce.box(["MemberCall", "Stats", "'Mean'", ["List", 1, 2, 3]]).evaluate();  // 42
 So a namespace doesn't collide with field access; it *is* field access. `<Stats.Mean>` reads
 into the same node Epsil parses. The resolver sees `MemberCall(N, m, …)` / `Field(N, m)`
 with a free base `N`, asks the registry for `N.m`, declares the member under an internal name
-(`.` isn't legal inside a compute-engine symbol name), and declares or extends `N` as a
-constant record of only the members resolved so far.
+(`.` isn't legal inside a compute-engine symbol name), and declares `N` as a record of
+only the members resolved so far, reassigning it as members join (a constant can't be
+extended). A name already taken (a variable, a head) is never made a namespace; the
+qualified name is reported unresolved.
 
 Rules that keep the readings apart:
 
