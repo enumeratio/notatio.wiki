@@ -613,14 +613,16 @@ upstream -- and, once there, to delete here.
   γ = γ₀(1) from our certified Stieltjes kernel instead. The ask: a stated bound on each
   constant BigDecimal offers.
 
-## 10. The upstream folder
+## 10. The patches package
 
 What we have offered compute-engine, or expect to, lives apart from what is ours, so that
 landing upstream is a deletion, not an excavation. The model is Mathlib's `ForMathlib/`:
 code written in our repo, shaped for theirs.
 
-- **`upstream/compute-engine/`** is a workspace package, `@enumeratio/for-compute-engine`.
-  It is a leaf: it depends on compute-engine and `@enumeratio/engine`, nothing else of ours.
+- **`packages/ce-patches/`** is a workspace package, `@enumeratio/ce-patches`. It is a
+  leaf: it depends on compute-engine and `@enumeratio/engine`, nothing else of ours.
+- **Some patches stay ours.** We try to get compute-engine fixed underneath, but a patch it
+  never takes simply stays here, applied at run time like the rest.
 - **Candidates, not just offers.** Anything compute-engine would plausibly take (a head
   Wolfram or mpmath already has, a fix or widening of a native head: Tiers 1 and 2 of §4)
   is written here from the start, whether or not an issue exists yet. What is only ours
@@ -656,6 +658,9 @@ code written in our repo, shaped for theirs.
 
 The pull requests themselves are built in a compute-engine checkout beside this repo,
 `~/Playground/@enumeratio/compute-engine`, with the `enumeratio` fork as its push remote.
+Its branches hold only the PRs we've sent that aren't merged yet. enumeratio runs on
+compute-engine's npm releases; a fix on compute-engine's main reaches us with the next
+release, or sooner as a patch here when it can be carried at run time.
 
 ## 11. Writing a compute-engine PR
 

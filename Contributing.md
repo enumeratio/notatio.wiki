@@ -12,14 +12,14 @@ The repo is a pnpm monorepo on [Vite+](https://viteplus.dev/guide/), whose CLI i
 
 ```bash
 vp install
-pnpm -r --filter "./packages/**" --filter "./upstream/**" run build
+pnpm -r --filter "./packages/**" run build
 vp check
 vp test
 ```
 
 - Build the library packages before `vp check` or the tests: type-aware lint and the tests
   resolve sibling packages through their `dist/`. If a sibling's dist is missing on the first
-  pass, run the build again. Keep both filters; a bare `pnpm -r run build` also builds the
+  pass, run the build again. Keep the filter; a bare `pnpm -r run build` also builds the
   site, which takes more than 2 GB.
 - The site is VitePress in `web/`: `pnpm --filter @enumeratio/web run build`, or
   `vitepress dev` for the dev server.
@@ -53,7 +53,7 @@ vp test
   so a page reads the same on GitHub and on the site.
 - **Upstream candidates.** A head or fix compute-engine would plausibly take (Wolfram or
   mpmath has it, or it fixes or widens a native head) is written as a patch in
-  `upstream/compute-engine/`, not in a symbol package, even before anything is proposed.
+  `packages/ce-patches/`, not in a symbol package, even before anything is proposed.
   Its code is laid out as in compute-engine; its reference entries stay in
   `packages/reference/entries/` and never go upstream. See [[Upstreaming]] §10.
 - **Reference entries.** Each head's record is a folder, `reference/<Head>/`, in the package
@@ -85,7 +85,7 @@ vp test
   `toMatchSnapshot` in `packages/`: a guard test forbids it.
 - **Cross-check the routes.** Where a fix can differ by route, the same inputs go through
   `evaluate()`, `.N()`, the parse route and the compiled code, and agree.
-- **Patches in `upstream/` test the way their upstream does**, snapshots included, so a test
+- **Patches in `packages/ce-patches/` test the way their upstream does**, snapshots included, so a test
   can go upstream with its code.
 - **Long sweeps run nightly.** A test that samples or enumerates takes a small budget by
   default and its full one under `DEEP_TESTS=1`. Keep the important cases in the standard

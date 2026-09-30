@@ -15,8 +15,6 @@ each other. Each `package.json` is the source of truth; this is the map, not the
   (`@enumeratio/<group>-components`, [examples-as-data.md](Examples-as-Data) §7). A
   group gets one the day it has its first renderer; until then every component lives in
   `packages/components/`.
-- `upstream/compute-engine/` — `@enumeratio/for-compute-engine`, patches offered to
-  compute-engine ([upstreaming.md](Upstreaming) §10).
 - `tools/perf/` — `@enumeratio/perf-tools`, advisory CI perf drift.
 - `web/` — `@enumeratio/web`, the docs site.
 
@@ -43,14 +41,14 @@ flowchart BT
   number-theory --> numerals & residues
   adeles --> number-theory & numerals & residues
   combinatorics --> residues
-  analytic & number-theory --> fce[for-compute-engine]
+  analytic & number-theory --> fce[ce-patches]
 ```
 
 Everything else, with the symbol packages as one box:
 
 ```mermaid
 flowchart BT
-  sym[symbol packages] --> fce[for-compute-engine] & manifest
+  sym[symbol packages] --> fce[ce-patches] & manifest
   sym -- combinatorics/collections --> formats
   formats --> wolfram & raster & boxes
   boxes --> manifest
@@ -79,7 +77,7 @@ Side: **e** = enumeratio (meaning: declaring and evaluating, and checking that e
 | `plausible`          | Seeded, size-aware generators for the Plausible property sampler. A leaf.                                                                         | e    | —            |
 | `wolfram`            | MathJSON → Wolfram Language transpiler, a compute-engine compile target, used to cross-check.                                                     | e    | —            |
 | `raster`             | SVG → PNG via resvg, no DOM (Wolfram's `Rasterize`) for Node.                                                                                     | n    | —            |
-| `for-compute-engine` | Heads and fixes compute-engine would plausibly take, kept apart so landing upstream is a deletion.                                                | e    | —            |
+| `ce-patches`         | Heads and fixes compute-engine would plausibly take, applied as patches until it ships them ([Upstreaming](Upstreaming) §10).                    | e    | —            |
 | `manifest`           | Every head's metadata (packages, overloads and types, parameters, summary), built from the records. ([manifest.md](Manifest))                | e    | dev: `entry` |
 | `structures`         | Structure as compute-engine protocols (orders, floors, algebras, after Mathlib) and the generic heads over it. ([structures.md](Structures)) | e    | `boxed`      |
 
@@ -89,9 +87,9 @@ Side: **e** = enumeratio (meaning: declaring and evaluating, and checking that e
 | --------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `residues`      | arithmetic    | ℤ/m: residues, CRT, factoring, roots, discrete logs, `IntegerMod`.                                                                                                                                                      | —                                            |
 | `numerals`      | arithmetic    | Numeral systems: `IntegerDigits`/`FromDigits` over radix, mixed-radix, factoradic, Zeckendorf, …                                                                                                                        | `residues`                                   |
-| `number-theory` | arithmetic    | Past ℤ/m: Gaussian integers, rational reconstruction, Hermite normal form, valuations.                                                                                                                                  | `residues`, `numerals`, `for-compute-engine` |
+| `number-theory` | arithmetic    | Past ℤ/m: Gaussian integers, rational reconstruction, Hermite normal form, valuations.                                                                                                                                  | `residues`, `numerals`, `ce-patches`         |
 | `adeles`        | arithmetic    | Profinite numbers, adèles and idèles over ℚ (port of Hertogh's Sage `adeles`).                                                                                                                                          | `residues`, `numerals`, `number-theory`      |
-| `analytic`      | analysis      | Special functions: Hurwitz zeta and friends.                                                                                                                                                                            | `for-compute-engine`                         |
+| `analytic`      | analysis      | Special functions: Hurwitz zeta and friends.                                                                                                                                                                            | `ce-patches`                                 |
 | `combinatorics` | combinatorics | Collections and their carriers by area: lazy indexed collections (`Combinations`, `Subsets`, `Tuples`, …), the combinatorial carriers, and a `domains/` area left with the maps and their laws. | `residues`, `formats`, `structures`          |
 | `statistics`    | combinatorics | Combinatorial statistics and maps, defined in Epsil over their carriers.                                                                                                                                                | —                                            |
 | `polytope`      | combinatorics | Polytopes as face posets, with a projection into scene space.                                                                                                                                                           | —                                            |
@@ -214,4 +212,4 @@ split out.
 - **`evaluation`** is evaluation control (deadlines, cancellation, isolation), not
   estimation.
 - **`plausible`** is our property sampler (after Lean 4's Plausible), not web analytics.
-- **`for-compute-engine`** is ours, under `upstream/`, not a fork of compute-engine.
+- **`ce-patches`** is ours, not a fork of compute-engine.
