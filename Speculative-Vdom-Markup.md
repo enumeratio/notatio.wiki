@@ -496,9 +496,12 @@ evaluates (`enumeratio.PyramidalNumber(4, sides: 4)` is 30). What writing it tur
 
 - The resolver read only short-form MathJSON, so anything parsed from Epsil found no names.
   Fixed (#573).
-- **Writing `definition.json` by hand is the worst part.** The body is MathJSON, and a pin into
-  the library's own symbols has to be computed. Packing should take the body as Epsil and fill
-  `requires` for the library's own names.
+- **Writing `definition.json` by hand was the worst part**, so now it's generated. A definition
+  is Epsil in its record's front matter (`definition: { signature, body, defaults }`); packing
+  parses the body as a lambda over the signature's parameter names (so a parameter called
+  `factor` isn't read as compute-engine's `Factor`) and pins every qualified name it uses: the
+  library's own at their pins, an installed dependency's from its index, anything else from an
+  explicit `requires`.
 - **The tooling isn't published.** Packing needs a checkout of this repository, and the template's
   CI builds it from `main`, unpinned. It should pin the system it was written against, which is
   where versioning the system comes back in.
@@ -506,6 +509,9 @@ evaluates (`enumeratio.PyramidalNumber(4, sides: 4)` is 30). What writing it tur
   be locked yet; an exact version reads fine. The GitHub host could fall back to GitHub's own
   tags API.
 - Packed files are committed, since a tag serves the repository as it is.
+- Packed output is JSON for now, a file per symbol fetched as an expression needs it. It's a
+  build artifact, so it can change to whatever reads best by machine: a columnar format (Parquet)
+  pays off for bulk tables, a library's examples or the printed forms, before per-symbol files.
 
 **Not committed to yet:** where each kind of data lives (sidecars, columns in `examples.tsv`,
 front matter), claimed versus re-checked verdicts, and per-symbol opt-outs stay as they are.
