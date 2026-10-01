@@ -78,19 +78,22 @@ A call whose progress goes quiet longer than the stall interval (1 s in the spik
 The progress stream also opens a window onto performance: how long each head takes, where
 calls stall, and which engine workers are loaded.
 
-**Measured blocker.** An engine evaluates synchronously, and `evaluateAsync` awaits only
-asynchronous handlers. A long `Sum` therefore never yields to the worker's event loop. No
-progress is written, so every long call looks stalled.
+**Measured blocker.** `evaluateAsync` yields only where a head has an async handler.
+`Sum` has one: it runs its fold through `runAsync`, which yields every 16 ms. `N` doesn't:
+it is lazy and calls the operand's `.N()`, so everything under it runs synchronously. With
+compute-engine 0.142, while a 50 ms timer counted ticks:
+- `Sum(1/k^2, k=1..400000)`, numeric: 2.9 s, 51 ticks;
+- `N(Sum(…))`, the spike's test: 2.2 s, 0 ticks. No progress is written, so the call looks
+  stalled.
 
-Without the cap of one re-run, the watchdog sent that 2.65 s sum to every worker in turn
-(22.8 s in all). With the cap it takes 4.7 s: two runs, then the call is marked stalled.
+Without the cap of one re-run, the watchdog sent that sum to every worker in turn (22.8 s in
+all). With the cap it takes 4.7 s: two runs, then the call is marked stalled.
 
-Progress needs a yield point in the engine. compute-engine already checks its deadline every
-1024 elements while streaming a collection (`checkDeadline` in `collection-utils.ts`). An
-`evaluateAsync` that yields there (`scheduler.yield()` or a resolved promise) would let a
-heartbeat through. That is the upstream ask, with the existing deadline frame as the hook.
-Until then, the stall interval has to come from the expected cost. A direct ping to the
-worker doesn't help: it waits in the same blocked event loop.
+The upstream ask is an `evaluateAsync` for `N` that forwards to its operand's, and perhaps
+an audit of other lazy heads without one, since each breaks the chain the same way. Until
+then, an engine can evaluate `N(x)` as `x.evaluateAsync({ numericApproximation: true })`
+itself. Where a head has no async path, the stall interval has to come from the expected
+cost. A direct ping to the worker doesn't help: it waits in the same blocked event loop.
 
 ## 5. Numbers
 
@@ -133,7 +136,7 @@ Safari and Firefox: pending, via the #561 preview.
   point of the call. Whether the cache rule belongs to the effect, the call or the caller.
 - **Eviction**: the store grows, so it needs a size budget, with entries chosen by cost to
   recompute and by last use, and a version bump that clears every value.
-- **Yield points** upstream (§4), and what an engine reports as progress beyond "alive": the
+- **Async handlers** upstream (§4), and what an engine reports as progress beyond "alive": the
   elements done, the depth reached.
 - **Where there's no `SharedWorker`** (older Chrome on Android, Samsung Internet), dedicated
   workers per page serve the same store, and calls stay shared across tabs.
