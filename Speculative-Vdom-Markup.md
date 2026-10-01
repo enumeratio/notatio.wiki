@@ -382,9 +382,24 @@ version, so choosing needn't read each candidate's `package.json`.
 - `HoldAll` puts a call's arguments into the body as written. compute-engine evaluates a
   `Function`'s arguments when it applies one, even for a `lazy` head.
 - The index lists each symbol's `params` (its `Function`'s parameter names, which markup places
-  by), `defaults` and `attributes`. It also lists the triggers and TraditionalForm heads of the
-  package's notation entry. That entry is JavaScript for now, as ours is: a stopgap until
-  notation can be written in Epsil or data.
+  by), `defaults` and `attributes`.
+- **Notation is data**, `symbols/<Name>/notation.json`, inline in the index so a host can load
+  every library's LaTeX before it builds an engine (compute-engine's dictionary is fixed then):
+  - TraditionalForm is box templates, by arity. A `TemplateSlot` per parameter is filled with
+    that argument's boxes (`{ Tight: true }` fences it as a base), or a `call` gives the name of
+    a call written `name(args…)`: `{ "params": ["s", "z"], "call": ["SubscriptBox", "Li",
+    ["TemplateSlot", "s"]] }` is Li_s(z). Boxes have an Epsil spelling, so a template can be
+    written in Epsil too.
+  - LaTeX is a trigger, a kind and a precedence. compute-engine parses and serialises from those
+    alone, with no handler.
+  - It names no head: it is compiled (`@enumeratio/boxes`' `compileNotation`) for the head the
+    definition is declared as, so the pinned name never has to be written. The resolver hands
+    it to the host (`notation` option) as it declares the definition.
+  - Not part of the pin: a change to it never changes a value. The version check diffs it.
+  - Data covers our notation so far: templates reproduce our code rules box for box (the
+    analytic family, in `boxes`' tests). A package-level JavaScript entry stays the fallback for
+    what data can't say (a parse that rewrites, like `residues`' `\pmod` into `Congruent`), and
+    names heads only as written.
 - Through a namespace record, compute-engine evaluates the arguments and sees no parameter
   names (the callee is a field value). So `ensure` returns calls by head where that matters: a
   definition with attributes, or a call by named argument. **Upstream**: a `Field` callee
@@ -499,10 +514,9 @@ stays `notatio`. Component stories' `vue` and `react` snippets go, for this one 
   `@enumeratio/manifest`'s registry and search path now cover. Fold or retire it, and settle
   the name, since "catalog" now means a registry of libraries.
 
-- **Notation as Epsil or data.** A library's notation is a JavaScript entry for now. Written in
-  Epsil or as data, it could be diffed exactly, compiled for other hosts, and registered in the
-  scope that enables the package. A library's notation also has to name its heads, which are
-  pinned (`bob_Scaled_` and the pin), so it can't name them before packing.
+- **Our packages' notation as data.** Libraries write it as data; our 14 packages still write
+  JavaScript rules. Porting them would make all of it diffable and portable, leaving JavaScript
+  for parses like `\pmod`.
 - **Named slots vs options** on one head: the signature decides, so a parameter and an option
   can't share a name. A lint over the records holds that.
 - **`{…}` values** (JSX expression containers): not needed with tokens and `value`; revisit
