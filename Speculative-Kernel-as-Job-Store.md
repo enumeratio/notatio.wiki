@@ -2,9 +2,11 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **speculative** (2026-10-01), spiked in Chromium, Firefox and Safari. How a kernel on the web runs calls across
-several workers with no coordinator. It refines [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §4,
-which had a pool of kernels under a coordinator.
+Status: **spiked, not adopted** (2026-10-01), in Chromium, Firefox and Safari. A kernel on the
+web as a store in IndexedDB that several workers claim calls from, with no coordinator. It
+works, but calls go by message instead, and IndexedDB keeps the session journal: see
+[[Sessions as Data|Speculative-Sessions-as-Data]]. This page is the experiment's record:
+what was built, and what it measured.
 
 ## 1. Terms
 
@@ -193,14 +195,13 @@ What else the batched spike found:
   `MessageChannel` or `scheduler.yield()`. That doesn't account for 30 s, so the cause is
   open. compute-engine's `runAsync` yields with `setTimeout(0)`.
 
-## 7. What it changes in §4
+## 7. Verdict
 
-- **No coordinator** and no affinity routing. Any idle worker takes the oldest call, and
-  canonical value records replace per-worker memo caches.
-- **How many workers** is the host's choice: about one per core, started by pages, since a
-  worker can't start workers outside Firefox.
-- **Sessions** (`:=` bindings, `Out`) still have to live somewhere. The open question is
-  whether a session is pinned to one worker or kept in the store and replayed.
+The store answers every call it is asked, exactly once, across browsers, and survives a
+stalled worker. It is still the wrong transport. A call costs 1–5 ms against 0.1–1 ms for a
+message, and it took batching at every step to be acceptable in Safari. What it bought
+messaging gets more simply, and what it was good for is state, not transport. Both are in
+[[Sessions as Data|Speculative-Sessions-as-Data]] §1, with what carries over (§4).
 
 ## Open
 

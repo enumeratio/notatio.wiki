@@ -108,10 +108,11 @@ On the web:
   memoising an evaluation can cost more than redoing it.
 - **SharedWorker = the base kernel.** It runs the host's defaults, is available as soon as the
   site is installed, and any front end can use it that doesn't need a kernel of its own.
-- **More engine workers, not more kernels, when its queue starves.** The kernel becomes a
-  store in IndexedDB that several engine workers (SharedWorkers) claim calls from, with no
-  coordinator. Answers are shared by canonical expression, and progress written into each call
-  replaces leases. See [[Kernel as a Job Store|Speculative-Kernel-as-Job-Store]].
+- **Sessions as data, not more kernels.** Calls go to the kernel by message. A session is its
+  configuration and a journal in IndexedDB, which any engine replays, so a reload, a second
+  tab or a dead worker needs no kernel of its own. A pool of workers, routed by input hash,
+  waits until one kernel saturates. See [[Sessions as Data|Speculative-Sessions-as-Data]]
+  (and the [[job-store spike|Speculative-Kernel-as-Job-Store]] before it).
 - **Dedicated worker = a custom kernel** for a document that diverges, with its own pool if it
   needs one.
 - **Main thread**: a fallback kernel, and the place for what can't cross a thread.
