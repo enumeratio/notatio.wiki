@@ -93,7 +93,7 @@ It's broader than `N`. `Add(Sum(…), 1)` and `Evaluate(Sum(…))` block the sam
 the lazy operators only 13 have an async handler (`Block`, `If`, `Loop`, `Which`, the logical
 connectives, `List`, `Set`, `Sum`, `Product`); 143 don't. The upstream ask is `N`'s handler
 first, then a default async handler for lazy heads that only evaluate their operands. Until
-then, a yield is only reliable when the call's outermost head is one of those 13, so an
+then, a call yields only when every head from its root down to the long work has one, so an
 engine can't count on progress for an arbitrary expression. Where a head has no async path, the stall interval has to come from the expected
 cost. A direct ping to the worker doesn't help: it waits in the same blocked event loop.
 
