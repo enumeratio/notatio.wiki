@@ -18,8 +18,10 @@ the rest of the tree reads it as a wildcard.
 Two trees appear below for each example:
 
 - **structural** -- the AST verbatim as a vdom. Every head is a tag, every argument a
-  child, atoms are the leaf tags Wolfram uses (`Integer`, `Real`, `String`, `Symbol`).
-  Nothing is lost; nothing is interpreted.
+  child, a run of atoms one text child of their tokens, as the markup reader reads them
+  ([[Speculative Vdom Markup|Speculative-Vdom-Markup]] §1). An expression that is itself an
+  atom is a leaf tag (`Integer`, `Real`, `String`, `Symbol`). Nothing is lost; nothing is
+  interpreted.
 - **realized** -- what actually draws: `renderingOf` today. A head with a component of its
   own has its arguments lowered into that component's props; a head without one wraps
   itself in `<notatio-out>` and typesets; a tree with controls in it gets a scope.
@@ -34,30 +36,24 @@ MathJSON: `["Binomial", "n", 2]`
 Structural:
 
 ```js
-h("notatio-binomial", {}, [h("notatio-symbol", {}, "n"), h("notatio-integer", {}, "2")]);
+h("notatio-binomial", {}, ["n 2"]);
 ```
 
 Realized -- there is no component for `Binomial`, so the root typesets the whole and the
 inner tags are structure (`display: contents`):
 
 ```js
-h("notatio-binomial", {}, [h("notatio-symbol", {}, "n"), h("notatio-integer", {}, "2")]);
+h("notatio-binomial", {}, ["n 2"]);
 // which renders, inside itself, the equivalent of
 h("notatio-out", { format: "mathjson", value: '["Binomial","n",2]' });
 ```
 
 The rule for a **generic** element (one generated per symbol, no hand-written class):
 its `expression` is its head over its children's `expression`s; a text child is
-whitespace-separated atoms, as the vdom markup reads it (so `<notatio-binomial>n 2</notatio-binomial>`
-is the short spelling of the same), and `value` holds the arguments as Epsil
-(`value="n, 2"`, [[Speculative Vdom Markup|Speculative-Vdom-Markup]] §1); only
-the outermost generic element typesets. Pseudo-Vue:
-
-```vue
-<Binomial><Symbol>n</Symbol><Integer>2</Integer></Binomial>
-<!-- or -->
-<Binomial>n, 2</Binomial>
-```
+whitespace-separated atoms, as the vdom markup reads it (`<notatio-binomial>n 2</notatio-binomial>`),
+and `value` holds the arguments as Epsil (`value="n, 2"`,
+[[Speculative Vdom Markup|Speculative-Vdom-Markup]] §1); only the outermost generic element
+typesets. A built component (a plot, a control) reads a text child the same way.
 
 ## 2. Nesting: `Sin(x)^2 + 1`
 
@@ -67,8 +63,8 @@ Structural:
 
 ```js
 h("notatio-add", {}, [
-  h("notatio-power", {}, [h("notatio-sin", {}, [h("notatio-symbol", {}, "x")]), h("notatio-integer", {}, "2")]),
-  h("notatio-integer", {}, "1"),
+  h("notatio-power", {}, [h("notatio-sin", {}, ["x"]), "2"]),
+  "1",
 ]);
 ```
 
@@ -85,8 +81,8 @@ Structural:
 
 ```js
 h("notatio-plot", {}, [
-  h("notatio-sin", {}, [h("notatio-multiply", {}, [h("notatio-symbol", {}, "k"), h("notatio-symbol", {}, "x")])]),
-  h("notatio-tuple", {}, [h("notatio-symbol", {}, "x"), h("notatio-integer", {}, "0"), h("notatio-integer", {}, "10")]),
+  h("notatio-sin", {}, [h("notatio-multiply", {}, ["k x"])]),
+  h("notatio-tuple", {}, ["x 0 10"]),
 ]);
 ```
 
@@ -146,10 +142,10 @@ Structural:
 h("notatio-row", {}, [
   h("notatio-list", {}, [
     h("notatio-slider", {}, [
-      h("notatio-tuple", {}, [h("notatio-symbol", {}, "k"), h("notatio-integer", {}, "2")]),
-      h("notatio-tuple", {}, [h("notatio-integer", {}, "0"), h("notatio-integer", {}, "5")]),
+      h("notatio-tuple", {}, ["k 2"]),
+      h("notatio-tuple", {}, ["0 5"]),
     ]),
-    h("notatio-dynamic", {}, [h("notatio-power", {}, [h("notatio-symbol", {}, "k"), h("notatio-integer", {}, "2")])]),
+    h("notatio-dynamic", {}, [h("notatio-power", {}, ["k 2"])]),
   ]),
 ]);
 ```
@@ -200,12 +196,11 @@ with a control strip; the general form in §4 is the scope without the strip.
 
 ## 6. Data: `[1, 2, 3]` and `Histogram([1, 2, 2, 3])`
 
-Structural: `h("notatio-list", {}, [h("notatio-integer", {}, "1"), …])`.
+Structural: `h("notatio-list", {}, ["1 2 3"])`.
 
 Realized for the bare list: the same, typeset as `[1, 2, 3]`. Realized for the
 histogram: `h("notatio-chart", { type: "histogram", data: "[1,2,2,3]" })` -- the data is
-lowered into one JSON prop, since the chart's API takes it that way and a thousand
-`notatio-integer` children would be a thousand elements for one array.
+lowered into one JSON prop, since the chart's API takes it that way.
 
 ## Three things the examples raised
 
@@ -251,9 +246,9 @@ adding one is a change to one table in the base.
    know about the other.
 3. **Scopes are realization, not structure.** `DynamicModule` and `_k` never appear in an
    expression; the renderer adds them where a control declares a variable.
-4. **Atoms are leaf tags in the generated tree and text or `value` in the hand-written
-   one.** `<Integer value="2" />` is the constructor spelling; `2` inside a parent's
-   argument text is what a person types.
+4. **Atoms are tokens in a parent's text, generated or hand-written.** `2` inside a
+   parent's argument text is what a person types and what `structuralOf` writes; a leaf tag
+   (`<notatio-integer value="2" />`) only stands for a whole expression that is an atom.
 5. **Only the outermost generic element typesets.** Inner ones are structure with
    `display: contents`; they exist so the tree is addressable, not so each draws.
 

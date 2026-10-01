@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
-the search path (#449), npm (#453), the install check (#485), the JS entry (#488), version ranges (#505), the system range and hosts (#509) landed, the version check (§4.3) in review; open points at the end. Supersedes
+the search path (#449), npm (#453), the install check (#485), the JS entry (#488), version ranges (#505), the system range and hosts (#509), the version check (#521), first-use resolution on the site (#538) and the elements reading as the markup does (#544) landed; markup on pages and placed named slots in review; open points at the end. Supersedes
 [[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
@@ -30,7 +30,7 @@ the markup, never about which head it is.
 | a text run | whitespace-separated tokens, each an atom: a number (`2`, `-1.5`), a symbol (`n`, `NaN`), a string (`"hello"`) |
 | `<NaN/>`, any element with no children | a symbol, the same as the bare token `NaN` |
 | `<Apply>Random</Apply>` | a call with no arguments: `["Random"]` (compute-engine canonicalises `Apply(Random)` to it; measured). `<Apply><Random/></Apply>` reads the same |
-| `PlotRange="All"` (PascalCase) | a named slot: a trailing `KeyValuePair(PlotRange, All)`, the pair `optionsOf` reads (§1.2) |
+| `PlotRange="All"`, `s="2"` | a named slot: a trailing `KeyValuePair(PlotRange, All)`, the pair `optionsOf` reads, or a parameter's place (§1.2) |
 | `Foo` alone | `KeyValuePair(Foo, True)` |
 | `value="…"` (lowercase: reserved) | the element's arguments as Epsil, in place of children (§1.3) |
 | `<Stats.Mean>` | a namespaced head (§4) |
@@ -63,13 +63,16 @@ the rare nullary call is spelled with `Apply`, which is its FullForm anyway.
 
 ### 1.2 Attributes are named slots
 
-A PascalCase attribute is a **named slot**: read as a trailing option pair, whatever the
+Any attribute but `value` is a **named slot**: read as a trailing option pair, whatever the
 head. The reader doesn't know whether `PlotRange` on `Plot` is an option or `s` on `PolyLog`
-a parameter, and doesn't need to: once the symbol is loaded, evaluation decides.
+a parameter; a caller that does passes `paramsOf` (the head's parameter names, from the
+manifest's records) and the reader places them.
 
 - For an **option**, the pair is already the form options take (Wolfram's rules, `optionsOf`).
-- For a **named parameter**, the symbol's signature says which slot names are parameters, and
-  canonicalisation moves them into position.
+- For a **named parameter**, the slot takes the parameter's position and the children fill
+  the others in order: `<PolyLog s="2">z</PolyLog>` is `PolyLog(2, z)`. A gap before a given
+  parameter, or more children than parameters, is an error. A library's own parameter names
+  aren't published yet (§4.3), so a namespaced head's slots stay pairs.
 - Kept apart from the children, named slots are also how the head is **drawn**: the
   subscript slots of a function (`<PolyLog s="2">z</PolyLog>` as Li₂(z), ζ_H's `H`), separate
   from the arguments in parentheses.
@@ -91,11 +94,17 @@ an attribute. One reserved, lowercase attribute, on any element:
 - Lowercase is what keeps it from colliding: slots are PascalCase, like the options and
   parameters they name.
 - For a whole expression, the element is the reading itself: Wolfram's `ToExpression`
-  (`<ToExpression value="Sin(k x)" />` is `Sin(k x)`, the head gone once read). Not
+  (`<ToExpression value="Sin(k * x)" />` is `Sin(k * x)`, the head gone once read). Not
   `InputForm`: that is the display wrapper, printing as input; this is the reading.
 
 This is also what `<Notatio expr>` did, so it goes: `<ToExpression value="…" />` evaluated
 and rendered for the page's environment replaces it.
+
+**On a page** (`web/.vitepress/notatio-markup.ts`), markup in a markdown page is read at build
+with the parameters placed, and shown as its value: an evaluated `<notatio-out>`, inline in a
+sentence, displayed when it has lines of its own. A tag that is also a Vue component
+(`<Symbol>`, VitePress's `<Content>`) stays the component, code is left alone, and markup that
+doesn't read fails the build.
 
 ## 2. The reader
 
@@ -166,7 +175,8 @@ type Resolution =
 ```
 markup --htm--> MarkupNode --readMarkup--> MathJSON (non-canonical)
   -> names (heads, symbols, qualified names) -> registry.resolve each -> declare
-  -> box (canonicalise: named slots placed) -> evaluate -> render for the environment
+  -> box (canonicalise) -> evaluate -> render for the environment
+  (named slots are placed in the reading, given paramsOf)
 ```
 
 Built as `createRegistryResolver(registry).ensure(ce, json)` in `@enumeratio/manifest`, after
