@@ -47,8 +47,10 @@ h("notatio-out", { format: "mathjson", value: '["Binomial","n",2]' });
 ```
 
 The rule for a **generic** element (one generated per symbol, no hand-written class):
-its `expression` is its head over its children's `expression`s; a text child is Epsil
-(so `<notatio-binomial>n, 2</notatio-binomial>` is the short spelling of the same); only
+its `expression` is its head over its children's `expression`s; a text child is
+whitespace-separated atoms, as the vdom markup reads it (so `<notatio-binomial>n 2</notatio-binomial>`
+is the short spelling of the same), and `value` holds the arguments as Epsil
+(`value="n, 2"`, [[Speculative Vdom Markup|Speculative-Vdom-Markup]] §1); only
 the outermost generic element typesets. Pseudo-Vue:
 
 ```vue
