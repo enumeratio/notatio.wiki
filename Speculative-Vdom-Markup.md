@@ -488,6 +488,25 @@ in one shape. All of it is **mappings**: a symbol mapped to something outside it
   `format-records.ts`). When the format changes, the tooling ships a codemod that reshapes a
   library's source, as it will reshape our packages when they move out of the monorepo.
 
+**The template library** is [enumeratio/library-template](https://github.com/enumeratio/library-template)
+(public, a GitHub template, tagged `v0.1.0`): figurate numbers in Epsil, with an option and its
+default, a pin into itself, a system head, notation as data, and mappings to Wolfram, OEIS and
+Wikipedia. Read over the live jsDelivr by exact version, it resolves, passes its install check and
+evaluates (`enumeratio.PyramidalNumber(4, sides: 4)` is 30). What writing it turned up:
+
+- The resolver read only short-form MathJSON, so anything parsed from Epsil found no names.
+  Fixed (#573).
+- **Writing `definition.json` by hand is the worst part.** The body is MathJSON, and a pin into
+  the library's own symbols has to be computed. Packing should take the body as Epsil and fill
+  `requires` for the library's own names.
+- **The tooling isn't published.** Packing needs a checkout of this repository, and the template's
+  CI builds it from `main`, unpinned. It should pin the system it was written against, which is
+  where versioning the system comes back in.
+- **jsDelivr won't list a new repository's versions** (502 from its data API), so a range can't
+  be locked yet; an exact version reads fine. The GitHub host could fall back to GitHub's own
+  tags API.
+- Packed files are committed, since a tag serves the repository as it is.
+
 **Not committed to yet:** where each kind of data lives (sidecars, columns in `examples.tsv`,
 front matter), claimed versus re-checked verdicts, and per-symbol opt-outs stay as they are.
 The next step is one toy library in its own repository, to see how a standalone library feels
