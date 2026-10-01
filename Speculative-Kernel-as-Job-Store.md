@@ -145,28 +145,42 @@ not the record.
   transaction a tick. Before, each waiting call ran its own timer.
 
 **Liveness is per worker, not per call.** A call queued behind others in a batch has no
-progress of its own to report. Each worker writes a heartbeat record, and when it goes quiet
-the watchdog re-runs that worker's unanswered calls:
+progress of its own to report. Each worker sends a heartbeat on the bell (every 250 ms), and
+when it goes quiet the watchdog re-runs that worker's unanswered calls:
 - the first in claim order, the one it's stuck on, in the safer mode;
 - the rest as they were.
 Per-call progress (elements done) is still what a front end shows, but it doesn't decide a
 stall.
 
-Measured in Chromium 152, with 200 calls asked for at once:
+**The heartbeat can't live in the store.** A write a worker issues just before a blocking
+evaluation can't commit until the worker comes back: its success event waits on the
+worker's thread. Its lock holds up every transaction on that store, the watchdog's included.
+With heartbeats in a `workers` store, a stall was noticed only when the stalled worker
+finished (2.5 s for a 2.5 s stall, in all three browsers). On the bell it's noticed at about
+1 s again. The same rule holds for any write: an engine evaluates only once every
+transaction it opened has completed.
 
-| batch *B* | total | first answer | median answer |
-|---|---|---|---|
-| 1 | 152–176 ms | 22–29 ms | 87–103 ms |
-| 8 | 84–91 ms | 29–32 ms | 54–62 ms |
-| 32 | 79–82 ms | 43–45 ms | 63–65 ms |
+Measured with 200 calls asked for at once, in ms:
 
-The unbatched spike took 270–300 ms for the same burst. With page-side batching and the
-single watchdog, *B* = 1 already halves that. A larger batch trades first-answer latency for
-throughput, so *B* should follow the queue: 1 when it's short, growing with its depth.
+| batch *B* | | Chromium 152 | Firefox 157 | Safari 26.6 |
+|---|---|---|---|---|
+| unbatched spike | total | 270–300 | 302 | 1154 |
+| 1 | total / first / median | 148–176 / 22–29 / 87–103 | 148 / 21 / 90 | 461 / 55 / 249 |
+| 8 | total / first / median | 83–91 / 29–32 / 54–62 | 109 / 25 / 75 | 245 / 63 / 161 |
+| 32 | total / first / median | 75–82 / 43–45 / 63–65 | 98 / 57 / 79 | 218 / 97 / 169 |
+
+A single call through the store, median / p95: Chromium 2 / 3, Firefox 1 / 2, Safari 5 / 11
+(8 / 41 unbatched).
+
+With page-side batching and the single watchdog alone (*B* = 1), the burst runs about 2× as
+fast in Chromium and 2.5× in Safari. Claiming 8 halves it again in Safari. A larger batch
+trades first-answer latency for throughput, and past 8 there's little left to gain, so *B*
+should follow the queue: 1 when it's short, about 8 when it's deep.
 
 What else the batched spike found:
-- **A numeric `Sum` keeps its worker alive.** Its async handler yields, the heartbeat gets
-  through, and it runs once. `N(Sum(…))` still blocks, and is re-run (§4).
+- **A numeric `Sum` keeps its worker alive** in all three browsers. Its async handler yields,
+  the heartbeat gets through, and it runs once (3.2–4.3 s). `N(Sum(…))` still blocks, and is
+  re-run (§4).
 - **The stall fence holds for a batch.** The stuck call and the three claimed behind it are
   re-run elsewhere. The stalled worker's four late answers are all refused.
 - **`expr.effects` can be the string `"any"`**, not only a list (an unknown head). It counts as
@@ -178,8 +192,6 @@ What else the batched spike found:
   1.3×. A `setTimeout(0)` yield measured 5 ms in a SharedWorker there, against 0.01 ms for a
   `MessageChannel` or `scheduler.yield()`. That doesn't account for 30 s, so the cause is
   open. compute-engine's `runAsync` yields with `setTimeout(0)`.
-
-Safari and Firefox: pending, via [#570](https://github.com/enumeratio/enumeratio/pull/570).
 
 ## 7. What it changes in §4
 
