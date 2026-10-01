@@ -502,12 +502,14 @@ evaluates (`enumeratio.PyramidalNumber(4, sides: 4)` is 30). What writing it tur
   `factor` isn't read as compute-engine's `Factor`) and pins every qualified name it uses: the
   library's own at their pins, an installed dependency's from its index, anything else from an
   explicit `requires`.
-- **The tooling isn't published.** Packing needs a checkout of this repository, and the template's
-  CI builds it from `main`, unpinned. It should pin the system it was written against, which is
-  where versioning the system comes back in.
-- **jsDelivr won't list a new repository's versions** (502 from its data API), so a range can't
-  be locked yet; an exact version reads fine. The GitHub host could fall back to GitHub's own
-  tags API.
+- **The tooling isn't published**, so the system ships it as a GitHub Action: a library's CI
+  runs `uses: enumeratio/enumeratio/.github/actions/pack-library@<ref>`, which packs it with
+  the system at that ref and fails when the committed packed files are stale. The ref is the
+  system version the library is written against, pinned by the library; a numbered system
+  version (versioning the system) would make that ref a tag.
+- **jsDelivr won't list a new repository's versions** (502 from its data API). The GitHub host
+  falls back to GitHub's own tags API (each version tag, a leading `v` dropped), so a range locks
+  (`^0.1.0` to 0.1.0).
 - Packed files are committed, since a tag serves the repository as it is.
 - Packed output is JSON for now, a file per symbol fetched as an expression needs it. It's a
   build artifact, so it can change to whatever reads best by machine: a columnar format (Parquet)
