@@ -111,12 +111,15 @@ The maintainer's answers to the proposal's questions:
 - In induced order through it: `Derangements`, `Involutions`, `CyclicPermutations`, and
   `KCyclePermutations` (completions are unsigned Stirling numbers of the first kind, of the
   open paths into the cycles still to close).
-- In induced order by filtering (`inducedOrder`, enumerative cost declared, so large sizes
-  decline with `Head::toobig`): `AlternatingPermutations`, `ConnectedPermutations`,
-  `KDescentPermutations`, `GrassmannianPermutations`, `CograssmannianPermutations` and the six
-  `PermutationsAvoiding…`. Each wants a completion count next.
+- Also by completion counts: `GrassmannianPermutations`/`CograssmannianPermutations` (closed:
+  2^(m − a) or 2^m − m), `AlternatingPermutations` (Entringer numbers by first rank),
+  `ConnectedPermutations` (first-cut inclusion–exclusion), `KDescentPermutations` (Eulerian
+  numbers by first entry). Each formula checked by brute force over every prefix to n = 7.
+- Still filtering (`inducedOrder`, enumerative cost declared): the six `PermutationsAvoiding…`.
+- Past 2^53 a restriction declines `At` and rank (the count stays exact): its completion count
+  interpreted in exact integers takes minutes there.
 - The restriction test compares `Restricted(SymmetricGroup(n), …)` with each fast collection
   element by element.
 
-Still to do: completion counts for the filtered families; the order audit for the partition
+Still to do: completion counts for the pattern classes; the order audit for the partition
 and composition restrictions; and the named restriction heads as aliases of `Restricted`.
