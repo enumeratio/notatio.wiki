@@ -101,21 +101,28 @@ the base kernel grows, and it needs no fork.
 On the web:
 
 - **Service worker = host.** It holds the configuration and the catalogue, and serves the
-  shared cache: library chunks and registry fetches, through the Cache API. It is stopped
-  whenever idle, so configuration persists in IndexedDB. It is an authority, not a runtime.
+  shared cache: library chunks and registry fetches, through the Cache API. It precaches every
+  library chunk the kernel loads on install, so the kernel starts warm and the site works
+  offline; pages are cached as they're visited. It is stopped whenever idle, so configuration
+  persists in IndexedDB. It is an authority, not a runtime. It caches files, not answers:
+  memoising an evaluation can cost more than redoing it.
 - **SharedWorker = the base kernel.** It runs the host's defaults, is available as soon as the
-  site is installed, and any front end can use it that doesn't need a kernel of its own. It
-  runs a pool of workers to drain its queue.
+  site is installed, and any front end can use it that doesn't need a kernel of its own.
+- **More SharedWorkers, under a coordinator, when its queue starves.** A worker can't start
+  workers in Chrome or Safari, so the coordinator asks a page to start `kernel-2`, `kernel-3`,
+  …. Every page connects to each one it announces, since a SharedWorker lives only while a page
+  holds it. Calls route by affinity: a session to the kernel that holds it (its bindings live
+  there), a sessionless call by the heads it names, so each kernel keeps its own caches warm
+  (declared libraries, compiled code, memoised values).
 - **Dedicated worker = a custom kernel** for a document that diverges, with its own pool if it
   needs one.
 - **Main thread**: a fallback kernel, and the place for what can't cross a thread.
 
-To check before relying on it:
-- The HTML spec exposes `Worker` inside a `SharedWorker`, so it can spawn its pool, but
-  browser support has lagged, and so has `SharedWorker` itself (historically Chrome on
-  Android).
-- The fallback is the page spawning the workers and the base kernel reaching them through a
-  `MessageChannel`, or a dedicated base kernel per page.
+Support (MDN's data, 2026-10):
+- `SharedWorker`: Chrome, Firefox, Safari 16+; Chrome on Android only from 148, and not
+  Samsung Internet. Where there's none, a page has a dedicated base kernel of its own.
+- `Worker` inside a `SharedWorker`: Firefox only (Chromium 40695450, WebKit 265263), hence
+  the pool of SharedWorkers started by pages.
 
 On Node:
 - the host is the process (a configuration file, a disk cache);
