@@ -198,7 +198,8 @@ Gaussian `i`; nothing clashes, because what is compared, stored and evaluated is
 The existing unit families (`i_k`, `j_k`, `epsilon_k`, `e_k`, `f_k`, `theta_k`) become a
 _default binding_, the names a context gets when it states none, not the mechanism. That
 default can itself be the package's notation, in force only where the package is enabled
-([[Package Scopes|Speculative-Package-Scopes]] §4).
+([[Package Scopes|Speculative-Package-Scopes]] §4), and its grading is a dimension in the sense of
+[[Units and Dimensions|Speculative-Units-and-Dimensions]] §2.
 
 This is what the oracle rule already assumes: a symbol with no compute-engine definition is
 a free variable. Today's quaternion examples spell units as bare subscripted symbols
