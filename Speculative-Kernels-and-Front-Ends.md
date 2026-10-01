@@ -236,7 +236,34 @@ As far as we have found, compute-engine offers engine-level controls only: scope
 worker placement, so this layer is ours. If it grows one, we follow its names and shapes
 rather than diverge.
 
-## 9. Steps
+## 9. The build as a kernel
+
+A site build is a front end with no reader: it renders every cell once, so the page has
+something to show before (or without) its scripts.
+
+- **What it runs.** Reference examples trust their recorded values (the tests re-evaluate
+  them). Guide cells go through `NOTEBOOK_KERNEL` in Node, in page order, so a binding
+  carries forward. A volatile example (random, time) is left to the browser, with a
+  placeholder.
+- **What it writes.** The typeset HTML (KaTeX, the same as at runtime) goes straight into the
+  page, outside `<ClientOnly>`. The element takes over on load from a small data island: the
+  value, the display, and the input as written (text and format), always kept for debugging.
+  It renders the precomputed answer first and asks the kernel only when edited. Prerendering
+  is the default; a cell opts out with `prerender="false"`.
+- **Everything, ClientOnly or not.** A plot is drawn once at its stated domain and samples (the
+  SVG renderers are pure), and a Manipulate at its controls' initial values. That gives a
+  preview before load and a final picture for print or a static viewer.
+- **Preload hints.** Each page names the chunks it will use (the cell elements, KaTeX), so
+  they're fetched with the page rather than discovered at idle.
+
+**Outputs and exports.** Internally an output is a bundle of the same answer in several MIME
+types: `application/x-mathjson`, `text/x-epsil`, `text/latex`, `text/html`, `image/svg+xml`
+and `text/plain`, as a Jupyter notebook's outputs are. The site build takes its HTML; nothing
+ipynb-shaped goes into a page. Writing a notebook or transcript as `.ipynb` is an explicit
+export, with options for the render target (a `github` preset among them), built on the same
+multipart output writer every file format uses.
+
+## 10. Steps
 
 1. **Session workers resolve** (landed with this page). A worker kernel starts with no
    libraries, and declares each one from the host's catalogue (`web/.vitepress/theme/worker-catalogue.ts`)
@@ -252,12 +279,12 @@ rather than diverge.
      (#522), so `Floor` and `Ceil` keep structures' widening whichever declares first. The
      reference examples of `Floor`, `Min`, `Max`, `Clamp`, `Sign`, `Inverse`, `Element`,
      `Sort` and `Reverse` agree with the full engine under scrambled library orders.
-2. **Boxes in results**, and a page that parses and renders without an engine.
+2. **Boxes in results**, and a page that parses and renders without an engine (#504–#531).
+   Plots sample code their kernel compiled (#545).
 3. **The base kernel** in a `SharedWorker`, under a host configuration served by a service
    worker, with the cache.
 4. **Custom kernels** forked for diverging documents.
-5. **The build** as a kernel: prose tags evaluated ahead of time, each page's resolved
-   libraries emitted as preload hints.
+5. **The build** as a kernel (§9): cells rendered ahead of time, preload hints.
 6. **The CLI** on the full catalogue.
 
 ## Open

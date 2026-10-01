@@ -93,6 +93,18 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   say what it becomes in each [[Rendering Environments|Rendering-Environments]] environment
   (web, print, tty, pipe, compact); the forms table on [[Syntax and Formats|Syntax-and-Formats]]
   is the start of that.
+- **Render-environment symbols: `ClientOnly` and its kin** — idea. VitePress's `<ClientOnly>`
+  renders nothing at build, only once scripts run; as our own symbol it's a condition on the
+  render environment, for an expression or part of one, delegating to VitePress there. Its
+  kin: containers (tip/warning: `Framed`/`Panel` styles), `details` (`OpenerView`), code
+  groups (`TabView`), `Badge`. See [[Rendering Environments|Rendering-Environments]].
+- **Survey related ecosystems for common components** — idea. VitePress, MDX, Observable,
+  Jupyter and Quarto, Wolfram notebooks, Typst and Pluto: which components and semantics they
+  share (callouts, tabs, disclosure, client-only, transclusion), and the threads common to them.
+- **Notebooks export as `.ipynb`** — idea. An opt-in export of a notebook or transcript, with a
+  render target (a `github` preset), on the multipart output writer every file format shares.
+  See [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §9.
+
 ## Evaluation & testing infrastructure
 
 - **Epsil definitions everywhere, compiled** — in flight (#415, #422). Every definition
