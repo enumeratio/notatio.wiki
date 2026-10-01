@@ -89,10 +89,12 @@ compute-engine 0.142, while a 50 ms timer counted ticks:
 Without the cap of one re-run, the watchdog sent that sum to every worker in turn (22.8 s in
 all). With the cap it takes 4.7 s: two runs, then the call is marked stalled.
 
-The upstream ask is an `evaluateAsync` for `N` that forwards to its operand's, and perhaps
-an audit of other lazy heads without one, since each breaks the chain the same way. Until
-then, an engine can evaluate `N(x)` as `x.evaluateAsync({ numericApproximation: true })`
-itself. Where a head has no async path, the stall interval has to come from the expected
+It's broader than `N`. `Add(Sum(…), 1)` and `Evaluate(Sum(…))` block the same way, and of
+the lazy operators only 13 have an async handler (`Block`, `If`, `Loop`, `Which`, the logical
+connectives, `List`, `Set`, `Sum`, `Product`); 143 don't. The upstream ask is `N`'s handler
+first, then a default async handler for lazy heads that only evaluate their operands. Until
+then, a yield is only reliable when the call's outermost head is one of those 13, so an
+engine can't count on progress for an arbitrary expression. Where a head has no async path, the stall interval has to come from the expected
 cost. A direct ping to the worker doesn't help: it waits in the same blocked event loop.
 
 ## 5. Numbers
