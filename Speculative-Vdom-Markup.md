@@ -384,7 +384,8 @@ version, so choosing needn't read each candidate's `package.json`.
 - The index lists each symbol's `params` (its `Function`'s parameter names, which markup places
   by), `defaults` and `attributes`.
 - **Notation is data**, `symbols/<Name>/notation.json`, inline in the index so a host can load
-  every library's LaTeX before it builds an engine (compute-engine's dictionary is fixed then):
+  every library's LaTeX before it builds an engine (compute-engine's dictionary is fixed then,
+  [cortex-js/compute-engine#393](https://github.com/cortex-js/compute-engine/issues/393)):
   - TraditionalForm is box templates, by arity. A `TemplateSlot` per parameter is filled with
     that argument's boxes (`{ Tight: true }` fences it as a base), or a `call` gives the name of
     a call written `name(args…)`: `{ "params": ["s", "z"], "call": ["SubscriptBox", "Li",
