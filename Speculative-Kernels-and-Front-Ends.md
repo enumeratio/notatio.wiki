@@ -244,12 +244,14 @@ rather than diverge.
    report what they declared.
    - Libraries the resolver doesn't know yet (formats' graphics, geometric, the frontend's
      carriers) are declared with the first call that declares anything.
-   - structures comes first, and analytic loads only where a call needs it. The
-     frontend-carriers library names only the dependency declaring them needs, because
-     `frontend`'s own package dependencies include analytic.
-   - Evidence that load order is safe: the reference examples of `Floor`, `Min`, `Max`,
-     `Clamp`, `Sign`, `Inverse`, `Element`, `Sort` and `Reverse` agree with the full engine
-     under two scrambled library orders.
+   - A library's requirements come from the package hierarchy
+     (`packages/manifest/src/hierarchy.ts`), not package.json: structures comes before
+     analytic, and analytic loads only where a call needs it. The catalogue plans `frontend`
+     itself, which extends structures, not the analytic its plots import.
+   - Load order doesn't change an answer: widening a signature joins it with what's there
+     (#522), so `Floor` and `Ceil` keep structures' widening whichever declares first. The
+     reference examples of `Floor`, `Min`, `Max`, `Clamp`, `Sign`, `Inverse`, `Element`,
+     `Sort` and `Reverse` agree with the full engine under scrambled library orders.
 2. **Boxes in results**, and a page that parses and renders without an engine.
 3. **The base kernel** in a `SharedWorker`, under a host configuration served by a service
    worker, with the cache.
@@ -259,11 +261,6 @@ rather than diverge.
 6. **The CLI** on the full catalogue.
 
 ## Open
-
-- **Our packages as a library hierarchy.** A small base (engine, structures), with each
-  package an extension over it, whose `requires` follows that hierarchy rather than
-  package.json runtime dependencies, which mix UI and math: analytic should never be
-  needed just to run a kernel. Mapping it out is backlog BL-31.
 
 - Overrides and specialisations from external packages: how conflicts resolve, and when they
   force a host to load everything that could apply.
