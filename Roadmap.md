@@ -60,8 +60,13 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §2, and the context path of
   [[Namespaces]] §4 with notation riding along. compute-engine fixes its LaTeX dictionary at
   construction, so the first build parses with everything and filters by scope; dictionaries
-  per scope go on the upstream pile. First case: hypercomplex units (needs `Unit`, below). See
-  [[Package Scopes|Speculative-Package-Scopes]].
+  per scope go on the upstream pile. First case: hypercomplex units (needs `Unit`, below).
+  Units generally go the same way: packages introduce or depend on dimensions, units and unit
+  notation, rather than compute-engine's physical unit table being global. One notion of
+  dimension (a grading group) covers both physical units (untwisted, a scale per dimension;
+  affine and log units as charts) and algebraic ones (the hypercomplex twisted grading). A scope
+  enables a set of unit systems over disjoint dimensions, SI or Gaussian or Planck for the
+  physical ones. See [[Package Scopes|Speculative-Package-Scopes]] §5.
 - **The enumeratio/notatio name split** — in flight. `enumeratio` is the symbol definitions
   and their evaluation; `notatio` is the notebook, explorer and tools around them. Package
   and folder names don't all say so yet; renaming waits for a quiet moment, one at a time
