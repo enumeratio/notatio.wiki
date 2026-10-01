@@ -371,6 +371,25 @@ the catalog refuses a package that doesn't. Open: whether the range should live 
 `engines` (`"engines": { "enumeratio": "0.x" }`), which the registry's metadata carries per
 version, so choosing needn't read each candidate's `package.json`.
 
+**Attributes, named slots and notation** are published too:
+
+- `definition.json` may carry `attributes` (`HoldAll` for now) and `defaults`. Both are part of
+  the pin, when present, since they change what a call evaluates to.
+- **Options are compute-engine's named arguments**: optional parameters named in the signature
+  (`(x: number, factor: number?) -> number`), so they're per signature, and a call gives them by
+  name (`Scaled(3, factor: 5)`). compute-engine has no defaults, so `defaults: { "factor": 2 }`
+  fills what a call leaves out.
+- `HoldAll` puts a call's arguments into the body as written. compute-engine evaluates a
+  `Function`'s arguments when it applies one, even for a `lazy` head.
+- The index lists each symbol's `params` (its `Function`'s parameter names, which markup places
+  by), `defaults` and `attributes`. It also lists the triggers and TraditionalForm heads of the
+  package's notation entry. That entry is JavaScript for now, as ours is: a stopgap until
+  notation can be written in Epsil or data.
+- Through a namespace record, compute-engine evaluates the arguments and sees no parameter
+  names (the callee is a field value). So `ensure` returns calls by head where that matters: a
+  definition with attributes, or a call by named argument. **Upstream ask**: a `Field` callee
+  that names a declared operator gets its names and `lazy`.
+
 All of this lives in `@enumeratio/manifest/libraries`, so the resolver alone doesn't
 bring `semver`, and reads from a `PackageHost`: npm and GitHub (a repository's tags) over
 jsDelivr today, the namespace being whatever name the host reserves (npm's scope, GitHub's
@@ -409,8 +428,9 @@ previous version's examples run against the new definitions. A caret range reads
 so in 0.x a minor bump carries a break. One consequence it surfaced: changing a symbol changes
 its pin, so every symbol of the same library that pins it breaks until its `requires` moves
 too, and `pack-library` refuses a library whose pins don't resolve (its own symbols, and
-those of dependencies installed beside it). Attributes, named
-slots and notation aren't published yet, so they aren't diffed.
+those of dependencies installed beside it). Named slots, attributes and notation are diffed
+too: a parameter renamed, any change of attributes, and a trigger removed or reading as another
+head are breaks; a trigger added is minor; a TraditionalForm rule changed is a patch.
 
 The same tool versions the system: diff the manifest (every head's signatures, attributes,
 notation) and the reference examples against the last release, and that's the bump for
@@ -478,6 +498,10 @@ stays `notatio`. Component stories' `vue` and `react` snippets go, for this one 
   `@enumeratio/manifest`'s registry and search path now cover. Fold or retire it, and settle
   the name, since "catalog" now means a registry of libraries.
 
+- **Notation as Epsil or data.** A library's notation is a JavaScript entry for now. Written in
+  Epsil or as data, it could be diffed exactly, compiled for other hosts, and registered in the
+  scope that enables the package. A library's notation also has to name its heads, which are
+  pinned (`bob_Scaled_f23421ca`), so it can't name them before packing.
 - **Named slots vs options** on one head: the signature decides, so a parameter and an option
   can't share a name. A lint over the records holds that.
 - **`{…}` values** (JSX expression containers): not needed with tokens and `value`; revisit
