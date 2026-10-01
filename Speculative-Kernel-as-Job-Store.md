@@ -130,7 +130,58 @@ of 200 takes about 4× as long. The likely cause, not yet measured on its own, i
 transactions cost more, and every call takes several: a claim, the answer, the reads. Batching claims would help most there: a worker takes
 several pending calls per transaction, and writes their answers in one.
 
-## 6. What it changes in §4
+## 6. Batching
+
+Every step goes in batches, not only the claim. The cost on every route is the transaction,
+not the record.
+- **Submits**: a page puts every call it asks for in one tick in one transaction, and rings
+  once.
+- **Claims**: a worker takes up to *B* pending calls in one transaction.
+- **Answers**: written in one transaction at the end of the batch, or sooner once a flush
+  interval (16 ms) has passed, so a long batch still answers its first calls early.
+- **The bell carries the answers**, so a page reads nothing back. The store stays the truth:
+  a page that missed the bell finds the answer there.
+- **One watchdog per page**: it reads every claimed call and every worker's heartbeat in one
+  transaction a tick. Before, each waiting call ran its own timer.
+
+**Liveness is per worker, not per call.** A call queued behind others in a batch has no
+progress of its own to report. Each worker writes a heartbeat record, and when it goes quiet
+the watchdog re-runs that worker's unanswered calls:
+- the first in claim order, the one it's stuck on, in the safer mode;
+- the rest as they were.
+Per-call progress (elements done) is still what a front end shows, but it doesn't decide a
+stall.
+
+Measured in Chromium 152, with 200 calls asked for at once:
+
+| batch *B* | total | first answer | median answer |
+|---|---|---|---|
+| 1 | 152–176 ms | 22–29 ms | 87–103 ms |
+| 8 | 84–91 ms | 29–32 ms | 54–62 ms |
+| 32 | 79–82 ms | 43–45 ms | 63–65 ms |
+
+The unbatched spike took 270–300 ms for the same burst. With page-side batching and the
+single watchdog, *B* = 1 already halves that. A larger batch trades first-answer latency for
+throughput, so *B* should follow the queue: 1 when it's short, growing with its depth.
+
+What else the batched spike found:
+- **A numeric `Sum` keeps its worker alive.** Its async handler yields, the heartbeat gets
+  through, and it runs once. `N(Sum(…))` still blocks, and is re-run (§4).
+- **The stall fence holds for a batch.** The stuck call and the three claimed behind it are
+  re-run elsewhere. The stalled worker's four late answers are all refused.
+- **`expr.effects` can be the string `"any"`**, not only a list (an unknown head). It counts as
+  effectful.
+- **"Oldest pending" is really key order**: an index on status alone orders by primary key.
+  Fair claiming needs a `[status, submitted]` index.
+- **A hidden page slows a yielding evaluation, erratically.** In a hidden Chromium page, the
+  numeric `Sum` took 2.6–30 s against about 3 s visible; a blocking one slowed only about
+  1.3×. A `setTimeout(0)` yield measured 5 ms in a SharedWorker there, against 0.01 ms for a
+  `MessageChannel` or `scheduler.yield()`. That doesn't account for 30 s, so the cause is
+  open. compute-engine's `runAsync` yields with `setTimeout(0)`.
+
+Safari and Firefox: pending, via [#570](https://github.com/enumeratio/enumeratio/pull/570).
+
+## 7. What it changes in §4
 
 - **No coordinator** and no affinity routing. Any idle worker takes the oldest call, and
   canonical value records replace per-worker memo caches.
@@ -145,8 +196,11 @@ several pending calls per transaction, and writes their answers in one.
   the store so any worker can serve it.
 - **Effect classes**: how an incidental `console` is told apart from a print that is the
   point of the call. Whether the cache rule belongs to the effect, the call or the caller.
-- **Batched claims** for Safari (§5): how many calls a worker takes per transaction, and
-  whether a batch delays the first answer.
+- **Batch size** (§6): how *B* follows the queue, and whether a long call should leave a batch
+  (a slow call holds up the calls claimed behind it until the watchdog re-runs them).
+- **Hidden pages** (§6): what slows a yielding evaluation in a background tab, and whether
+  `runAsync` should yield with `scheduler.yield()` or a `MessageChannel` instead of
+  `setTimeout(0)`.
 - **Eviction**: the store grows, so it needs a size budget, with entries chosen by cost to
   recompute and by last use, and a version bump that clears every value.
 - **Async handlers** upstream (§4), and what an engine reports as progress beyond "alive": the
