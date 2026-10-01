@@ -92,7 +92,8 @@ all). With the cap it takes 4.7 s: two runs, then the call is marked stalled.
 It's broader than `N`. `Add(Sum(…), 1)` and `Evaluate(Sum(…))` block the same way, and of
 the lazy operators only 13 have an async handler (`Block`, `If`, `Loop`, `Which`, the logical
 connectives, `List`, `Set`, `Sum`, `Product`); 143 don't. The upstream ask is `N`'s handler
-first, then a default async handler for lazy heads that only evaluate their operands. Until
+first, then a default async handler for lazy heads that only evaluate their operands
+([cortex-js/compute-engine#392](https://github.com/cortex-js/compute-engine/issues/392)). Until
 then, a call yields only when every head from its root down to the long work has one, so an
 engine can't count on progress for an arbitrary expression. Where a head has no async path, the stall interval has to come from the expected
 cost. A direct ping to the worker doesn't help: it waits in the same blocked event loop.
