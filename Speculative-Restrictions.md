@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **proposal.** Follows [[Speculative Options Restrictions and Orders]] §4, which defined a
+Status: **decided; first slice built** (§5). Follows [[Speculative Options Restrictions and Orders]] §4, which defined a
 restriction as "a subset of a collection with the order it induces", and asks what that commits
 us to now that the permutation families are Epsil definitions.
 
@@ -86,18 +86,37 @@ Wolfram, Sage) has the name; it is an alias of the `Restricted` form, not a sepa
 - **The same question outside permutations.** The partition and composition restrictions
   (`DistinctPartitions`, `OddCompositions`, …) need the same audit; the rule is the same.
 
-## 4. Open questions
+## 4. Decisions
 
-1. Agree that a restriction head means the induced order, and that construction orders are
-   either named siblings or dropped?
-2. The completion-count interface: a field on the `Restriction` record (an Epsil expression over
-   the prefix and the free set), or a protocol in [[Structures]] that any base collection with
-   a lex order can offer?
-3. Restrictions of bases other than `SymmetricGroup`: what "the prefix" means for partitions
-   (parts in order) and set partitions (restricted growth strings), and whether a base must say
-   how it is built left to right to support fast restrictions.
-4. Pattern classes: completion counts for `PermutationsAvoiding…` are a research question for
-   most patterns. Filter with an enumerative cost until one is known?
-5. Do the induced-order heads move from the permutation families into the `Restricted` table
-   (one declaration, two implementations: filter as specification, completion count as the
-   fast path), mirroring how maps and statistics have their definition and compiled form?
+The maintainer's answers to the proposal's questions:
+
+1. **A restriction head means the induced order.** Construction orders become named siblings
+   only if they earn it; otherwise they go.
+2. **The completion count is the interface** a lex-ordered base offers its restrictions.
+   Built first as a builder for the one base that has restrictions today
+   (`permutationRestriction`), shaped so another base can offer the same; it becomes a protocol
+   in [[Structures]] when a second base needs it.
+3. **Other bases work the same way**, found out as they come: a base says how it is built left
+   to right, its restrictions count completions of a prefix.
+4. **Pattern classes filter** until a completion count is known for them.
+5. **The `Restricted` table** (`@enumeratio/structures`, `restriction.ts`) stays the
+   specification: filtering the base. A fast collection must reproduce it, element by
+   element where the base's order is induced, as sets elsewhere until audited.
+
+## 5. What is built
+
+- `permutationRestriction` (`collections/src/families/lex-restriction.ts`): unrank, rank,
+  count and membership from a completion count over `prefix`/`filled`, all in Epsil, all
+  compiled. Membership defaults to "a full prefix has one completion".
+- In induced order through it: `Derangements`, `Involutions`, `CyclicPermutations`, and
+  `KCyclePermutations` (completions are unsigned Stirling numbers of the first kind, of the
+  open paths into the cycles still to close).
+- In induced order by filtering (`inducedOrder`, enumerative cost declared, so large sizes
+  decline with `Head::toobig`): `AlternatingPermutations`, `ConnectedPermutations`,
+  `KDescentPermutations`, `GrassmannianPermutations`, `CograssmannianPermutations` and the six
+  `PermutationsAvoiding…`. Each wants a completion count next.
+- The restriction test compares `Restricted(SymmetricGroup(n), …)` with each fast collection
+  element by element.
+
+Still to do: completion counts for the filtered families; the order audit for the partition
+and composition restrictions; and the named restriction heads as aliases of `Restricted`.
