@@ -123,3 +123,39 @@ The maintainer's answers to the proposal's questions:
 
 Still to do: completion counts for the pattern classes; the order audit for the partition
 and composition restrictions; and the named restriction heads as aliases of `Restricted`.
+
+## 6. One order per collection, set by its carrier's shape
+
+The maintainer's rule, from walking through the families (2026-10-01):
+
+- **A collection has one order**, and its carrier's shape sets it: a word or a list of parts
+  is lex, a nested value is recursive (root split), a cut set or characteristic vector is
+  numeric (bitmask). The order drives rank, unrank and the filtrations a collection can have,
+  so it is not an option on the collection.
+- **Other orders are other collections**, over other carriers, joined by conversions:
+  compositions in their cut words' order are `BinaryWords(n − 1)` through
+  `Composition(word)`.
+- **A collection may borrow an order** through a bijection when it claims the order
+  isomorphism (`orderIsomorphism` in the map's record, tested), and with it any compatible
+  filtration. `SetPartitions` borrows `RestrictedGrowthStrings`' lex order this way.
+- **Ascending or descending** within the same kind of order is convention, and only flips the
+  leaves within each grade: `IntegerPartitions` is reverse lex (largest part first), as in
+  Wolfram and Knuth's partition generation. A descending flag may be worth having; the prior
+  art is still to look up.
+
+Applied so far:
+
+- **Compositions:** `IntegerCompositions` is lex on its parts, since its carrier is a list of
+  parts. The bitmask order it had is `BinaryWords(n − 1)` read through `Composition(word)`, and
+  `CutWord` no longer claims an order isomorphism. Ten of its eleven restrictions were already
+  lex, so they are now induced as they stand; `PalindromicCompositions` was reordered to lex.
+- **Partitions:** all six restrictions already follow `IntegerPartitions`' order.
+
+Open:
+
+- **Subsets** are bitmask (colex) ordered, ours rather than compute-engine's. Wolfram's order
+  is graded (by size, then lex). Proposed: `Subsets` takes the graded order of its set carrier,
+  and the bitmask order is `BinaryWords(n)` through a characteristic-vector conversion.
+- **`PermutationsAsCycles`** is graded by cycle type: types in reverse lex (4, 31, 22, 211,
+  1111), then lex within a type. That is a grading by conjugacy class, not short-lex on the
+  cycle lists. Keep it (the grading is the point of the collection), or make it short-lex?
