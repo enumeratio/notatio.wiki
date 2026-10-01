@@ -12,6 +12,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Components and Symbols|Components-and-Symbols]]: a symbol is a component; the tags and the controls.
 - [[Computation]]: how an expression is computed, and what bounds it.
 - [[Domains]]: carriers, collections and their held constructors.
+- [[Epsil Kernel Performance|Epsil-Kernel-Performance]]: why compiled Epsil kernels trail the TS kernels, cost by cost.
 - [[Examples as Data|Examples-as-Data]]: the reference examples as the home of the math tests.
 - [[Knots]]: knot invariants and `KnotCurve`.
 - [[Legacy Port|Legacy-Port]]: features from the Postgres-era predecessor not yet brought across.

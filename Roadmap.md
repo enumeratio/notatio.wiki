@@ -116,7 +116,8 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
     `At(x, i)` of a `list<list<…>>` won't compile.
   - **Local mutation, walled off** (proposed): Epsil has no in-place update, so a fold whose
     state is a list rebuilds it every step — O(n) per update, so an O(n) walk costs O(n²), and
-    the compiled Involutions/Derangements run ~10× their TS kernels. Two shapes, as in Clojure's
+    the compiled Involutions/Derangements run ~10× their TS kernels. (That 10× is mostly
+    codegen, not the rebuild; see [[Epsil Kernel Performance|Epsil-Kernel-Performance]].) Two shapes, as in Clojure's
     transients and Lean's functional-but-in-place: (a) implicit — the compiler updates a fold's
     list accumulator in place when nothing else holds it (`ReplaceAt` on a uniquely owned value),
     keeping Epsil pure; (b) explicit — a scoped transient block, mutable inside, frozen on exit.
