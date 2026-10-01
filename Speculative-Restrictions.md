@@ -150,12 +150,9 @@ Applied so far:
   `CutWord` no longer claims an order isomorphism. Ten of its eleven restrictions were already
   lex, so they are now induced as they stand; `PalindromicCompositions` was reordered to lex.
 - **Partitions:** all six restrictions already follow `IntegerPartitions`' order.
+- **Subsets** are by size, then lex (Wolfram's order); `KSubsets` and the restrictions of
+  `Subsets` follow. The bitmask order is `BinaryWords(n)` through `Finset(word)`.
+- **`PermutationsAsCycles`** stays graded by cycle type (types in reverse lex, lex within a
+  type): the grading by conjugacy class is the point of the collection.
 
-Open:
-
-- **Subsets** are bitmask (colex) ordered, ours rather than compute-engine's. Wolfram's order
-  is graded (by size, then lex). Proposed: `Subsets` takes the graded order of its set carrier,
-  and the bitmask order is `BinaryWords(n)` through a characteristic-vector conversion.
-- **`PermutationsAsCycles`** is graded by cycle type: types in reverse lex (4, 31, 22, 211,
-  1111), then lex within a type. That is a grading by conjugacy class, not short-lex on the
-  cycle lists. Keep it (the grading is the point of the collection), or make it short-lex?
+Open: the prior art for a descending-order flag.
