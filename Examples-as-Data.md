@@ -95,15 +95,45 @@ Our own forms are implementations too. They are how we write the example, the sa
 
 | Key                                           | Written by            | Meaning                                                                                                                   |
 | --------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `epsil`                                       | `UPDATE_FORMS=1`      | the standard form: InputForm of `expr` and `expected`, text you can retype                                                |
-| `tex`, `traditional`                          | `UPDATE_FORMS=1`      | TeXForm, and TraditionalForm where it differs from `tex`                                                                  |
-| `notatio`                                     | `UPDATE_FORMS=1`      | the vdom as markup: FullForm written as JSX (`markupOf`, [[Speculative Vdom Markup|Speculative-Vdom-Markup]]), framework-free; `back` where it doesn't read back as the example (none do) |
+| `epsil`                                       | built                 | the standard form: InputForm of `expr` and `expected`, text you can retype                                                |
+| `tex`, `traditional`                          | built                 | TeXForm, and TraditionalForm where it differs from `tex`                                                                  |
+| `fullform`                                    | built                 | our own FullForm: the Epsil tree with every head explicit (`Take(List(a, b), 1)`). Wolfram's FullForm is the `wolfram` system's `in` |
+| `notatio`                                     | built                 | the vdom as markup: FullForm written as JSX (`markupOf`, [[Speculative Vdom Markup|Speculative-Vdom-Markup]]), framework-free |
+| `<form>.back`, `.backOut`                     | `pin-forms.ts`        | what an `in` or `out` reads back as, where it doesn't read back as the example or its result                              |
 | `<system>.in`                                 | `UPDATE_FORMS=1`      | what our transpiler emits — `@enumeratio/wolfram` for Wolfram, `@enumeratio/oracle`'s `MAPPINGS` for the rest             |
 | `<system>.out`, `tex`, `verdict`              | the scan's `--accept` | what that kernel answered. `verdict` is left out when it is `agree`                                                       |
 | `<system>.kind`, `note`, `issue`, `tolerance` | hand                  | the classification of any non-`agree` verdict, and a comparison tolerance where 1e-9 is too tight                         |
 
-Every PR checks the generated rows offline, with no kernel: our printers against `epsil`,
-`tex`, `traditional` and `notatio`, and the transpilers against each `<system>.in`. A
+**Pins.** Our own forms (`epsil`, `tex`, `traditional`, `notatio`, `fullform`) are built, not
+committed. An example's `examples.tsv` row may carry optional `<form>.in` / `<form>.out`
+columns; a filled cell is a pin, checked against the printers by `tests/forms.test.ts`.
+`<form>.back` / `.backOut` record what doesn't read back.
+
+**The full table** is built at frontend's build by `scripts/build-forms.ts` into the
+gitignored `packages/frontend/generated/forms.json` (keyed `<package>/<Head>`, then example
+id). The kernel sidecars `examples.values.<system>.tsv` (wolfram, sympy and the rest) stay
+committed: they hold the external oracle answers and each system's `in`.
+
+**The pin rule** lives in `packages/frontend/scripts/pin-forms.ts`, over examples not in
+triage:
+
+- R1: every `back` and `backOut`, always.
+- R2: per package, the first example (page order) of its first head by name whose result
+  differs from its input gets every form's `in` and `out`.
+- R3: where the result is the canonical form of the input, unevaluated, `fullform.in` and `fullform.out`.
+- R4: a captioned example whose `expr` holds `ExponentialE` pins `epsil.in` and `fullform.in`.
+
+R2 and R3 skip examples naming `ExponentialE`, `ImaginaryUnit`, `e` or `i`.
+
+**After a merge conflict** in `examples.tsv`: take one side, run
+`node packages/frontend/scripts/pin-forms.ts`, then
+`UPDATE_FORMS=1 node packages/frontend/scripts/collect-forms.ts`.
+
+**Variables named `e` and `i`.** compute-engine lifts them to constants at canonical boxing,
+so examples use another letter.
+
+Every PR checks the pins offline, with no kernel: our printers against the pinned forms,
+and the transpilers against each `<system>.in`. A
 printer or transpiler change shows up as a data diff in the same PR.
 
 `divergence` goes away. Its prose moves into `<system>.note`, next to the answer it

@@ -65,14 +65,18 @@ vp test
     system's hand classification. An example whose value is known from outside our
     evaluation also carries `known`, its `source` (`DLMF 25.6.1`, `OEIS A000110`…) and
     optionally a `tolerance`. Never "fix" a failing known check by rewriting `expected`.
-  - `examples.values.<system>.tsv`: generated, one per system: our own forms and each
-    oracle's answers.
+  - `examples.values.<system>.tsv`: generated, one per kernel system: its `in` and its answers.
+    Our own printed forms are built, not committed; `examples.tsv` pins a few as
+    `<form>.in`/`<form>.out` columns, plus every `<form>.back`/`.backOut`. See
+    [[Examples as Data|Examples-as-Data]].
 
   Read and write records through `@enumeratio/entry/node`, never by hand-parsing their files.
   After editing, run `node packages/reference/scripts/format-records.ts`. After adding or
   changing an example (or a printer or transpiler), run
   `UPDATE_FORMS=1 node packages/frontend/scripts/collect-forms.ts`; the forms test says when
-  that's needed. Add a head by adding its folder.
+  that's needed. After a merge conflict in `examples.tsv`, take one side, run
+  `node packages/frontend/scripts/pin-forms.ts`, then `collect-forms.ts`. Don't name a
+  variable `e` or `i` in an example: compute-engine lifts them to constants. Add a head by adding its folder.
 
 ## Tests
 
