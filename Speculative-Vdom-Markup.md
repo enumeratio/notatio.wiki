@@ -501,7 +501,7 @@ stays `notatio`. Component stories' `vue` and `react` snippets go, for this one 
 - **Notation as Epsil or data.** A library's notation is a JavaScript entry for now. Written in
   Epsil or as data, it could be diffed exactly, compiled for other hosts, and registered in the
   scope that enables the package. A library's notation also has to name its heads, which are
-  pinned (`bob_Scaled_f23421ca`), so it can't name them before packing.
+  pinned (`bob_Scaled_` and the pin), so it can't name them before packing.
 - **Named slots vs options** on one head: the signature decides, so a parameter and an option
   can't share a name. A lint over the records holds that.
 - **`{…}` values** (JSX expression containers): not needed with tokens and `value`; revisit
