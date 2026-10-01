@@ -108,12 +108,10 @@ On the web:
   memoising an evaluation can cost more than redoing it.
 - **SharedWorker = the base kernel.** It runs the host's defaults, is available as soon as the
   site is installed, and any front end can use it that doesn't need a kernel of its own.
-- **More SharedWorkers, under a coordinator, when its queue starves.** A worker can't start
-  workers in Chrome or Safari, so the coordinator asks a page to start `kernel-2`, `kernel-3`,
-  …. Every page connects to each one it announces, since a SharedWorker lives only while a page
-  holds it. Calls route by affinity: a session to the kernel that holds it (its bindings live
-  there), a sessionless call by the heads it names, so each kernel keeps its own caches warm
-  (declared libraries, compiled code, memoised values).
+- **More engine workers, not more kernels, when its queue starves.** The kernel becomes a
+  store in IndexedDB that several engine workers (SharedWorkers) claim calls from, with no
+  coordinator. Answers are shared by canonical expression, and progress written into each call
+  replaces leases. See [[Kernel as a Job Store|Speculative-Kernel-as-Job-Store]].
 - **Dedicated worker = a custom kernel** for a document that diverges, with its own pool if it
   needs one.
 - **Main thread**: a fallback kernel, and the place for what can't cross a thread.
@@ -122,7 +120,7 @@ Support (MDN's data, 2026-10):
 - `SharedWorker`: Chrome, Firefox, Safari 16+; Chrome on Android only from 148, and not
   Samsung Internet. Where there's none, a page has a dedicated base kernel of its own.
 - `Worker` inside a `SharedWorker`: Firefox only (Chromium 40695450, WebKit 265263), hence
-  the pool of SharedWorkers started by pages.
+  engine workers are started by pages.
 
 On Node:
 - the host is the process (a configuration file, a disk cache);

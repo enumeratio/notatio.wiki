@@ -1,0 +1,140 @@
+# Kernel as a job store
+
+> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+
+Status: **speculative** (2026-10-01), spiked. How a kernel on the web runs calls across
+several workers with no coordinator. It refines [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §4,
+which had a pool of kernels under a coordinator.
+
+## 1. Terms
+
+[[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §2 defines engine and kernel;
+this page keeps those meanings.
+
+- **Engine worker**: a `SharedWorker` holding one engine. It claims calls and evaluates them.
+  It holds no session of its own and isn't a kernel.
+- **Kernel**: the logical backend. It is the **store** plus the engine workers that serve it.
+  No one process is the kernel.
+- **Store**: IndexedDB, shared by every page and worker on the origin. It holds the calls and
+  their answers.
+- **Bell**: a `BroadcastChannel`. It says only "look at the store": a missed ring loses nothing,
+  because the store holds the state.
+
+## 2. The store
+
+- **`inputs`**: one record per call as it was written, keyed `version|format|text`. A record
+  holds:
+  - the status: pending, claimed or done;
+  - who owns the call, and on which attempt;
+  - its progress;
+  - once the call is done, a pointer to its value record. When its value isn't kept, the
+    record holds the value itself.
+- **`values`**: one record per canonical expression, keyed `version|canonical MathJSON`. The
+  engine writes the key, since only the engine can canonicalise. Inputs that canonicalise
+  alike share one value record: `1000+7` and `7+1000` evaluate once.
+
+A page writes a pending input and rings. Every idle engine worker reacts. A claim is a
+read-write transaction that flips the oldest pending input to claimed. Read-write
+transactions on one store run one at a time, so a call is claimed exactly once, without a lock
+or a coordinator. When the claiming worker is done, it writes the value record and the input in
+one transaction, then rings `done`.
+
+A page that finds a done input reads its answer with no worker involved.
+
+## 3. What's kept
+
+The type system already says what an evaluation does: `expr.effects`, with no per-head flag.
+- **No effects**: kept.
+- **`random`**: not kept. A seeded draw is discharged by `WithRandomSeed`, reports no
+  effects, and is kept.
+- **`console`**: not kept, for now. A print may be incidental, where the value is what matters
+  and keeping it is fine. It may also be the point of the call, which must run again. The
+  effect system may need to tell those two apart. Each effect gets its own cache rule; a single
+  "has effects" bit isn't enough.
+- **The rest** (`time`, `state`, `scope`, `network`, the file system), and an expression whose
+  effects are unknown (`"any"`, e.g. `RandomInteger`), are not kept.
+
+A value record carries its effects and cost (time to evaluate, which worker). That is the
+start of per-head performance data.
+
+## 4. Progress, not leases
+
+A claimed call has no fixed lease. Instead, the worker running it writes progress into the
+input record at a set interval (250 ms in the spike; at most about a second, depending on the
+cost of a write). That record is how a front end shows progress, and how a stall is noticed.
+
+A call whose progress goes quiet longer than the stall interval (1 s in the spike) is
+**re-run**:
+- **An attempt number fences it.** The re-run bumps `attempt`, and a worker writes only while
+  its attempt still holds the record. When the stalled worker comes back, its late answer is
+  refused.
+- **The re-run is in a safer mode**: more debuggable, and profiled where that helps.
+- **When the safe run stalls too, the call is not re-run again.** It is marked stalled for the
+  front end, and what happens next is a decision:
+  - rewrite the query to be incremental;
+  - extend the time allowed, e.g. on the user's word;
+  - give up.
+
+The progress stream also opens a window onto performance: how long each head takes, where
+calls stall, and which engine workers are loaded.
+
+**Measured blocker.** An engine evaluates synchronously, and `evaluateAsync` awaits only
+asynchronous handlers. A long `Sum` therefore never yields to the worker's event loop. No
+progress is written, so every long call looks stalled.
+
+Without the cap of one re-run, the watchdog sent that 2.65 s sum to every worker in turn
+(22.8 s in all). With the cap it takes 4.7 s: two runs, then the call is marked stalled.
+
+Progress needs a yield point in the engine. compute-engine already checks its deadline every
+1024 elements while streaming a collection (`checkDeadline` in `collection-utils.ts`). An
+`evaluateAsync` that yields there (`scheduler.yield()` or a resolved promise) would let a
+heartbeat through. That is the upstream ask, with the existing deadline frame as the hook.
+Until then, the stall interval has to come from the expected cost. A direct ping to the
+worker doesn't help: it waits in the same blocked event loop.
+
+## 5. Numbers
+
+Measured with the spike (`web/public/spike/` on [#561](https://github.com/enumeratio/enumeratio/pull/561)):
+4 engine workers, compute-engine 0.142, Chromium 152, macOS.
+
+| | median | p95 |
+|---|---|---|
+| direct `postMessage` round trip | 0.0 ms | 0.1 ms |
+| store, miss (write, ring, claim, evaluate, write, ring, read) | 2.0 ms | 2.7 ms |
+| store, hit | 0.3 ms | 0.5 ms |
+
+- **Contention**: 200 calls submitted together finish in 270–300 ms. They are evaluated
+  exactly once each, split 50/50/50/50.
+- **Canonical sharing**: `Add(7, 1000)` is answered from `Add(1000, 7)`'s value record.
+- **Effects**: as §3. A seeded draw is kept and its repeat is a hit; `Random()` and `Print(1)`
+  are not kept.
+- **Stall**: a worker that blocks without progress is superseded after 1.0 s. The safe re-run
+  answers, and the stalled worker's late answer is refused.
+
+The miss costs about 2 ms over a direct message. That is noise beside a keystroke or a plot,
+and less as more is lifted into the page (compiled code, client-side evaluation).
+
+Safari and Firefox: pending, via the #561 preview.
+
+## 6. What it changes in §4
+
+- **No coordinator** and no affinity routing. Any idle worker takes the oldest call, and
+  canonical value records replace per-worker memo caches.
+- **How many workers** is the host's choice: about one per core, started by pages, since a
+  worker can't start workers outside Firefox.
+- **Sessions** (`:=` bindings, `Out`) still have to live somewhere. The open question is
+  whether a session is pinned to one worker or kept in the store and replayed.
+
+## Open
+
+- **Sessions**: pin a session to a worker (claims filtered by owner), or keep its bindings in
+  the store so any worker can serve it.
+- **Effect classes**: how an incidental `console` is told apart from a print that is the
+  point of the call. Whether the cache rule belongs to the effect, the call or the caller.
+- **Eviction**: the store grows, so it needs a size budget, with entries chosen by cost to
+  recompute and by last use, and a version bump that clears every value.
+- **Yield points** upstream (§4), and what an engine reports as progress beyond "alive": the
+  elements done, the depth reached.
+- **Where there's no `SharedWorker`** (older Chrome on Android, Samsung Internet), dedicated
+  workers per page serve the same store, and calls stay shared across tabs.
+- **Node**: the same protocol over worker threads, with SQLite or memory as the store.

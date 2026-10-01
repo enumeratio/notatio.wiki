@@ -41,6 +41,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Foreign Names|Speculative-Foreign-Names]]
 - [[Graphics and Space|Speculative-Graphics-and-Space]]
 - [[Knots|Speculative-Knots]]
+- [[Kernel as a Job Store|Speculative-Kernel-as-Job-Store]]
 - [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]
 - [[Lazy Engine|Speculative-Lazy-Engine]]
 - [[Namespaces|Speculative-Namespaces]]
