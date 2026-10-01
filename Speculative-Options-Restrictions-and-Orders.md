@@ -66,6 +66,9 @@ Two different things restrict a collection:
 2. **Restricting the labels:** the objects are built on a smaller or different label set (§5).
    Set partitions of {1,2,3} and set partitions of {a,b,c}.
 
+The proposal for type 1, with an audit of which families keep the induced order today, is
+[[Speculative Restrictions]].
+
 Questions for the permutation family:
 
 - `Derangements`, `Involutions`, `AlternatingPermutations`, the pattern classes
