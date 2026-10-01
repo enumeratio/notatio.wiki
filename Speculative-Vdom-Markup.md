@@ -387,8 +387,9 @@ version, so choosing needn't read each candidate's `package.json`.
   notation can be written in Epsil or data.
 - Through a namespace record, compute-engine evaluates the arguments and sees no parameter
   names (the callee is a field value). So `ensure` returns calls by head where that matters: a
-  definition with attributes, or a call by named argument. **Upstream ask**: a `Field` callee
-  that names a declared operator gets its names and `lazy`.
+  definition with attributes, or a call by named argument. **Upstream**: a `Field` callee
+  that names a declared operator gets its names and `lazy`
+  ([cortex-js/compute-engine#390](https://github.com/cortex-js/compute-engine/issues/390)).
 
 All of this lives in `@enumeratio/manifest/libraries`, so the resolver alone doesn't
 bring `semver`, and reads from a `PackageHost`: npm and GitHub (a repository's tags) over
