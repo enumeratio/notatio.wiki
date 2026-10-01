@@ -533,7 +533,29 @@ stays `notatio`. Component stories' `vue` and `react` snippets go, for this one 
 
 - **Our packages' notation as data.** Libraries write it as data; our 14 packages still write
   JavaScript rules. Porting them would make all of it diffable and portable, leaving JavaScript
-  for parses like `\pmod`.
+  for parses like `\pmod`. A head's data sits beside its record in the package that declares
+  it (`reference/<Head>/notation.json`), as a library's sits beside its definition; the
+  package's notation entry combines the compiled data with whatever code rules remain.
+  analytic goes first: its rules all fit today's templates.
+
+  **Notation data: proposed extensions.** A survey of the other 13 packages (49 rules, 2 LaTeX
+  entries): 35 rules fit today's templates. Three small extensions would cover 10 more:
+
+  - _Explicit call arguments_: an `args` list of boxes and slots on a `call` template, in
+    place of "the params `call` doesn't use", so a call can carry a literal: `H_n(q)`,
+    `Δ_K(t)`, `V_K(t)`. Covers HeckeAlgebra, AlexanderPolynomial, JonesPolynomial (3).
+  - _A rest parameter_: `"...xs"` last in `params` matches any arity from there on, and its
+    slot takes a `Separator` (and `Tight` per item): `G × H × K`, `A ⊗ B`, `P(a, b, …)`.
+    Covers GroupDirectProduct, HopfTensor, PretzelKnot (3; PretzelKnot with explicit call
+    arguments).
+  - _A list slot_: `{ Items: true, Separator, Empty }` spreads a literal `List` argument's
+    items (with `scalars: false`), `Empty` writing the empty list: `M_{(1,2)}`, `M_∅`.
+    Covers QSymM, QSymF, NSymH, NSymR (4).
+
+  Still code: Braid (run-length `σᵢⁿ`), AdicValuation and AdicNorm (they read the prime out of
+  a literal `AdicNumeral`), HeckeT (a word joins bare only while its letters are digits), and
+  residues' LaTeX (`\pmod` rewrites `Equal` to `Congruent`; `IntegerModRing` serialises with
+  no trigger).
 - **Named slots vs options** on one head: the signature decides, so a parameter and an option
   can't share a name. A lint over the records holds that.
 - **`{…}` values** (JSX expression containers): not needed with tokens and `value`; revisit
