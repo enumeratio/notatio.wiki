@@ -55,7 +55,8 @@ vp test
   mpmath has it, or it fixes or widens a native head) is written as a patch in
   `packages/ce-patches/`, not in a symbol package, even before anything is proposed.
   Its code is laid out as in compute-engine; its reference entries stay in
-  `packages/reference/entries/` and never go upstream. See [[Upstreaming]] §10.
+  `packages/reference/entries/` and never go upstream. See
+  [its README](https://github.com/enumeratio/enumeratio/blob/main/packages/ce-patches/README.md).
 - **Reference entries.** Each head's record is a folder, `reference/<Head>/`, in the package
   that declares it (`packages/reference/entries/` for compute-engine's own heads):
   - `index.md`: front matter (summary, signatures, bindings, references…), with the details
@@ -98,7 +99,7 @@ vp test
 ## Code
 
 Much of this is what compute-engine's maintainer adds to the patches we send (see
-[[Upstreaming]]); we hold our own code to it too.
+[below](#writing-a-compute-engine-pr)); we hold our own code to it too.
 
 - **Every route in the same change.** A fix to what a head evaluates to also fixes `.N()`,
   simplification and each compile target (JavaScript, WGSL). A fact that must hold on
@@ -122,6 +123,67 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   - a guard threshold is a named constant, commented with the case that needs it.
 
   No history ("this used to…") and no bare references to a design section.
+
+## Upstreaming to compute-engine
+
+What we ask compute-engine for is its issues
+([ours](https://github.com/cortex-js/compute-engine/issues?q=author%3Aenumeratio)); what we carry
+until it ships is `packages/ce-patches/` (its README has the patch lifecycle).
+
+- **Issue first**, with a repro on compute-engine's `main`, then the PR once the maintainer
+  agrees. Posted as `enumeratio`, and every draft is signed off in-house before it goes up.
+  Batch related asks: compute-engine's maintainer prefers fewer issues.
+- **The mathematics stays out of compute-engine's types.** A pure-TS kernel that doesn't import
+  compute-engine, with `declare.ts` the only file that does, is a port of one adapter file.
+- **Use the Wolfram spelling when one exists.** `PowerModList` replaced a bespoke
+  `SplitUnits` head for exactly this reason, and the result was more flexible as well as
+  more portable.
+- **Never invent a head where widening an argument slot would do.** Tier 2 is the model.
+- **Every candidate ships with an independent oracle.** Not a regression test — a second
+  computation of the same number by different means: Dedekind sums against reciprocity,
+  Burau against the closed-form torus polynomial, Ostrowski against Zeckendorf. That is
+  what makes a contribution reviewable by someone who did not write it.
+
+### Writing a compute-engine PR
+
+Before merging a PR we send, compute-engine's maintainer takes it as the base and pushes a
+review commit onto it. What those commits add is the checklist below; a PR that already does
+it lands as sent. Our own code follows the same rules ("Code", above).
+
+- **Where code goes.** Keep the files the fix touches; don't reorganise. A fact that must
+  hold under `evaluate()`, `.N()` and `simplify()` lives in `boxed-expression/`, and all
+  three import it.
+- **Every lane in the same PR.** The compiled JavaScript target, and the GPU targets where
+  they apply, get the matching fix. Test that the compiled lane agrees with the interpreter.
+- **Tests.**
+  - Jest `describe`/`test`, table-driven with a plain `for` over a typed cases array, and
+    test names that carry the expected value.
+  - Each case goes through `evaluate()`, `.N()`, `.simplify()`, the parse route and a
+    compound argument that reduces to it.
+  - A single-issue fix gets its own file, `test/compute-engine/item-<issue>-<topic>.test.ts`.
+  - Explicit assertions, not snapshots, for anything with a semantic answer.
+- **Numerics.** Apply the checklist in "Code", above. Beyond it, the review
+  passes also ask for:
+  - a result that can't be represented stays symbolic;
+  - the engine's caches (the Bernoulli table, say) are reused rather than recomputed;
+  - the residual limits are recorded in compute-engine's `ROADMAP.md`.
+- **Comments** follow compute-engine's `docs/COMMENTING-GUIDELINES.md`: the current rule in
+  the present tense, a formula reference (DLMF), the case that motivates the code, named
+  guard constants. No history, no bare references to design sections.
+- **CHANGELOG**, in the same commit as the fix, under `## [Unreleased]` → `### Issues
+  Resolved`:
+  - a bold one-line claim about the resulting behaviour;
+  - then concrete before-and-after values;
+  - credit as `(#N, contributed by [enumeratio](https://github.com/enumeratio))`.
+
+  After a rebase, check the entry is still under Unreleased: git slides it under a
+  just-released version heading.
+- **Commit messages.** One long subject in clauses joined by `;`, ending `Fix #N` (closes
+  the issue) or `Part of #N`. The rationale goes in comments and the CHANGELOG, not the body.
+- **CI.** compute-engine's `main` is often red on its own: prettier drift in `lint`,
+  `corpus-pipeline`, and single failing tests. Before fixing a red check on our PR, compare
+  it with the same job on `main`; say nothing about checks that fail there too.
+- **Allow edits by maintainers**, so the review commit can land on our branch.
 
 ## Git
 

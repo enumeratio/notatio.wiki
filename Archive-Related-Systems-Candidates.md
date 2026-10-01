@@ -1,6 +1,6 @@
 # Related systems: MATLAB, and other candidates
 
-> **Carried over from the earlier enumeratio** (the Postgres-era predecessor, archived). The `base_reference` registry and the docs-site Resources page this refers to are gone; the current repo's cross-reference layer is the reference crosswalk in `packages/reference` (see the symbol-crosswalk naming precedence: CE > Wolfram ≈ Sage > self-consistency, and [[Upstreaming]]). MATLAB and the other candidates below have not been re-checked against that crosswalk yet — treat this as a prior-art survey, not current status.
+> **Carried over from the earlier enumeratio** (the Postgres-era predecessor, archived). The `base_reference` registry and the docs-site Resources page this refers to are gone; the current repo's cross-reference layer is the reference crosswalk in `packages/reference` (see the symbol-crosswalk naming precedence: CE > Wolfram ≈ Sage > self-consistency). MATLAB and the other candidates below have not been re-checked against that crosswalk yet — treat this as a prior-art survey, not current status.
 
 Companion to the [docs site's Resources page](https://enumeratio.dev/resources/) and its
 [References table](https://enumeratio.dev/resources/references) (the `base_reference` registry). The systems

@@ -21,9 +21,10 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   (`census/src/head-map-audit-data.ts` `HEAD_MAP_AUDIT`, `vp node packages/census/scripts/audit-head-map.ts`)
   for heads the head map claims and the transpiler emits but the engine doesn't actually
   evaluate; a guard test refuses new undeclared rows.
-- **Upstream candidates ready to send** — designing. See [[Upstreaming]] §8 for what's ready
-  today, each with its reproduction; each draft needs the maintainer's sign-off before posting
-  (see [[Lanes]]).
+- **Upstream candidates** — ongoing. What we've asked for is compute-engine's
+  [issues by enumeratio](https://github.com/cortex-js/compute-engine/issues?q=author%3Aenumeratio);
+  what we carry until it ships is `packages/ce-patches/`. Each draft is signed off before
+  posting (see [[Lanes]]).
 - **Equality and `SameTest`** — idea. compute-engine has `IsSame` (structural, doesn't
   evaluate its arguments), `Same` (evaluates, variadic) and `Equal` (compares lists whole,
   threads a scalar against a list). Wolfram has `SameQ`, `Equal`, and a `SameTest` option

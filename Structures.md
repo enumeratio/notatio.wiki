@@ -231,5 +231,5 @@ registry settles it. For who owns which carrier, see [[Packages]] § Carrier own
 
 This is the layer compute-engine's protocols were built to carry, and they have no hierarchy
 yet. Once the order, tick and algebraic protocols have settled here and we're happy with them,
-they go to compute-engine as an issue ([[Upstreaming]]): the hierarchy, refinement as a
+they go to compute-engine as an issue: the hierarchy, refinement as a
 protocol feature, the `Self` widening and a conformance query. Nothing is proposed until then.

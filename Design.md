@@ -26,7 +26,6 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Structures]]: generic heads over compute-engine's protocols, after Mathlib's hierarchy.
 - [[Symbols]]: the symbol catalogue.
 - [[Syntax and Formats|Syntax-and-Formats]]: Epsil, the forms (FullForm to DisplayForm) and the format registry.
-- [[Upstreaming]]: what could go to compute-engine, and how to shape it.
 - [[Vdom]]: the component form of an expression.
 
 ## Speculative (open, not settled)

@@ -5,9 +5,7 @@ questions moved to [[Speculative Namespaces]]. Counts in this file are as of the
 were written; anything a test pins is cited by the test rather than repeated (see
 [roadmap.md](Roadmap) §1 for the rule).
 
-Companion to [upstreaming.md](Upstreaming). That document asks what compute-engine
-would have to change for our heads to be droppable upstream. This one asks the question
-that comes first: **which of our names should be heads at all.**
+This page asks the question that comes before upstreaming any head: **which of our names should be heads at all.**
 
 The forcing problem is enumeratio. Subsuming it means bringing across collections, carrier
 domains, stats, maps and aggregates — and the naive reading of that is "declare a symbol for

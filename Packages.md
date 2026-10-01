@@ -77,7 +77,7 @@ Side: **e** = enumeratio (meaning: declaring and evaluating, and checking that e
 | `plausible`          | Seeded, size-aware generators for the Plausible property sampler. A leaf.                                                                         | e    | —            |
 | `wolfram`            | MathJSON → Wolfram Language transpiler, a compute-engine compile target, used to cross-check.                                                     | e    | —            |
 | `raster`             | SVG → PNG via resvg, no DOM (Wolfram's `Rasterize`) for Node.                                                                                     | n    | —            |
-| `ce-patches`         | Heads and fixes compute-engine would plausibly take, applied as patches until it ships them ([Upstreaming](Upstreaming) §10).                    | e    | —            |
+| `ce-patches`         | Heads and fixes compute-engine would plausibly take, applied as patches until it ships them (its [README](https://github.com/enumeratio/enumeratio/blob/main/packages/ce-patches/README.md)).                    | e    | —            |
 | `manifest`           | Every head's metadata (packages, overloads and types, parameters, summary), built from the records. ([manifest.md](Manifest))                | e    | dev: `entry` |
 | `structures`         | Structure as compute-engine protocols (orders, floors, algebras, after Mathlib) and the generic heads over it. ([structures.md](Structures)) | e    | `boxed`      |
 

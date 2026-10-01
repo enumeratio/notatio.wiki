@@ -216,7 +216,7 @@ indexed_collection<permutation<N>>`, with `N` bound from the argument's literal 
 - a statistic or map says which sizes it takes, and a map that preserves size says so in its
   type (`(permutation<N>) -> permutation<N>`).
 
-This is an upstream candidate ([[Upstreaming]]): the grammar change, and the solver
+This is an upstream candidate (cortex-js/compute-engine#364, closed as a direction): the grammar change, and the solver
 binding `N` from a literal-typed argument.
 
 So the real options are:

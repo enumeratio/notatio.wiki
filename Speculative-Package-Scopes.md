@@ -41,7 +41,7 @@ installed, at startup.
 ## 3. What compute-engine allows
 
 compute-engine's scopes are evaluation scopes, and its LaTeX dictionary is fixed when an engine
-is built ([[Upstreaming]] §3.7). Scoped enabling therefore needs one of:
+is built. Scoped enabling therefore needs one of:
 
 1. **A kernel per enabled set**: a custom kernel (Kernels §3) for each distinct set. Correct,
    but costs an engine per combination.
@@ -50,7 +50,7 @@ is built ([[Upstreaming]] §3.7). Scoped enabling therefore needs one of:
    from a package the scope hasn't enabled is lowered back to plain symbols (`Unit(Clifford, 1)`
    back to `e_1`). Output is easier: `makeBoxes` rules consult the scope.
 3. **Upstream**: dictionaries per scope. The cleanest, and the ask to pair with notation per
-   library (Upstreaming §3.7).
+   library.
 
 (2) is buildable on our side today, with (3) as the ask.
 

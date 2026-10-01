@@ -30,7 +30,7 @@ compute-engine parses, evaluates and compiles. We extend it, head by head:
 - **Handlers.** A head we declare carries an `evaluate` handler (symbolic, and `N` where the
   head is numeric), and optionally a `compile` handler. A head compute-engine already has is
   extended in place (`@enumeratio/engine`'s `wrapOperator`, `widenSignature`), never
-  re-declared, so its other handlers survive. `[[Upstreaming]]` tracks what should move
+  re-declared, so its other handlers survive. `packages/ce-patches` holds what should move
   into compute-engine itself.
 - **Kernels.** The arithmetic under the handlers: bigint number theory in `residues`,
   big-decimal kernels in `analytic` (`bigzeta.ts`, the Euler–Maclaurin sums, correctly rounded
