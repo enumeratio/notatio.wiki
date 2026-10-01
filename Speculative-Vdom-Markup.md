@@ -457,26 +457,42 @@ notation) and the reference examples against the last release, and that's the bu
 `N.m(args)` (it prints `Apply(Stats.Mean, x)` today), in Epsil and LaTeX; an engine-free
 `epsil` entry (§2); later, a lazy record, whose missing field asks a hook, for load-and-resume.
 
-### 4.4 Mappings: what a library tracks beyond its symbols (proposed)
+### 4.4 Mappings: what a library tracks beyond its symbols (agreed 2026-10-01)
 
-Our records carry every system's forms and answers for every head (`examples.values.<system>.tsv`,
-oracle sidecars, crosswalk ids), most of them empty for any one package. A library should say
-what it tracks instead, and publish it in one shape. Both kinds are **mappings**: a symbol
-mapped to something outside it, either a system that evaluates it (Wolfram, mpmath, Sage:
-checkable, the oracles) or a source that documents it (Wikidata, DLMF, Fungrim, OEIS, FindStat).
+Our records carry every system's forms and answers for every head (`examples.values.<system>.tsv`),
+the ids other sources give it (`references`), and how other systems write a call (`bindings`),
+most of them empty for any one package. A library says what it tracks instead, and publishes it
+in one shape. All of it is **mappings**: a symbol mapped to something outside it.
 
-- The **contract is JSON under a common JSON Schema** (generated from `@enumeratio/entry`'s
-  types, as the records' schema already is), not our files: per symbol, `mappings.json`, each
-  target's entry (a system's input, output and verdict per example; a source's id). How the
-  author keeps the source is theirs; our TSV sidecars are one way, packed into that JSON by
-  `pack-library`.
-- The library's `enumeratio` field names its targets: `"mappings": ["wolfram", "mpmath",
-  "dlmf", "wikidata"]`. That's what the scans and the form collector run for it, so a package
-  no one checks against Sage has no Sage column, and a catalog knows which oracles a library's
-  claims rest on. Whether a target evaluates or documents is the target's, known once, not
-  each library's to say.
+- **The library names its targets** in its `enumeratio` field: `"mappings": ["wolfram",
+  "mpmath", "dlmf", "wikidata"]`. That's what the scans and the forms collector run for it, so a
+  package no one checks against Sage has no Sage column, and a catalog knows which oracles a
+  library's claims rest on. Our own packages declare the same, which trims the columns we keep.
+- **What a target can do is the target's, known once, and grows.** Every target is in
+  `@enumeratio/entry`'s `SOURCES` (its label and link pattern); one that can check examples has a
+  scan lane in `@enumeratio/oracle` (`SYSTEMS`: Wolfram, SymPy, mpmath, Sage, Oscar, Julia,
+  mathlib4, Rust). It's progressive, not two fixed kinds:
+  - a source that only documents a symbol today (an id in OEIS, FindStat, Wikidata) may later
+    check specific values (a sequence's terms, a statistic's values, a property's value), once
+    it has a lane, without any library changing;
+  - a pointer to another library that implements the same function (a Sage or SymPy module, a
+    Julia package) is a `reference` with a URL before anyone has written the binding and the
+    scan that would make it an oracle.
+- **The published contract is JSON under a JSON Schema**, generated from `@enumeratio/entry`'s
+  types as the records' schema is: per symbol, `mappings.json`, holding the declared targets'
+  references, bindings and per-example implementations. `pack-library` packs it from the
+  record; the index lists which targets each symbol has data for.
+- **How an author keeps the source is theirs, but we make our format the easy one.** For now
+  that's the record folder as ours are (`index.md` front matter, `examples.values.<system>.tsv`),
+  and our tooling reads, writes and tidies it (`@enumeratio/entry/node`,
+  `format-records.ts`). When the format changes, the tooling ships a codemod that reshapes a
+  library's source, as it will reshape our packages when they move out of the monorepo.
 
-Our own packages would declare the same, which trims the columns we keep today.
+**Not committed to yet:** where each kind of data lives (sidecars, columns in `examples.tsv`,
+front matter), claimed versus re-checked verdicts, and per-symbol opt-outs stay as they are.
+The next step is one toy library in its own repository, to see how a standalone library feels
+to write and how it behaves in the system, before reshaping ours with a codemod. Most of our
+packages should become libraries in their own repositories; the thinner the core, the better.
 
 ## 5. The `notatio` example column
 
