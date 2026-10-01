@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **speculative** (2026-10-01), spiked. How a kernel on the web runs calls across
+Status: **speculative** (2026-10-01), spiked in Chromium, Firefox and Safari. How a kernel on the web runs calls across
 several workers with no coordinator. It refines [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §4,
 which had a pool of kernels under a coordinator.
 
@@ -100,26 +100,34 @@ cost. A direct ping to the worker doesn't help: it waits in the same blocked eve
 ## 5. Numbers
 
 Measured with the spike (`web/public/spike/` on [#561](https://github.com/enumeratio/enumeratio/pull/561)):
-4 engine workers, compute-engine 0.142, Chromium 152, macOS.
+4 engine workers, compute-engine 0.142, macOS. Times are median / p95, in ms. Safari and
+Firefox round `performance.now()` to 1 ms on a page that isn't cross-origin isolated, so
+their small numbers are coarse.
 
-| | median | p95 |
-|---|---|---|
-| direct `postMessage` round trip | 0.0 ms | 0.1 ms |
-| store, miss (write, ring, claim, evaluate, write, ring, read) | 2.0 ms | 2.7 ms |
-| store, hit | 0.3 ms | 0.5 ms |
+| | Chromium 152 | Firefox 157 | Safari 26.6 |
+|---|---|---|---|
+| direct `postMessage` round trip | 0.0 / 0.1 | 1 / 2 | 1 / 2 |
+| store, miss (write, ring, claim, evaluate, write, ring, read) | 2.0 / 2.7 | 2 / 4 | 8 / 41 |
+| store, hit | 0.3 / 0.5 | 0 / 1 | 1 / 5 |
+| 200 calls at once, total | 270–300 | 302 | 1154 |
 
-- **Contention**: 200 calls submitted together finish in 270–300 ms. They are evaluated
-  exactly once each, split 50/50/50/50.
+Every browser gave the same answers:
+- **Contention**: each of the 200 calls was evaluated exactly once, split about 50 per
+  worker.
 - **Canonical sharing**: `Add(7, 1000)` is answered from `Add(1000, 7)`'s value record.
 - **Effects**: as §3. A seeded draw is kept and its repeat is a hit; `Random()` and `Print(1)`
   are not kept.
-- **Stall**: a worker that blocks without progress is superseded after 1.0 s. The safe re-run
-  answers, and the stalled worker's late answer is refused.
+- **Stall**: a worker that blocks without progress is superseded after 1.0–1.2 s. The safe
+  re-run answers, and the stalled worker's late answer is refused.
+- **Progress**: no heartbeat in any browser, for the reason in §4.
 
-The miss costs about 2 ms over a direct message. That is noise beside a keystroke or a plot,
-and less as more is lifted into the page (compiled code, client-side evaluation).
+Chromium and Firefox add about 2 ms over a direct message. That is noise beside a keystroke
+or a plot, and less as more is lifted into the page (compiled code, client-side evaluation).
 
-Safari and Firefox: pending, via the #561 preview.
+Safari is the outlier: a miss is about 4× slower, with a long tail (p95 41 ms), and a burst
+of 200 takes about 4× as long. The likely cause, not yet measured on its own, is that its IndexedDB
+transactions cost more, and every call takes several: a claim, the answer, the reads. Batching claims would help most there: a worker takes
+several pending calls per transaction, and writes their answers in one.
 
 ## 6. What it changes in §4
 
@@ -136,6 +144,8 @@ Safari and Firefox: pending, via the #561 preview.
   the store so any worker can serve it.
 - **Effect classes**: how an incidental `console` is told apart from a print that is the
   point of the call. Whether the cache rule belongs to the effect, the call or the caller.
+- **Batched claims** for Safari (§5): how many calls a worker takes per transaction, and
+  whether a batch delays the first answer.
 - **Eviction**: the store grows, so it needs a size budget, with entries chosen by cost to
   recompute and by last use, and a version bump that clears every value.
 - **Async handlers** upstream (§4), and what an engine reports as progress beyond "alive": the
