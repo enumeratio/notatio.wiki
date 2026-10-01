@@ -210,6 +210,11 @@ Python, GLSL, WGSL, JavaScript) is a format, and a format is a package too. Two 
   notation is (`registerFormat(ce, "python", rules)`), over compute-engine's own per-target
   rules. A fixed syntax can take the same hook for the heads its table doesn't cover.
 
+A format also owns its language's globals, and renames variables around them both ways, so
+no symbol has to know which names are taken there: see
+[[Foreign Names|Speculative-Foreign-Names]]. And which packages' notation is in force can vary
+per scope: see [[Package Scopes|Speculative-Package-Scopes]].
+
 Writing a format needs whatever its rules need: AsciiMath and MathML come off the
 TraditionalForm boxes (no engine), the code forms compile against the engine's definitions
 (so they're written in the kernel and sent back as text).

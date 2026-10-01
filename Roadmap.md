@@ -1,6 +1,6 @@
 # Roadmap
 
-_As of 2026-09-29._ This page is a map of open projects and open questions, organized by
+_As of 2026-10-01._ This page is a map of open projects and open questions, organized by
 area, each with a one-line status. It is **not** the list of missing heads, statistics or
 examples — those are generated and committed in the repo, and they are the source of
 truth for "what's missing" (see [Where to look for work](#where-to-look-for-work) below).
@@ -31,6 +31,10 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   for "within tolerance" and, with a canonical form, "equal up to". Align ours with that, and
   decide whether a named equivalence or tolerance head (`Almost`?) earns its place. See
   [[Speculative Options Restrictions and Orders]] §6.
+- **Epsil reads a bare `e` or `i` as a constant** — designing, raised with compute-engine.
+  A hand-written example can't use either as a variable; until it's settled upstream, rows
+  rename them (`k`), and farmed rows are renamed at the Wolfram boundary (#518, #541). See
+  [[Foreign Names|Speculative-Foreign-Names]] §4.
 - **Declaration order is load-bearing** (BL-13) — designing. Which head-overload wins
   currently depends on package declaration order (`declareMaps` vs. `declareDomainPlurals`);
   the fix makes winners explicit via a golden test now, and specificity-based overload
@@ -48,6 +52,16 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   Wolfram counterpart to align against. See [[Speculative Symbols]].
 - **Numeral system renames** — in flight. Decided (option A, 2026-09-25); renames are being
   executed. See [[Speculative Numeral Naming]].
+- **Packages installed, enabled per scope** — idea (the maintainer, 2026-10-01). A kernel
+  knows every installed package's heads, notation and metadata; a scope enables the ones it
+  wants, and only there do their short names resolve and their notations parse and print.
+  Number systems become packages switched on and off, and notation conflicts surface when two
+  are enabled together. The per-scope half of the host catalogue in
+  [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §2, and the context path of
+  [[Namespaces]] §4 with notation riding along. compute-engine fixes its LaTeX dictionary at
+  construction, so the first build parses with everything and filters by scope; dictionaries
+  per scope go on the upstream pile. First case: hypercomplex units (needs `Unit`, below). See
+  [[Package Scopes|Speculative-Package-Scopes]].
 - **The enumeratio/notatio name split** — in flight. `enumeratio` is the symbol definitions
   and their evaluation; `notatio` is the notebook, explorer and tools around them. Package
   and folder names don't all say so yet; renaming waits for a quiet moment, one at a time
@@ -75,6 +89,15 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   triggered by a carrier operand (`on: ["Adele"]`) or by type, ordered by specificity and the
   record's `overrides`, never by declare order. Fixes the resolver's two clobbers and lets
   arithmetic stop pulling in most of the math. See [[Overloads as Data|Speculative-Overloads-as-Data]].
+- **Foreign names: shadowing at every format boundary** — designing. Each system we read
+  from or write to has globals (Wolfram's `N`, `D`, `C`, `E`, `I`; Python's builtins and
+  keywords; whatever a lane imports; most of Sage), and a variable crossing into a system where
+  its name is a global is silently captured. Today only Wolfram's `e`/`i` are handled, inbound
+  (#518); Wolfram emit passes free names through, and the code lanes are unaudited. The fix
+  lives in each format package, not in symbols: a generated reserved set per language, a rename
+  pass both ways, and the inverse map applied to the answer, so every symbol's spelling
+  (registry ones included) goes through it without knowing. See
+  [[Foreign Names|Speculative-Foreign-Names]].
 - **MakeExpression: boxes read back as expressions** — idea. MathML and AsciiMath input reach
   an expression through the boxes' LaTeX and compute-engine's parser (`boxesToExpression` in
   `@enumeratio/formats`), which loses what LaTeX can't say and trips on notation CE reads
@@ -205,7 +228,10 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
 
 - **A unit belongs to its algebra** — idea. A unit is a value of an open family,
   `Unit(family, k)`, not a symbol; what it squares to and commutes with are relations of the
-  family. See [[Speculative Algebras Units and Places]].
+  family. Today the units are still subscripted symbols (`i_k`, `j_k`, `ε_k`, `e_k`) the
+  hypercomplex package declares globally; explicit `Unit` heads are what let the shorthand
+  move into a scoped notation ([[Package Scopes|Speculative-Package-Scopes]] §4). See
+  [[Speculative Algebras Units and Places]].
 - **Quadratic and algebraic integers** — idea. number-theory has the Gaussian integers ℤ[i];
   the same treatment (norm, units, class number, factorisation where unique) belongs to
   every quadratic integer ring ℤ[(1+√d)/2], and past that to rings of integers of number
