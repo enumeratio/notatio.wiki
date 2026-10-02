@@ -1,6 +1,6 @@
 # Roadmap
 
-_As of 2026-10-01._ This page is a map of open projects and open questions, organized by
+_As of 2026-10-02._ This page is a map of open projects and open questions, organized by
 area, each with a one-line status. It is **not** the list of missing heads, statistics or
 examples — those are generated and committed in the repo, and they are the source of
 truth for "what's missing" (see [Where to look for work](#where-to-look-for-work) below).
@@ -217,6 +217,16 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   catalog addition, including the combinatorics areas above, is a candidate for the
   repository rather than core. The registry side (static index, Epsil definitions as data,
   pinning, examples as the install check) is designed in [[Lazy Engine|Speculative-Lazy-Engine]] §3.
+- **enumeratio as a registry of libraries; census as its crawler** — idea (the maintainer,
+  2026-10-02). End state: a thin core plus glue, with the mathematics in libraries that
+  the registry indexes. A head is defined by data, so every head has a record: its
+  signature, definition and examples are the record. Census grows from today's in-repo
+  checks (every declared head has a record, notation collisions, provenance against a
+  bare compute-engine, the hierarchy guard) into the mechanism that crawls published
+  packages and validates them: records present and well-formed, examples pass as the
+  install check, no head or LaTeX trigger collides with another library's, nothing
+  redeclares a compute-engine head. Builds on the function repository (above), the
+  library index (#563, #567) and the notation entries (#529, #562).
 - **Collections as pure data** — idea (the maintainer, 2026-09-29). As much of a collection as
   possible — carrier, family, statistics, glyphs, rendering — becomes data in its symbol
   metadata rather than bespoke code per collection. Glyphs and renderers become expressions
