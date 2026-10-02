@@ -98,7 +98,8 @@ The maintainer's answers to the proposal's questions:
    in [[Structures]] when a second base needs it.
 3. **Other bases work the same way**, found out as they come: a base says how it is built left
    to right, its restrictions count completions of a prefix.
-4. **Pattern classes filter** until a completion count is known for them.
+4. **Pattern classes filter** until a completion count is known for them (now known for
+   length 3, §5).
 5. **The `Restricted` table** (`@enumeratio/structures`, `restriction.ts`) stays the
    specification: filtering the base. A fast collection must reproduce it, element by
    element where the base's order is induced, as sets elsewhere until audited.
@@ -115,14 +116,18 @@ The maintainer's answers to the proposal's questions:
   2^(m − a) or 2^m − m), `AlternatingPermutations` (Entringer numbers by first rank),
   `ConnectedPermutations` (first-cut inclusion–exclusion), `KDescentPermutations` (Eulerian
   numbers by first entry). Each formula checked by brute force over every prefix to n = 7.
-- Still filtering (`inducedOrder`, enumerative cost declared): the six `PermutationsAvoiding…`.
+- The six `PermutationsAvoiding…` (length-3 patterns): an occurrence with two prefix entries
+  rules out free values in a range; one with a single entry constrains the free values
+  relative to it. What's left is a ballot number (123, 132, 321, 312: the top or bottom k free
+  values in a fixed order) or a product of Catalan numbers over the runs of free values (231,
+  213). No restriction filters any more; `inducedOrder` is gone.
 - Past 2^53 a restriction declines `At` and rank (the count stays exact): its completion count
   interpreted in exact integers takes minutes there.
 - The restriction test compares `Restricted(SymmetricGroup(n), …)` with each fast collection
   element by element.
 
-Still to do: completion counts for the pattern classes; the order audit for the partition
-and composition restrictions; and the named restriction heads as aliases of `Restricted`.
+Still to do: the named restriction heads as aliases of `Restricted`. The order audit for the
+partition and composition restrictions is §6.
 
 ## 6. One order per collection, set by its carrier's shape
 
