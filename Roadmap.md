@@ -155,16 +155,13 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
     wait for 0.142 (list-accumulator folds); the other areas follow, one PR each, via lanes.
     CE bugs found: `Floor` of a big rational rounds through a double; `Length`/`At` on
     `At(x, i)` of a `list<list<…>>` won't compile.
-  - **Local mutation, walled off** (proposed): Epsil has no in-place update, so a fold whose
-    state is a list rebuilds it every step — O(n) per update, so an O(n) walk costs O(n²), and
-    the compiled Involutions/Derangements run ~10× their TS kernels. (That 10× is mostly
-    codegen, not the rebuild; see [[Epsil Kernel Performance|Epsil-Kernel-Performance]].) Two shapes, as in Clojure's
-    transients and Lean's functional-but-in-place: (a) implicit — the compiler updates a fold's
-    list accumulator in place when nothing else holds it (`ReplaceAt` on a uniquely owned value),
-    keeping Epsil pure; (b) explicit — a scoped transient block, mutable inside, frozen on exit.
-    (a) first: it changes no definition. Upstream ask: a JS lowering for `ReplaceAt` (none
-    today), then in-place on a uniquely owned fold accumulator. Would also bring the mutable-state
-    algorithms Namespaces leaves on the frontier (Burau, Bareiss, diagram algebras) into reach.
+  - **Local mutation, walled off** — (a) shipped: compute-engine 0.143 (#386) compiles
+    `ReplaceAt` and updates a fold's list accumulator in place when the step only rewrites it.
+    The completion tables now build in place (#593), 1.1–3× faster; the unrank state still copies
+    because its completion folds read the prefix inside lambdas (follow-up on #386), and a
+    hand-patched in-place version gained nothing at n ≤ 18. What's left of the gap to the TS
+    kernels is codegen (closures per element, per-call guards). (b), a scoped transient block,
+    waits until something needs it: Burau, Bareiss, the diagram algebras.
   - **Verification:** the old hand kernels become the reference: exact agreement, and timings
     over sizes spanning orders of magnitude (small in the standard run, large nightly).
   - **Unblocking the compiler:** `["Typed", …]` annotations in definitions, list membership,
@@ -209,6 +206,19 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   (implied or chosen; siblings for distinct orders), grading and filtration, species, and
   when an option is an option vs a separate carrier. See
   [[Speculative Options Restrictions and Orders]].
+- **Restrictions: what's left** ([[Speculative Restrictions]]) — designing.
+  - **Named restriction heads as aliases of `Restricted`**: `Derangements(n)` as
+    `Restricted(SymmetricGroup(n), …)` that resolves to the fast collection. Open: how a
+    restriction's predicate is matched to its named collection, and where the alias table lives.
+  - **The other permutation classes** (Baxter, NonCrossing, Separable, Simple, Smooth,
+    Vexillary) still filter all n! in TS (`permutation-classes.ts`). Each needs a completion
+    count (Separable and Baxter have generating trees; Smooth and Vexillary avoid 4-patterns)
+    before it goes to Epsil; until then they stay filtering, cost declared.
+  - **Completion-count speed**, spec-level, if codegen stops being the gap: incremental cycle
+    structure for Cyclic/KCycle, tables cached per params, a per-value taken flag in the prefix
+    contract (from #593).
+  - **Retiring the TS kernels** into tests as independent readings, after BL-30 and once the
+    performance study has nothing left to mine from them.
 - **A function repository** — idea. Symbol definitions should keep growing without the core
   packages growing with them — the model is Wolfram's Function Repository
   (`ResourceFunction["Name"]` resolving through a registry to a lazily-loaded definition
