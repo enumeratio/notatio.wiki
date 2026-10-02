@@ -145,8 +145,13 @@ The maintainer's rule, from walking through the families (2026-10-01):
   filtration. `SetPartitions` borrows `RestrictedGrowthStrings`' lex order this way.
 - **Ascending or descending** within the same kind of order is convention, and only flips the
   leaves within each grade: `IntegerPartitions` is reverse lex (largest part first), as in
-  Wolfram and Knuth's partition generation. A descending flag may be worth having; the prior
-  art is still to look up.
+  Wolfram and Knuth's partition generation. No system we checked puts a direction flag on a
+  collection: Wolfram, Sage (`IntegerListsLex`, `Subsets`), Knuth, FXT, C++ and itertools fix
+  one order and name the others (lex vs colex, `next_permutation`/`prev_permutation`,
+  Combinatorica's sibling functions), or reverse the result afterwards. The nearest to a
+  parameter are Mathlib's `Finset.sort r` (the relation itself) and Sage's
+  `Permutation.rank(algorithm=…)` (a named order). None has rank or unrank honour a direction
+  flag. Reversal is cheap to derive (rank' = count − 1 − rank), so a flag would be ours alone.
 
 Applied so far:
 
@@ -160,4 +165,3 @@ Applied so far:
 - **`PermutationsAsCycles`** stays graded by cycle type (types in reverse lex, lex within a
   type): the grading by conjugacy class is the point of the collection.
 
-Open: the prior art for a descending-order flag.
