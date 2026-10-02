@@ -118,7 +118,54 @@ The drafts with repros and numbers wait for sign-off before anything is posted.
 
 ## Structural
 
-- **No in-place update** (#386): a fold over list state costs O(n) per step. It isn't the 10×,
-  but in-place would go well past TS (7× at n = 8, 5× at n = 16 in plain JS).
+- **In-place update** (compute-engine#386, 0.143; re-measured on 0.146, Node 24.21, load average
+  about 2). A compiled `Fold` updates its list in place only when the step returns the
+  accumulator or a `ReplaceAt` chain on it and reads it only through `At`, `Length` or an
+  aggregate of it (`Sum`, `Max`, `Count`). Probe, 20,000 slots, one fill: a step reading the
+  accumulator through `At` takes 3.5 ms; the same read inside a let body or a `Map` lambda takes
+  570–650 ms, copying. A let around the step, and `Filter`, `Take` or `Join` of the accumulator,
+  copy too.
+  - **In place:** the telephone table (already), every `rowTable` row (the Stirling, Entringer
+    and Eulerian tables, and the lattice-path and set-partition tables), the running free-value
+    count of the pattern-avoiding families, and the position table `rank` builds.
+  - **Copying:** the unrank state, because the completion counts fold over the prefix inside
+    lambdas; and the pile list of LongestIncreasing/DecreasingSubsequence, because the target
+    pile is found by a `Filter` of it. Forcing the unrank step in place by hand in the
+    generated code (Derangements, n = 16) made no measurable difference, 167 against 169 µs per
+    unrank: at the sizes compiled code serves (n ≤ 18) the copy is not what costs.
+- **Restriction folds, 0.146, round trip** (`unrank` then `rank` back; every rank at n = 8,
+  except CyclicPermutations, an even 3,000 of 5,040; an even sample at n = 16; median of 3 runs,
+  each the median of 5 timed runs after a warmup, runs within about 1% of one another). TS has
+  no kernel for KCycle or KDescent.
+
+  | family | round trips | main (ms) | in place (ms) | speedup | TS kernel (ms) |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | Involutions n = 8 | 764 | 24.9 | 19.7 | 1.26× | 1.6 |
+  | Involutions n = 16 | 2,000 | 297 | 188 | 1.58× | 6.1 |
+  | Derangements n = 8 | 14,833 | 658 | 573 | 1.15× | 57.7 |
+  | Derangements n = 16 | 2,000 | 726 | 597 | 1.22× | 23.6 |
+  | KCyclePermutations n = 8, k = 3 | 13,132 | 4,353 | 2,306 | 1.89× | |
+  | KCyclePermutations n = 16, k = 4 | 500 | 1,637 | 823 | 1.99× | |
+  | KDescentPermutations n = 8, k = 3 | 15,619 | 6,783 | 5,182 | 1.31× | |
+  | KDescentPermutations n = 16, k = 7 | 200 | 1,224 | 646 | 1.89× | |
+  | CyclicPermutations n = 8 | 3,000 | 1,639 | 552 | 2.97× | |
+
+  On compute-engine 0.142 the round trip at n = 8 was 36 ms for Involutions and 756 ms for
+  Derangements; the 0.143–0.146 codegen alone brought them to 25 and 658 (main, above). What
+  moved the rest:
+  - **`prefix` by `ReplaceAt`.** The completion count's prefix was rebuilt by a `Map` over n
+    slots on each of the O(n²) calls per operation; it is now a native copy of the state with one
+    slot set. The unrank state carries a flag per value, so a value's use is read, not searched.
+  - **Cycle walks bound once.** `CyclicPermutations` and `KCyclePermutations` read the result of
+    the same n-step walk two or three times in one expression, and the compiled code walks each
+    time. Bound once, Cyclic runs 3× faster (n = 8); this is most of the KCycle gain.
+  - **Table rows filled in place.** KDescent at n = 16 builds a 16 × 289 table on every operation
+    (about 2 ms of the 2.2 ms an unrank took on main, 1 ms of 1.2 ms now); its rows were appended a cell at a time and are now filled in
+    place.
+  - Remaining against TS (n = 16): Involutions 31×, Derangements 25×; the per-call cost is
+    mostly the closures compute-engine's codegen makes per element (see Residual), not the state.
+- **LongestIncreasingSubsequence** (and Decreasing), compiled, per random permutation: replacing
+  the `Map` over the piles by `ReplaceAt` takes n = 100 from 28 to 7.7 µs and n = 1000 from 556
+  to 129 µs (4.3×). A plain linear patience loop takes 1.3 and 21 µs.
 - **Doubles only:** compiled code answers while the count is a safe integer. Past that, the
   interpreter answers. No BigInt path appears in the generated code.
