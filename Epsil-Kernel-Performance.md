@@ -169,3 +169,49 @@ The drafts with repros and numbers wait for sign-off before anything is posted.
   to 129 µs (4.3×). A plain linear patience loop takes 1.3 and 21 µs.
 - **Doubles only:** compiled code answers while the count is a safe integer. Past that, the
   interpreter answers. No BigInt path appears in the generated code.
+
+## Families against their TS kernels, CE 0.146 (BL-70 re-time, 2026-10-02)
+
+Round trip (`unrank` then `rank` back) through `kernelOn` with the generated code, against the TS
+kernel's own round trip; every rank when the fiber has under 2,000, else 2,000 ranks spread
+evenly. Each cell is the median of 3 runs, each run the median of 5 timed runs after 2 warmups.
+Node 24.21, 10 cores, load average 7–10 at the starts of the runs and up to 30 at the end of the
+third (other lanes running): runs agree to within about 10% for the permutation families and
+vary more (up to 2×) for the fast ones, where a sample is a few ms. All 188 family operations
+compile; none falls back to `interpreted`. The harness is `.scratch/bench/families.ts` (not
+committed). Involutions and Derangements are timed against TS kernels that order differently;
+the rest are checked element for element against TS first. On 0.142 (above) Involutions n = 8
+took 36 ms against 19 ms now, and Derangements n = 8 756 ms against 102 ms for this sample
+(a different sample, 2,000 ranks of 14,833; not comparable per rank).
+
+| family | params | round trips | compiled (ms) | TS (ms) | compiled / TS |
+| --- | --- | ---: | ---: | ---: | ---: |
+| SymmetricGroup | 8 | 2000 | 13.0 | 3.1 | 4.2× |
+| SymmetricGroup | 16 | 2000 | 54.2 | 5.8 | 9.3× |
+| KPermutations | 16, 8 | 2000 | 19.2 | 4.4 | 4.4× |
+| SignedPermutations | 12 | 2000 | 32.4 | 5.3 | 6.1× |
+| ColoredPermutations | 10, 3 | 2000 | 29.8 | 5.5 | 5.4× |
+| Involutions | 16 | 2000 | 255 | 6.2 | 41× |
+| Derangements | 16 | 2000 | 813 | 24.1 | 34× |
+| DyckPaths | 16 | 2000 | 105 | 5.1 | 21× |
+| MotzkinPaths | 16 | 2000 | 107 | 4.1 | 26× |
+| SchroederPaths | 12 | 2000 | 205 | 7.9 | 26× |
+| DyckPathsByHeight | 16, 6 | 2000 | 288 | 9.6 | 30× |
+| SetPartitions | 12 | 2000 | 81 | 3.4 | 24× |
+| SetPartitionsIntoKBlocks | 12, 4 | 2000 | 48 | 7.7 | 6.3× |
+| Surjections | 10, 4 | 2000 | 41 | 6.8 | 6.1× |
+| CompositionsIntoKParts | 24, 6 | 2000 | 1,197 | 1.4 | 855× |
+| WeakCompositions | 16, 6 | 2000 | 1,011 | 1.5 | 674× |
+| PartitionsInBox | 10, 10 | 2000 | 2,169 | 4.2 | 516× |
+
+With no TS kernel (compiled only, n = 16 unless noted; ms for 2,000 round trips): CyclicPermutations
+3,265; KCyclePermutations (16, 4) 3,551; KDescentPermutations (16, 7) 8,514;
+AlternatingPermutations (14) 936; ConnectedPermutations (14) 685; GrassmannianPermutations
+(14) 287; PermutationsAvoiding132 (14) 1,577.
+
+Reading it: the closed-form permutation families sit at 3–9× TS. The completion-count
+families (Involutions, Derangements, the DP lattice-path and set-partition families) are 20–40×.
+The three that stand out, CompositionsIntoKParts, WeakCompositions and PartitionsInBox
+(500–850×), have O(1) or tiny TS kernels (binomial arithmetic, one small table) against Epsil
+that rebuilds a table per call: the per-params table caching under "Restrictions: what's left"
+applies to them too, not only to KDescent/KCycle.
