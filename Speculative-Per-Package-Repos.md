@@ -118,14 +118,17 @@ The library-template layout, as one tree:
 
 A change across repos is two lanes with an `after:` link. A compute-engine bump is a train: core first, then census on the new engine, then the bot's per-library PRs.
 
-## 6. Risks and open questions
+## 6. Decisions and remaining questions
+
+**Decided (2026-10-02):** every lean below stands. Libraries version independently against a `system` range; records stay in their library; generated cross-library data is built in census or the distribution, never committed; core bumps compute-engine first and a bot opens the per-library PRs; nightly census feedback is acceptable, with an opt-in downstream run for core PRs; we own the `@enumeratio` scope as an npm org. Phase 0 has started.
+
 
 1. **Lockstep or independent versions?** Lean: independent per library, a `system` range, and the census-blessed distribution for anything that ships whole.
 2. **Do records stay in their library or move to a data repo?** Lean: stay (§3). Compute-engine's own heads' records stay in core.
 3. **Where does generated cross-library data live** (manifest table, crosswalk, forms table, declarers)? Lean: built in the distribution or census from the installed libraries, never committed. External-source snapshots are fetched and cached in census.
 4. **Compute-engine bumps.** Every minor breaks every library. Lean: an open peer range tested on the current and previous engine by census, core bumps first, bot PRs after. Who drives the train: the CE upstream session, or the toolchain?
 5. **CI cost and feedback latency.** Per-repo CI is smaller, but the nightly census holds all the cross-checking. Is next-morning feedback on a cross-library break acceptable, or do core and `structures` PRs always run the downstream job?
-6. **npm scope and publishing.** Nothing is published, and the `@enumeratio` scope isn't confirmed as ours. Public or private, trusted publishing with provenance, WTFPL. Rename before the first publish, or accept the names? (`utils` is the only package not marked `private`.)
+6. **npm scope and publishing.** Nothing is published yet; the `@enumeratio` scope is ours, an npm org. Public or private, trusted publishing with provenance, WTFPL. Rename before the first publish, or accept the names? (`utils` is the only package not marked `private`.)
 7. **Grouped repos.** Is `combinatorics` + `statistics` + `polytope` the only cluster, or do `diagram` + `braid` and `hypercomplex` + `geometric` stay together too?
 8. **Core's edge.** Do `evaluation`, `ce-patches`, `formats` and `bench` stay in core, or become their own repos?
 9. **Code libraries.** Every library of ours is code. Is "trusted origin by scope" the whole policy, and what do third-party code libraries get beyond it?
