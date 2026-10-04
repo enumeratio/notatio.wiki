@@ -181,6 +181,10 @@ Seven or eight libraries could be CE-free in one pass, as soon as the main-entry
 
 The same split holds in `ce-patches`, which is almost all numerics and patch wiring; its kernels become the `/numerics` subpath, and the patches become the nucleus's own business.
 
+## Epsil definitions and hand-written kernels
+
+Every head's meaning is data and Epsil: its record, its examples and its Epsil definition. A hand-written kernel is allowed beside it as an accelerated implementation, never instead of it. The kernel is cross-verified against the Epsil definition (agreement tests over the examples, Plausible sampling toward the domain's edges), so a library can drop or replace it without changing what the head means. This keeps the facade small where it matters: kernels need numerics and the `declare` glue, not the full engine.
+
 ## 6. Migration order
 
 Cheapest and most shared first. Each step is one PR (fewer, bigger), and the ratchet keeps the list honest.
@@ -204,5 +208,5 @@ Steps 1–3 are the whole of "libraries never import compute-engine". Steps 4–
 4. **Tests.** Is `createEngine` from `/testing` the rule for library tests too, or may a library's tests keep compute-engine as a dev dependency?
 5. **Accessors.** `engine`'s `operandsOf` and `symbolNameOf` predate compute-engine's own guards. One set, which?
 6. **Patches.** Applied from a library's `declare` today. In the nucleus, at engine construction for everyone, or declared by the library's records (`requires: [patch]`)? The first changes behavior for libraries that don't ask for it.
-7. **Kernels.** Is "very little code" a goal for kernels or only for the compute-engine glue? Counting only glue, most libraries get there by step 3. Counting kernels, the answer is per head and mostly "no" for `analytic`, `combinatorics` and `statistics`.
+7. **Kernels.** Decided (2026-10-04): the goal is for *libraries*, and the crux of a library is data and Epsil. Compiled Epsil won't match hand-written kernels soon, so a head carries both: its Epsil definition is the meaning and the source of truth, and an optional hand-written kernel is an accelerated implementation that must agree with it, checked by agreement tests and Plausible (the pattern BL-30's conversions already use, with the roles stated this way round). The host prefers the kernel when present; the record says which heads have one.
 8. **Versioning.** The nucleus's version follows its facade, and a compute-engine bump is patch-safe or library-visible. Who decides, the census run on the new nucleus?
