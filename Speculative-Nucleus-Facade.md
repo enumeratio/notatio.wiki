@@ -200,6 +200,15 @@ Cheapest and most shared first. Each step is one PR (fewer, bigger), and the rat
 
 Steps 1–3 are the whole of "libraries never import compute-engine". Steps 4–7 are how little code is left.
 
+## 7. Decisions so far (2026-10-04)
+
+- **Types:** start with aliases of compute-engine's own types (lint and pin only); narrow `Engine`/`Expr` per library later, where it pays.
+- **The full compute-engine API** stays reachable only through the non-public, opt-in `unstable` entry. Whether the interface layer (frontend, components) is held to the same rule is still open.
+- **Tests** use a common testing engine from the nucleus (`/testing`, `createEngine`).
+- **Kernels:** see "Epsil definitions and hand-written kernels" above.
+- **The extend-based rework** (`wrapOperator`/`widenSignature` on `declare(…, { extend: true })` with `addSignature`) gets finished, not abandoned; `extendHead` builds on it.
+- **Heads are declared once, contributed to by many.** A package doesn't own a head: compute-engine or the lowest package that introduces it declares it, and any other package contributes its own signatures, overloads or overrides through `extendHead`. What's forbidden is redeclaring an already-declared head (a clobber decided by order) or two packages contributing the same signature.
+
 ## 7. Open questions
 
 1. **Re-export or narrow?** Aliases get the lint, the pin and an easier bump, and leave the full member surface reachable. Narrowing gets the controlled subset and costs a cast at each boundary. Start with aliases and decide per library?
