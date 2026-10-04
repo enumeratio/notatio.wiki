@@ -96,7 +96,7 @@ The library-template layout, as one tree:
   A failure files its issue on the library that owns the head; the nightly-fixup routine reads census. A core PR can opt into a downstream run of census against its packed tarballs.
 - **Site and CLI** build against installed packages: docs from tarballs, reference pages from `loadReferenceData` over the installed records, no `srcAliases`. That is item 6 of [[Speculative-Lazy-Engine]] §4 as well, so it pays regardless.
 
-### 4.1 The manifest per library (proposal, BL-79; B decides)
+### 4.1 The manifest per library (BL-79; approved by Dean 2026-10-04)
 
 **Today** four tables are built from the one tree, and every consumer reads the aggregate:
 
@@ -123,8 +123,8 @@ plus `HIERARCHY`, hand-written. The resolver, describe, the frontend's `HEADS`/`
 
 **Steps, each verifiable against today's output:**
 
-1. Pack writes the full index for our in-tree code libraries; `build.ts` assembles from those indexes instead of walking records. The generated tables must come out byte-identical.
-2. `declares` comes from pack; `collect-declarers.ts` and the committed `declarers-data.ts` go.
+1. **Built.** `build.ts` assembles from a per-package index (`scripts/package-index.ts` reads a package's records into a `PackageIndex`; `assembleManifest` in `src/assemble.ts`, exported for hosts, merges them with compute-engine's own heads). The generated tables come out byte-identical.
+2. `declares` (with `CANONICAL` and `CARRIER_TYPES`) can only be found by running a library's `declare`, and the manifest builds before every library, so in this repository it comes with step 4: each library's build writes its own, a host built after them assembles them and passes `declarers` to `createResolver`. `collect-declarers.ts` and the committed `declarers-data.ts` go then.
 3. `requires` moves to `package.json`; `hierarchy.ts` is read from the indexes (its guard test stays).
 4. The site and census assemble from `node_modules`, which is where the tarball check (BL-76) already installs them.
 
