@@ -36,12 +36,13 @@ Two kinds of session keep different things.
 **A notebook keeps its document.** `<notatio-notebook>` is reactive (`TrackedSymbols -> All`):
 it schedules cells by dependency, like Pluto or Observable, so its state follows from its cells
 as they stand, whatever order they ran in. A run history adds nothing. Its record holds:
-- the cells (stable id, source);
+- the cells (stable id, source) and each one's last answer (TeX, typeset HTML, InputForm);
 - the seed the reader started from.
 
 It is kept in IndexedDB, one record per notebook, keyed by page path and the notebook's `id`
-(else its place on the page). On open the notebook draws the reader's cells and works the
-answers out again. A `BroadcastChannel` tells the page's other tabs when the record changes,
+(else its place on the page). On open the notebook draws the reader's cells with their last
+answers, which stand in until it works them out again (a draw or a newer library can change
+them). A `BroadcastChannel` tells the page's other tabs when the record changes,
 and they redraw from it; the last write wins. **Reset** returns a notebook to its seed. When the
 author changes the seed, the reader's edits are kept and Reset brings the new one.
 `Transient -> True` (the `transient` attribute) keeps nothing.
@@ -151,10 +152,10 @@ What it turned up, outside replay:
 1. Fix the kernel's record call, with a test that a `:=` function survives the next cell
    (#577).
 2. Notebook records: kept, reopened, shared between tabs, Reset, `Transient` (#630).
-3. Keep a notebook's answers in its record, and show them at once on open.
+3. Keep a notebook's answers in its record, typeset, and show them at once on open (#630).
 4. The transcript journal: the kernel appends entries; a session opens by replaying one.
    Behind `KernelSession`, so the transport doesn't change.
-5. Export a notebook or a journal as `.ipynb`.
+5. Export a notebook as `.ipynb`, for Jupyter or for GitHub (#630); a journal later.
 6. A worker pool, routed by input hash, only once one kernel saturates.
 
 ## Open
