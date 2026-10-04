@@ -407,6 +407,14 @@ version, so choosing needn't read each candidate's `package.json`.
   that names a declared operator gets its names and `lazy`
   ([cortex-js/compute-engine#390](https://github.com/cortex-js/compute-engine/issues/390)).
 
+**Hosts read them through the kernel.** `createKernel(ce, catalogue, { libraries, notation })`
+resolves a call's qualified names after the catalogue's: each definition fetched, checked and
+declared the first time a call names it, its notation registered under its pinned head. The
+catalogue's own resolver declares whatever packages a definition's body names, in the install
+check's engine too, so a library can build on the system's heads. The site lists its libraries in
+`theme/libraries.ts` (#582), and the page's worker kernel and the build's prerender both read
+them; markup gets their parameter names when the config loads.
+
 All of this lives in `@enumeratio/manifest/libraries`, so the resolver alone doesn't
 bring `semver`, and reads from a `PackageHost`: npm and GitHub (a repository's tags) over
 jsDelivr today, the namespace being whatever name the host reserves (npm's scope, GitHub's
