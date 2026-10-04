@@ -523,6 +523,13 @@ evaluates (`enumeratio.PyramidalNumber(4, sides: 4)` is 30). What writing it tur
   build artifact, so it can change to whatever reads best by machine: a columnar format (Parquet)
   pays off for bulk tables, a library's examples or the printed forms, before per-symbol files.
 
+**Scanning a library**: `oracle-scan.ts --root <library>` reads one library's records and asks
+only the systems its `mappings` names, writing its own `examples.values.<system>.tsv`. The
+emitter maps the library's heads from its records' `origin: mapped` bindings, by the name an
+expression calls them (`enumeratio.PolygonalNumber(4, 5)` is `PolygonalNumber[5, 4]`); a head
+with no binding is unmapped, not sent as written. The template's `PolygonalNumber` agrees with
+Wolfram's on all its examples. That one command is a library's nightly lane.
+
 **Not committed to yet:** where each kind of data lives (sidecars, columns in `examples.tsv`,
 front matter), claimed versus re-checked verdicts, and per-symbol opt-outs stay as they are.
 The next step is one toy library in its own repository, to see how a standalone library feels
