@@ -96,6 +96,40 @@ The library-template layout, as one tree:
   A failure files its issue on the library that owns the head; the nightly-fixup routine reads census. A core PR can opt into a downstream run of census against its packed tarballs.
 - **Site and CLI** build against installed packages: docs from tarballs, reference pages from `loadReferenceData` over the installed records, no `srcAliases`. That is item 6 of [[Speculative-Lazy-Engine]] §4 as well, so it pays regardless.
 
+### 4.1 The manifest per library (proposal, BL-79; B decides)
+
+**Today** four tables are built from the one tree, and every consumer reads the aggregate:
+
+| table | what it holds | built by |
+| --- | --- | --- |
+| `SYMBOLS` | per head: the packages documenting it, each package's overloads (`type`, `overrides`, `on`/`symbols`/`types`), `params`, `attributes`, `findstat` | `manifest/scripts/build.ts`, walking every package's records plus a bare compute-engine |
+| `package/<pkg>` | per package: each head's summary, type and attributes, and example counts | the same build |
+| `NOTATIONS` | each package's notation entry | the same build, from each `package.json` |
+| `DECLARERS` | which libraries declare or redeclare each name | `reference/scripts/collect-declarers.ts`, by declaring each library into a fresh engine; **committed** |
+
+plus `HIERARCHY`, hand-written. The resolver, describe, the frontend's `HEADS`/`PARAMS` and the docs read the aggregate.
+
+**Proposal: the library's packed index is its manifest slice, and a distribution assembles the aggregate.**
+
+1. **One index shape for every library.** `symbols/index.json` (`LibraryIndex`, §4.2 of [[Speculative-Vdom-Markup]]) already carries what an Epsil library's symbols are: signature, pin, `params`, `defaults`, `attributes`, `summary`, notation, mappings, example counts. A code library packs the same file, with the fields that only it has:
+   - per symbol: `overloads` (each with `type`, `overrides`, `on`/`symbols`/`types`, as `SymbolInfo` has them), `findstat`, and whether it **declares** the head or **extends** one declared below it (#605's rule: one declaration, contributions by extend);
+   - per library: `requires` (its `hierarchy.ts` row, now in `package.json`), and `declares`, the names its `declare(ce)` declares or widens: the `DECLARERS` row, computed at pack time by declaring the library into a fresh engine over what it requires, as `collect-declarers.ts` does today.
+
+   An Epsil library's symbols have pins; a code library's have none and are versioned by the package.
+2. **Global and namespaced names.** Our libraries declare global heads (`Binomial`, not `combinatorics.Binomial`); a third party's live in its namespace. The index says which: no `namespace` (or `global: true`, reserved to our scope) means its names are global and the resolver finds them by name, as `manifestRegistry` does now; a namespace means `ns.Name`, as the catalog does.
+3. **The distribution assembles.** A distribution is a lockfile (§4): the site, the CLI and census each list exact versions. `assembleManifest(indexes)` merges the installed indexes into today's `SYMBOLS`, `DECLARERS`, `NOTATIONS` and `PACKAGES`: overloads concatenate with their library, `documented` is the libraries whose index carries the head's record, `requires` builds the hierarchy. Consumers don't change: the aggregate has the same shape, only its source moves. The site builds it once at build time from `node_modules`; a host that wants less can load one index per namespace.
+4. **Core keeps compute-engine's heads.** The bare-engine part of `build.ts` and `reference/entries` become the compute-engine library's index, shipped with core and assembled like any other.
+5. **Collisions become a census check.** Two indexes that both `declare` a head, or a duplicate signature, fail the assembly in census (#605's rule), instead of the build's collision check over one tree.
+
+**Steps, each verifiable against today's output:**
+
+1. Pack writes the full index for our in-tree code libraries; `build.ts` assembles from those indexes instead of walking records. The generated tables must come out byte-identical.
+2. `declares` comes from pack; `collect-declarers.ts` and the committed `declarers-data.ts` go.
+3. `requires` moves to `package.json`; `hierarchy.ts` is read from the indexes (its guard test stays).
+4. The site and census assemble from `node_modules`, which is where the tarball check (BL-76) already installs them.
+
+**Open:** whether `summary` and example counts stay in the aggregate (171 KB of summaries are loaded per package today) or are fetched per library on demand; whether a code library's index should also carry its records' `references` (the crosswalk) or census reads those from the installed records; and the size of `SYMBOLS` once third-party indexes are assembled into it.
+
 ## 5. Migration
 
 0. **Split without splitting.** Repair the §2.3 seams in place. Add one CI job that packs every package, installs the tarballs in a scratch directory, and runs census and the site build from them. When it is green, a split holds nothing unknown except process. Settle the npm scope and the package names.
