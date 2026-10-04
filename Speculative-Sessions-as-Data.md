@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **speculative** (2026-10-01), replay spiked. How a kernel on the web carries calls,
+Status: **speculative** (2026-10-01), replay spiked; notebook records built (#630). How a kernel on the web carries calls,
 and how it keeps a session so that any engine can serve it. It replaces the pool in
 [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §4, and follows the
 [[job-store spike|Speculative-Kernel-as-Job-Store]], which showed IndexedDB *can* carry calls
@@ -29,28 +29,44 @@ simply:
 
 What the store was good for is state, not transport, and that is the journal.
 
-## 2. The journal
+## 2. What a session keeps
 
-A session is its configuration and its journal, not a worker:
-- **Configuration**: the libraries enabled, precision, notation, the host's version.
-- **Journal**: one entry per evaluated cell, in order. Each entry holds the source as written,
-  the parsed input, its effects, the answer (`Out`), and its line number.
+Two kinds of session keep different things.
 
-The kernel appends an entry after each evaluation, in a batch with any others that are ready
-(the spike's rule: IndexedDB in batches). Any engine rebuilds the session by replaying the
-journal. That covers:
-- a reload, or a second tab on the same notebook;
+**A notebook keeps its document.** `<notatio-notebook>` is reactive (`TrackedSymbols -> All`):
+it schedules cells by dependency, like Pluto or Observable, so its state follows from its cells
+as they stand, whatever order they ran in. A run history adds nothing. Its record holds:
+- the cells (stable id, source);
+- the seed the reader started from.
+
+It is kept in IndexedDB, one record per notebook, keyed by page path and the notebook's `id`
+(else its place on the page). On open the notebook draws the reader's cells and works the
+answers out again. A `BroadcastChannel` tells the page's other tabs when the record changes,
+and they redraw from it; the last write wins. **Reset** returns a notebook to its seed. When the
+author changes the seed, the reader's edits are kept and Reset brings the new one.
+`Transient -> True` (the `transient` attribute) keeps nothing.
+
+A notebook evaluates on the page, not in the kernel, so each tab works its answers out itself:
+the tabs show the same cells, but a random draw can differ between them.
+
+**A transcript keeps a journal.** A Wolfram-style session (a `<notatio-dynamic-module>`
+without `TrackedSymbols`, the CLI) has `Out[n]` and depends on the order cells ran in. Its
+journal holds one entry per evaluation, in order: the source as written, the parsed input,
+its effects, the answer and its line number. Any engine rebuilds the session by replaying it.
+None is persisted yet. A journal covers:
+- a reload, or a second tab;
 - a worker that died or stalled: another one replays and carries on;
 - a pool, should one come: a session is no longer pinned to the worker that holds it.
 
-A **custom kernel** shrinks to an engine built from a configuration. One compute-engine
-constraint keeps some of them separate: the LaTeX dictionary is fixed when an engine is
-built, so documents with different notation still need different engines. Such an engine is
-built from data, though, not a different kind of worker.
+Either way, a **custom kernel** shrinks to an engine built from a configuration (the
+libraries enabled, precision, notation). One compute-engine constraint keeps some of them
+separate: the LaTeX dictionary is fixed when an engine is built, so documents with different
+notation still need different engines. Such an engine is built from data, though, not a
+different kind of worker.
 
 ### Replay
 
-Only what changes the session is evaluated again. compute-engine labels those cells already,
+A transcript's journal replays like this: only what changes the session is evaluated again. compute-engine labels those cells already,
 through `expr.effects`:
 
 | the cell | replayed by |
@@ -63,8 +79,9 @@ The middle row matters because skipping a pure `Random()` shifts the stream, so 
 gives another value. A seeded draw (`WithRandomSeed`) reports no effects and is evaluated
 again, which reproduces it, once our `Random` honours the seed (§3).
 
-The journalled `Out` doubles as a display cache: a notebook can show every answer at once on
-reload, before replay finishes, as the build's prerender does for a page. That is the only
+The journalled `Out` doubles as a display cache: a session can show every answer at once on
+reload, before replay finishes, as the build's prerender does for a page. A notebook record
+could keep its answers the same way. That is the only
 answer cache this design needs. A general one isn't worth it: most evaluations cost less than a
 lookup and a version check.
 
@@ -131,19 +148,22 @@ What it turned up, outside replay:
 
 ## Steps
 
-1. Fix the kernel's record call, with a test that a `:=` function survives the next cell.
-2. The journal: the kernel appends entries; a session opens by replaying one. Behind
-   `KernelSession`, so the transport doesn't change.
-3. Reload a notebook from its journal, showing the journalled answers at once.
-4. Export a journal as `.ipynb`.
-5. A worker pool, routed by input hash, only once one kernel saturates.
+1. Fix the kernel's record call, with a test that a `:=` function survives the next cell
+   (#577).
+2. Notebook records: kept, reopened, shared between tabs, Reset, `Transient` (#630).
+3. Keep a notebook's answers in its record, and show them at once on open.
+4. The transcript journal: the kernel appends entries; a session opens by replaying one.
+   Behind `KernelSession`, so the transport doesn't change.
+5. Export a notebook or a journal as `.ipynb`.
+6. A worker pool, routed by input hash, only once one kernel saturates.
 
 ## Open
 
 - **Where replay starts**: always from the top, or from a snapshot of the bindings every
   *n* lines. The spike's sessions are short; a long notebook may need snapshots.
-- **Editing history**: re-running cell 3 of 10 changes what follows. Is the journal the order
-  cells ran in (Wolfram's), or the document's order?
+- **Notebooks on the kernel**: a notebook evaluates on the page, so it loads compute-engine
+  and two tabs work out their answers apart. Scheduling its cells through the kernel would
+  give tabs one session, and a page with a notebook no engine.
 - **Effects compute-engine doesn't see**: a cell whose kernel call declared a library has no
   effect label for it. Replay works because the cell is evaluated again; a skipped cell that
   needed a library would bring it back only once a later cell names it.
