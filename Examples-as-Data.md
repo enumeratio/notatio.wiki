@@ -103,6 +103,7 @@ Our own forms are implementations too. They are how we write the example, the sa
 | `<system>.in`                                 | `UPDATE_FORMS=1`      | what our transpiler emits — `@enumeratio/wolfram` for Wolfram, `@enumeratio/oracle`'s `MAPPINGS` for the rest             |
 | `<system>.out`, `tex`, `verdict`              | the scan's `--accept` | what that kernel answered. `verdict` is left out when it is `agree`                                                       |
 | `<system>.kind`, `note`, `issue`, `tolerance` | hand                  | the classification of any non-`agree` verdict, and a comparison tolerance where 1e-9 is too tight                         |
+| `known.convention`, `known.gap`                | hand                  | a row whose `expected` deliberately differs from its `known`: a documented convention (e.g. compute-engine's infinities vs DLMF/Wolfram's directed ones, [#611](https://github.com/enumeratio/enumeratio/pull/611)) or a missing capability we still aim for. `known` and `source` are never rewritten; `known.test` fails an unmarked disagreement and a stale marker |
 
 **Pins.** Our own forms (`epsil`, `tex`, `traditional`, `notatio`, `fullform`) are built, not
 committed. An example's `examples.tsv` row may carry optional `<form>.in` / `<form>.out`
