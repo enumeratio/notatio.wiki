@@ -215,3 +215,45 @@ The three that stand out, CompositionsIntoKParts, WeakCompositions and Partition
 (500–850×), have O(1) or tiny TS kernels (binomial arithmetic, one small table) against Epsil
 that rebuilds a table per call: the per-params table caching under "Restrictions: what's left"
 applies to them too, not only to KDescent/KCycle.
+
+## After #600: per-params tables and the lattice-path families (2026-10-03)
+
+`FamilyEpsil.tables` builds a family's table once per params and caches it per kernel (a small
+LRU, exact values past 2^53); `unrank`, `rank` and `valid` read it as `_tables`. Round trip,
+compiled, against the TS kernel, n = 16 unless noted; each cell the median of 3 runs on a loaded
+machine (load 3–13), "before" being `main` at the time (a TS kernel where the family was still
+TS):
+
+| family | before (ms) | after (ms) | after / TS |
+| --- | ---: | ---: | ---: |
+| CompositionsIntoKParts (24, 6) | 703–1,221 | 10 | 6–7× |
+| WeakCompositions (16, 6) | 1,004 | 10 | 6× |
+| PartitionsInBox (10, 10) | 2,190 | 11 | 2.4× |
+| KDescentPermutations (16, 7) | 7,424 | 587 | no TS kernel |
+| AlternatingPermutations (14) | 687 | 285 | no TS kernel |
+| KCyclePermutations (16, 4) | 3,409 | 3,273 | no TS kernel |
+| MotzkinPaths / SchroederPaths (12) | 84 / 146 | 32 / 36 | 8× / 5× |
+| DyckPathsByHeight (16, 6) | 197 | 60 | 6× |
+| SetPartitions (12) | 81 | 27 | 9× |
+| RestrictedGrowthStrings (12) | 66 | 15 | 15× |
+| NonCrossingPartitions (14) | 362 | 84 | 19× |
+| PermutationsAsCycles (8) | 119 | 54 | 67× |
+| LatticePaths | TS 9.5 | 35 | 4× |
+| MotzkinPathsByPeaks (20, 5) | TS 12 | 84 | 8× |
+| DelannoyPaths (12) | TS 1.0 | 36 | 46× |
+| LukasiewiczPaths | TS 8 | 189 | 24× |
+
+- **The tables were not always the cost.** CompositionsIntoKParts, WeakCompositions and
+  PartitionsInBox spent their time in a colex digit search that re-ran a nested search for every
+  slot (about k²n/2 `Binomial` calls per unrank); a table alone gave 2–3×, and a one-pass search
+  reading a Pascal table gave the rest.
+- **KCyclePermutations barely moved:** its table was cheap; the cost is the per-prefix completion
+  count, which is the state-carrying prefix change (Roadmap, "Restrictions: what's left").
+- **Per-step list state is the floor.** DelannoyPaths with its table is still 46× TS, DyckPaths
+  (no table) 20×: compiled code copies a list per step. Closing that is compute-engine's, not ours.
+- **Past 2^53 the exact interpreter is far too slow for some tables:** the tail-partition
+  families (NonCrossingPartitions(32) did not finish a round trip in minutes) and
+  MotzkinPathsByPeaks(60, 8) (200 s) keep `declinePastDoubles`; the TS kernel answered instantly
+  there, inexactly.
+- Direction since 2026-10-04: hand-written kernels stay as cross-verified fast paths the host
+  prefers, so these ratios are what a family costs without one.
