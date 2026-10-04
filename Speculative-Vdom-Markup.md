@@ -302,17 +302,17 @@ the package, so npm is the transport and the index is ours.
 {
   "name": "@ada/primes",
   "keywords": ["enumeratio-library"],
-  "enumeratio": { "namespace": "ada", "index": "./symbols/index.json", "system": ">=0.1" },
-  "exports": { ".": "./dist/index.js", "./symbols/*": "./symbols/*" },
+  "enumeratio": { "namespace": "ada", "index": "./reference/index.json", "system": ">=0.1" },
+  "exports": { ".": "./dist/index.js", "./reference/*": "./reference/*" },
   "peerDependencies": { "@cortex-js/compute-engine": "*" }
 }
 ```
 
 - `namespace` must be the scope's name (an unscoped package has to state one, and a
   registry may refuse it); `system` is the range of the system it was written against.
-- `symbols/<Name>/` is a reference folder as ours are (`index.md`, `examples.tsv`), plus
+- `reference/<Name>/` is a reference folder as ours are (`index.md`, `examples.tsv`), plus
   `definition.json`: signature, body, requires.
-- `symbols/index.json` is generated at pack time: each name's signature, pin and
+- `reference/index.json` is generated at pack time: each name's signature, pin and
   requires, so a search path and a resolver read one small file per namespace, then fetch
   only the definitions an expression uses.
 - The examples are the install check: a definition whose examples don't evaluate to their
@@ -383,7 +383,7 @@ version, so choosing needn't read each candidate's `package.json`.
   `Function`'s arguments when it applies one, even for a `lazy` head.
 - The index lists each symbol's `params` (its `Function`'s parameter names, which markup places
   by), `defaults` and `attributes`.
-- **Notation is data**, `symbols/<Name>/notation.json`, inline in the index so a host can load
+- **Notation is data**, `reference/<Name>/notation.json`, inline in the index so a host can load
   every library's LaTeX before it builds an engine (compute-engine's dictionary is fixed then,
   [cortex-js/compute-engine#393](https://github.com/cortex-js/compute-engine/issues/393)):
   - TraditionalForm is box templates, by arity. A `TemplateSlot` per parameter is filled with

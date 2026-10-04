@@ -111,7 +111,7 @@ plus `HIERARCHY`, hand-written. The resolver, describe, the frontend's `HEADS`/`
 
 **Proposal: the library's packed index is its manifest slice, and a distribution assembles the aggregate.**
 
-1. **One index shape for every library.** `symbols/index.json` (`LibraryIndex`, §4.2 of [[Speculative-Vdom-Markup]]) already carries what an Epsil library's symbols are: signature, pin, `params`, `defaults`, `attributes`, `summary`, notation, mappings, example counts. A code library packs the same file, with the fields that only it has:
+1. **One index shape for every library.** `reference/index.json` (`LibraryIndex`, §4.2 of [[Speculative-Vdom-Markup]]) already carries what an Epsil library's symbols are: signature, pin, `params`, `defaults`, `attributes`, `summary`, notation, mappings, example counts. A code library packs the same file, with the fields that only it has:
    - per symbol: `overloads` (each with `type`, `overrides`, `on`/`symbols`/`types`, as `SymbolInfo` has them), `findstat`, and whether it **declares** the head or **extends** one declared below it (#605's rule: one declaration, contributions by extend);
    - per library: `requires` (its `hierarchy.ts` row, now in `package.json`), and `declares`, the names its `declare(ce)` declares or widens: the `DECLARERS` row, computed at pack time by declaring the library into a fresh engine over what it requires, as `collect-declarers.ts` does today.
 
