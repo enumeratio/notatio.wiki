@@ -326,7 +326,7 @@ time, so it works without a registry:
 - each symbol compiled to a function (compute-engine's JavaScript target), for a caller with
   no engine at all: `import { NextPrime } from "@ada/primes"`.
 
-Only the Epsil in `symbols/` is ever read by a resolver; the JavaScript is a convenience
+Only the Epsil in `reference/` is ever read by a resolver; the JavaScript is a convenience
 generated from it, never a second source. A package whose symbols need code (a kernel
 Epsil can't express) is a code package, loaded only from origins the host trusts
 ([[Speculative Lazy Engine|Speculative-Lazy-Engine]] §3).
