@@ -134,7 +134,7 @@ The maintainer's answers to the proposal's questions:
   prefix leaves (below), so V is tabulated once per n over every state: block m holds 2^m
   states, t = 0 first and then each t ≥ 1 with its 2^(t − 1) cut sets, S read as a binary
   number. 2^(n + 1) − 1 entries, cached per n (5.7 s compiled at n = 18); unrank and rank are
-  then a few ms. Declared enumerative, work 2^(n + 1).
+  then a few ms. Declared enumerative, work 9^n (bounds the count and the table).
 - All three checked against brute force over every reachable prefix to n = 9 (Vexillary's table
   layout against that to n = 10) before being written in Epsil, and against the filtering
   readings element by element to n = 6.
