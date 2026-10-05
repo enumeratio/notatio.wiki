@@ -12,15 +12,22 @@ The repo is a pnpm monorepo on [Vite+](https://viteplus.dev/guide/), whose CLI i
 
 ```bash
 vp install
-pnpm -r --filter "./packages/**" run build
+node tools/ci/dist-cache.ts build
 vp check
 vp test
 ```
 
 - Build the library packages before `vp check` or the tests: type-aware lint and the tests
-  resolve sibling packages through their `dist/`. If a sibling's dist is missing on the first
-  pass, run the build again. Keep the filter; a bare `pnpm -r run build` also builds the
-  site, which takes more than 2 GB.
+  resolve sibling packages through their `dist/`. `tools/ci/dist-cache.ts build [pkgs]`
+  builds them in dependency order and restores any package whose inputs haven't changed from
+  a cache shared by every worktree, so a fresh worktree is ready in seconds. Within a
+  package, the generated-definition steps skip themselves when their inputs are unchanged.
+  `BUILD_JOBS` caps how many run at once.
+- Data derived from our own code (provenance, defined names, the crosswalk, ce-patches'
+  patch list) is built, not committed, so a merge never leaves a file to regenerate. Only an
+  external snapshot (a kernel's answers, a scrape, an expensive sweep) is committed, by its own
+  `collect-*`/`fetch-*` script. A new `src/patches/<slug>.ts` in `ce-patches` registers itself.
+- Don't run a bare `pnpm -r run build`: it also builds the site, which takes more than 2 GB.
 - The site is VitePress in `web/`: `pnpm --filter @enumeratio/web run build`, or
   `vitepress dev` for the dev server.
 - If setup or package-manager behaviour looks wrong, `vp env doctor` says why.

@@ -7,14 +7,24 @@ required checks are the gate's; everything else is advisory.
 
 `ci.yml` runs on every push and pull request:
 
-1. `pnpm -r run build` for the library packages;
+1. the library packages' dists, restored from cache or built (`tools/ci/dist-cache.ts`);
 2. `vp check`;
-3. the per-package tests (`pnpm -r run test`);
+3. the per-package tests, in shards;
 4. the site build.
 
 The dists come first because type-aware lint and the tests resolve sibling packages through
-`dist/`. `main` requires these checks, so a change lands through a pull request, never a
-direct push.
+`dist/`. `main` requires these checks (`tests`, `check + site build`), so a change lands
+through a pull request, never a direct push.
+
+- **Only what a change affects.** `tools/ci/affected.ts` selects the packages that own a
+  changed file plus their dependents, through declared dependencies and the `../<pkg>/` paths
+  build scripts read. Shards with nothing selected skip and still report success. A push to
+  `main`, a dispatch, or a change to the lockfile, root config, `.github`, `tools`, `engine`
+  or `ce-patches` runs everything. `node tools/ci/affected.ts --base <ref>` shows the
+  selection locally.
+- **Cached dists.** Each package (or dependency cycle, built as one unit) is keyed by its
+  files, its dependencies' keys and the shared inputs (lockfile, root config, node version).
+  CI saves the cache from `main` pushes, so PRs restore from `main`'s.
 
 ## Production and previews
 
