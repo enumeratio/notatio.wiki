@@ -210,10 +210,10 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   - **Named restriction heads as aliases of `Restricted`**: `Derangements(n)` as
     `Restricted(SymmetricGroup(n), …)` that resolves to the fast collection. Open: how a
     restriction's predicate is matched to its named collection, and where the alias table lives.
-  - **The other permutation classes** (Baxter, NonCrossing, Separable, Simple, Smooth,
-    Vexillary) still filter all n! in TS (`permutation-classes.ts`). Each needs a completion
-    count (Separable and Baxter have generating trees; Smooth and Vexillary avoid 4-patterns)
-    before it goes to Epsil; until then they stay filtering, cost declared.
+  - **The other permutation classes**: Separable and NonCrossing are completion counts in Epsil.
+    Baxter, Vexillary and Smooth have exact counts worked out (measured ~n⁵, 1.62ⁿ and 2.09ⁿ
+    states) but still filter all n! in TS; porting them means building reachable states by folds
+    a layer at a time. Simple has none known. See [[Speculative Restrictions]] §5.
   - **Completion-count speed**, spec-level, if codegen stops being the gap: incremental cycle
     structure for Cyclic/KCycle, tables cached per params, a per-value taken flag in the prefix
     contract (from #593).
