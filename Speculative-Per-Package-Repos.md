@@ -124,9 +124,9 @@ plus `HIERARCHY`, hand-written. The resolver, describe, the frontend's `HEADS`/`
 **Steps, each verifiable against today's output:**
 
 1. **Built.** `build.ts` assembles from a per-package index (`scripts/package-index.ts` reads a package's records into a `PackageIndex`; `assembleManifest` in `src/assemble.ts`, exported for hosts, merges them with compute-engine's own heads). The generated tables come out byte-identical.
-2. `declares` (with `CANONICAL` and `CARRIER_TYPES`) can only be found by running a library's `declare`, and the manifest builds before every library, so in this repository it comes with step 4: each library's build writes its own, a host built after them assembles them and passes `declarers` to `createResolver`. `collect-declarers.ts` and the committed `declarers-data.ts` go then.
-3. `requires` moves to `package.json`; `hierarchy.ts` is read from the indexes (its guard test stays).
-4. The site and census assemble from `node_modules`, which is where the tarball check (BL-76) already installs them.
+2. **Built, with step 4** (#621). Each library's build runs manifest's `collect-declares` after packing and writes `dist/declares.json` (`enumeratio.declares`): the names it declares or widens, the heads those canonicalise to, and the carrier types it mints. `loadLibraries` reads it, the site's catalogue imports it, and `createResolver` and the registry assemble their tables from the libraries they're given; compute-engine's own canonical forms come from the manifest build. `collect-declarers.ts` and the committed `declarers-data.ts` are gone, and the assembled tables match them exactly (plus formats, frontend and statistics, which reference never loaded).
+3. **Built** (#628). Each package's `enumeratio.layer`, `area` and `extends` (and `entries`, for an entry point placed apart) are in its `package.json`; the manifest build gathers them into `HIERARCHY`, and the guard test is unchanged.
+4. **Built** (#621). Hosts assemble from the libraries they install; the tarball check passes on it.
 
 **Open:** whether `summary` and example counts stay in the aggregate (171 KB of summaries are loaded per package today) or are fetched per library on demand; whether a code library's index should also carry its records' `references` (the crosswalk) or census reads those from the installed records; and the size of `SYMBOLS` once third-party indexes are assembled into it.
 
