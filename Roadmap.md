@@ -214,11 +214,24 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
     in Epsil (Vexillary over a 2^(n+1) state table cached per n). Baxter and Smooth have exact
     counts worked out (measured ~n⁵ and 2.09ⁿ states) but still filter all n! in TS; porting them
     means building reachable states by folds a layer at a time. Simple has none known. See [[Speculative Restrictions]] §5.
-  - **Completion-count speed**, spec-level, if codegen stops being the gap: incremental cycle
-    structure for Cyclic/KCycle, tables cached per params, a per-value taken flag in the prefix
-    contract (from #593).
-  - **Retiring the TS kernels** into tests as independent readings, after BL-30 and once the
-    performance study has nothing left to mine from them.
+  - **Completion-count speed**: landed. Tables cached per params (#600), a `taken` list and an
+    opt-in prefix state (#634); numbers on [[Epsil-Kernel-Performance]]. What is left per call is
+    list copies and O(n) free-value counts in compiled code.
+  - **Fast paths, not retirement.** A hand-written TS kernel stays as a cross-verified fast
+    path the host prefers while the fiber has at most 2^31 members (`EpsilFamily.fast`, #622;
+    `tests/fast-kernels.test.ts` holds it to the Epsil definition), until compiled Epsil is at or
+    near parity with it. Today a fast family runs 2–300× faster than its Epsil alone. Open: a
+    record field saying which heads have one (BL-82), and making the TS kernels exact to 2^53 so
+    the limit can rise.
+  - **Wasm kernels** — idea, not measured. Compile a family's hand-written kernel (or its Epsil
+    definition, if compute-engine's compiler or ours gains a wasm target) to WebAssembly, under
+    the same agreement contract as `fast`: same order, held to the Epsil definition by the same
+    test, preferred while it answers, falling through to compiled Epsil past its range. Wasm has
+    native 64-bit integers, which would lift the 2^31 limit toward 2^63 without BigInt; the open
+    questions are the compiler path (a compute-engine target, or a separate toolchain such as
+    Rust or AssemblyScript with a build step per library), how a wasm kernel ships and loads
+    lazily, and whether per-call crossing cost eats the gain for the small fibers most calls see.
+    A spike on one family (say DyckPaths) against the `fast` TS kernel would answer that first.
 - **A function repository** — idea. Symbol definitions should keep growing without the core
   packages growing with them — the model is Wolfram's Function Repository
   (`ResourceFunction["Name"]` resolving through a registry to a lazily-loaded definition
