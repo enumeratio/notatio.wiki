@@ -146,6 +146,7 @@ The maintainer's answers to the proposal's questions:
     1.62ⁿ reachable states (35,398 at n = 20), and the minimal automaton is exponential too.
   - **Smooth** (Av(3412, 4231)): a key of rank thresholds and pairs from the prefix's partial
     occurrences; about 2.09ⁿ keys (1.4 M at n = 20, 48 s).
+  - The code for these three, with brute-force checkers, is on [[Speculative Restriction Counts]].
   - **Simple**: none found. Prefixes with distinct futures grow super-exponentially in the free
     values (3, 19, about 170 for m = 2, 3, 4), so no small state exists.
 - Past 2^53 a restriction declines `At` and rank (the count stays exact): its completion count
