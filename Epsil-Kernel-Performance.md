@@ -257,3 +257,47 @@ TS):
   there, inexactly.
 - Direction since 2026-10-04: hand-written kernels stay as cross-verified fast paths the host
   prefers, so these ratios are what a family costs without one.
+
+## After #634: `taken` and prefix state for the restriction families (2026-10-04)
+
+`completions` can read a `taken` list (per value, 0 or the slot holding it), so "is this value
+used" is one `At` instead of a fold over the prefix, and an opt-in prefix state (`init`,
+`step(state, slot, value)`) updated once per placed value. CyclicPermutations and
+KCyclePermutations keep head/tail maps and a closed-cycle count in place of the n-step walk each
+`completions` call made. Round trip, compiled, median of 3, load 16–19 (small gains are rough):
+
+| family | n | before (ms) | after (ms) | speedup |
+| --- | ---: | ---: | ---: | ---: |
+| CyclicPermutations | 16 | 3,684 | 185 | 20× |
+| KCyclePermutations | 16, k = 4 | 3,857 | 197 | 20× |
+| KDescentPermutations | 16, k = 7 | 697 | 471 | 1.5× |
+| PermutationsAvoiding132 | 14 | 1,796 | 961 | 1.9× |
+| Derangements | 16 | 699 | 424 | 1.65× |
+| GrassmannianPermutations | 14 | 234 | 153 | 1.5× |
+| AlternatingPermutations | 14 | 365 | 255 | 1.4× |
+| ConnectedPermutations, Involutions | 14, 16 | unchanged | | |
+
+- A state for KDescent (`[descents, last]`) measured 1.19× at n = 16 and 0.84× at n = 8, against
+  1.3–1.6× from `taken` alone, so it is not in.
+- What is left per call (KDescent n = 16: about 0.9 µs per `completions`, about 544,000 calls
+  per 2,000 round trips) is the per-call list copies and the O(n) free-value counts.
+- Past 2^53 the interpreter answers exactly: CyclicPermutations at n = 20 took 2.9 s before and
+  1.5 s after; Derangements 3.4 s and 2.1 s.
+
+## Fast paths (#622) and the words and trees areas (#622, #637)
+
+`EpsilFamily.fast` is an optional hand-written kernel the host prefers while the fiber has at
+most 2^31 members; `tests/fast-kernels.test.ts` holds it to the Epsil definition. Below that
+limit a fast family is within 1.1–1.8× of the raw TS kernel and 2–300× faster than its Epsil
+alone (DyckPaths (16) 95 to 6 ms, Multisets (10, 8) 829 to 2.8 ms, SetPartitions (12) 26 to
+5.6 ms). The limit is 2^31 because the check found the TS kernels wrong above it while their
+counts were still safe integers (`SymmetricGroup(18)`, `Tuples(3, 33)`, `Surjections(53, 2)`,
+`GrayCodeSubsets(51)`, `PhylogeneticTreeUnrank` near 2^52). A TS kernel that orders differently
+from its Epsil (Involutions, Derangements, Cyclic, Subsets, KSubsets, IntegerCompositions) gets
+none.
+
+Words, round trip against TS (n as listed, median of 3, loaded machine): BinaryWordsByWeight
+(24, 12) 17×, StirlingPermutations (12) 10×, FibStrings (20) and LucasStrings (20) about 100×
+faster than the TS kernel (uncached exponential), NonDecreasingParkingFunctions (16) 10×
+faster. Trees: LabeledTrees (12) 9.5×, RootedForests (12) 3.4×, BinaryTreeParentArrays (16) 7×,
+NonCrossingTrees (12) 5.8×, PhylogeneticTrees (14) 10× faster.
