@@ -178,6 +178,18 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
 
 ## Graphics, rendering & scenes
 
+- **Native rendering: boxes on mobile, without web components** — idea (the maintainer,
+  2026-10-06), research only for now. Realize our standard boxes natively, e.g. on
+  NativeScript (perhaps nativescript-vue) or React Native, with no lit elements involved. The
+  target environments and their dependencies differ too much for one renderer, so each gets
+  its own boxes-based primitive library (web components, TUI, native), and our generic
+  components target boxes so that every environment renders something decent. Downstream
+  libraries get a mechanism for per-environment hooks and hints to tweak the rendering. The
+  best-effort TUI rendering keeps improving in the meantime, and new controls and options are
+  defined with every environment in mind. A spike is planned; see
+  [[Speculative Native Rendering|Speculative-Native-Rendering]],
+  [[Rendering Environments|Rendering-Environments]] and [[Boxes]].
+
 - **Scenes** — idea. Wolfram's `GeometricScene` (a scene solved from its constraints) as the
   right generalization for more than synthetic geometry: every display we draw into (plot,
   worksheet, 3-D view) as a scene with its own coordinate system and camera, and the
