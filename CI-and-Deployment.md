@@ -28,8 +28,9 @@ through a pull request, never a direct push.
 
 ## Production and previews
 
-- **Production** (`enumeratio.dev`) ships from GitHub Pages on merge to `main` (`pages.yml`;
-  `web/public/CNAME` names the domain).
+- **Production** (`enumeratio.dev`) ships from Cloudflare Pages on merge to `main`: CI deploys
+  the site artifact with `--branch=main`, the project's production branch. `web/public/_headers`
+  gives `/vendor/*` and the content-hashed `/assets/*` a year-long immutable cache.
 - **Every build** of every commit, PR pushes and `main` alike, also goes up as a Cloudflare
   Pages preview at `<sha7>.enumeratio.pages.dev`, direct-uploaded from the artifact the gate
   already built.

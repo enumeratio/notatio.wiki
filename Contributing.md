@@ -209,7 +209,7 @@ it lands as sent. Our own code follows the same rules ("Code", above).
 
 - **The gate** (`ci.yml`, every push and PR): build the library packages, then `vp check`,
   the per-package tests and the site build.
-- **Production** (`enumeratio.dev`) ships from GitHub Pages on merge to `main`; every build
+- **Production** (`enumeratio.dev`) ships from Cloudflare Pages on merge to `main`; every build
   also gets a Cloudflare Pages preview at `<sha7>.enumeratio.pages.dev`.
 - **Advisory sweeps** (Plausible, the nightly and weekly oracle rescans) never block a merge;
   their failures file rolling `nightly-fixup` issues.
