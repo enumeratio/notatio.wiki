@@ -253,6 +253,11 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   install check, no head or LaTeX trigger collides with another library's, nothing
   redeclares a compute-engine head. Builds on the function repository (above), the
   library index (#563, #567) and the notation entries (#529, #562).
+- **Everything as tabular data, living together** — idea (the maintainer, 2026-10-01). If a
+  head's provenance, crosswalk, signatures, examples and notation are all tables kept beside
+  its record, a library is its tables, and publishing may not need the npm-registry step at
+  all: the registry indexes tables directly. Data derived from our own code is already built,
+  not committed (#679); this is the next step after that.
 - **Collections as pure data** — idea (the maintainer, 2026-09-29). As much of a collection as
   possible — carrier, family, statistics, glyphs, rendering — becomes data in its symbol
   metadata rather than bespoke code per collection. Glyphs and renderers become expressions
