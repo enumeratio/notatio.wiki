@@ -201,6 +201,9 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
   package). See [[Speculative Combinatorics Layering and Plausible]].
 - **`CombinatorialStat`/`CombinatorialMap`: statistics and maps live on their collection**
   — in flight. Signed off; phases 1 and 2 built. See [[Speculative Statistics and Maps]].
+- **Statistics and maps as fields of a collection's elements** — designing. FindStat's whole database (1997 statistics,
+  336 maps) as data and oracle; fields listed on their collection, resolved by carrier type across libraries; the
+  catalogue-only stubs retire. See [[Speculative Statistics as Fields]].
 - **Carriers, collections, orders, restrictions and options** — designing. The vocabulary
   (carrier set, carrier, collection, representation, restriction), orders as first-class
   (implied or chosen; siblings for distinct orders), grading and filtration, species, and
