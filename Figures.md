@@ -6,12 +6,12 @@
 > than to a renderer.
 
 A `Figure` is an overlay of layers in shared coordinate frames, with what a reader needs to work
-with it: a caption whose words are controls, a legend whose swatches are controls, a selection
-with a table of what is selected, and a source view. It replaces the bespoke toolbars of
+with it: a caption whose words are controls, a legend whose swatches are controls, a selection it
+publishes as a binding, and a source view. It replaces the bespoke toolbars of
 `<notatio-lattice-plot>`, and in many places a `Story` around a plot.
 
 ```
-<Figure Selection="Multiple" AspectRatio="Uniform">
+<Figure Selection="_s" AspectRatio="Uniform">
   <LatticeTiles Ring="QuadraticIntegers(_d)">
     <Rule>IsPrime <Fill><Gradient Band="10">"dusk" Sqrt(Abs(Norm))</Gradient></Fill></Rule>
     <Rule>IsIrreducible && !IsPrime <Fill>Teal</Fill></Rule>
@@ -23,6 +23,7 @@ with a table of what is selected, and a source view. It replaces the bespoke too
   <Axes Unit="ω"/>
   <Caption>Primes of $\mathbb{Q}(\sqrt{d})$ {d | squarefree stepper random}, highlighting {highlight} of the selection.</Caption>
 </Figure>
+<CollectionTable Columns="Norm Kind Factorizations">_s</CollectionTable>
 ```
 
 Written as notatio markup ([[Speculative-Vdom-Markup]]): elements are applications, children
@@ -73,16 +74,21 @@ as the defaults) is a stretch goal.
 - **Caption**: prose with holes bound to the figure's parameters (`{d | …}`), replacing the
   toolbar: field stepper and random, what to highlight, grid, axes, scale. This is where the
   tangle controls grow: an inline cycler, choice menu, stepper and action.
-- **Selection**: shift/⌘-click selects several; a table below the figure lists them (the
-  collection table, its columns the layer's descriptions, a form cycler instead of a raw form),
-  clears them, and lights a factor, ideal or associate's tiles on hover. Selecting an unknown
-  vertex computes it in full.
+- **Selection**: shift/⌘-click selects several. The figure only publishes the selection, as a
+  binding (`Selection -> _s`); showing it is an explicit opt-in the author places, such as a
+  collection table of `_s` (its columns the layer's descriptions, a form cycler instead of a raw
+  form, a way to clear it, hover lighting a factor's or associate's tiles). Selecting an unknown
+  vertex computes it in full. Generic sub-selection, figures inside figures, waits.
 - **Reset**: the figure resets its view; the story resets the configuration.
 
 ## Interaction, every plot
 
-- Wheel zooms when the figure has focus; ⌘/Ctrl+wheel (and a trackpad pinch) zoom anywhere;
-  otherwise the page scrolls. Plain-wheel zoom on an unfocused plot is gone, 2-D and 3-D alike.
+- **Gesture handling**, after the map embeds' (Google Maps' `gestureHandling`, Mapbox's
+  `cooperativeGestures`), decides whether a wheel is the plot's or the page's: `cooperative` (the
+  default) zooms when the plot is engaged — focused, or full-window — or with ⌘/Ctrl (a pinch),
+  and otherwise scrolls the page; `greedy` always zooms; `none` never does. 2-D and 3-D alike.
+- How the plot then moves is its camera's, a separate choice: orbit, turntable, trackball,
+  pan-and-zoom (three.js's controls are the prior art).
 - Zooming out never blocks: each frame computes within a budget, vertices not yet known draw
   as unknown, and the budget of points in view is explicit, with an offer of more.
 
