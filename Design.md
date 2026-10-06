@@ -14,6 +14,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Domains]]: carriers, collections and their held constructors.
 - [[Epsil Kernel Performance|Epsil-Kernel-Performance]]: why compiled Epsil kernels trail the TS kernels, cost by cost.
 - [[Examples as Data|Examples-as-Data]]: the reference examples as the home of the math tests.
+- [[Figures]]: layers in shared frames, queries with screen-blended fills, caption and legend as controls (agreed, not built).
 - [[Knots]]: knot invariants and `KnotCurve`.
 - [[Legacy Port|Legacy-Port]]: features from the Postgres-era predecessor not yet brought across.
 - [[Manifest]]: symbol metadata built from the records.
