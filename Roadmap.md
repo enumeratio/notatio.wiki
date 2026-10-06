@@ -179,7 +179,9 @@ undecided or unbuilt), **in flight** (a lane, PR or phased build under way), **d
 ## Graphics, rendering & scenes
 
 - **Native rendering: boxes on mobile, without web components** — idea (the maintainer,
-  2026-10-06), research only for now. Realize our standard boxes natively, e.g. on
+  2026-10-06), research only for now. This is general layout, not math layout: boxes, generic
+  graphics and the vdom as a semantic markup useful well beyond mathematics (structures,
+  tables, rich and interactive text, agent-facing documents), what HTML set out to be. Realize our standard boxes natively, e.g. on
   NativeScript (perhaps nativescript-vue) or React Native, with no lit elements involved. The
   target environments and their dependencies differ too much for one renderer, so each gets
   its own boxes-based primitive library (web components, TUI, native), and our generic

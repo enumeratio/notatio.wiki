@@ -6,11 +6,20 @@ Status: **research, nothing built**. Idea (the maintainer, 2026-10-06): realize 
 [[Boxes]] natively, on mobile, with no lit elements. Companion to
 [[Speculative Rendering Environments]] (the axes) and [[Rendering Environments]] (what landed).
 
+**This is general layout, not math layout.** Math is one client. Combinatorics produces shapes
+that look nothing like formulas (tableaux, paths, trees, diagrams, tilings); collections want
+tables and lists; graphics want scenes; prose wants rich, formatted, sometimes interactive text.
+Boxes, the generic graphics primitives and the vdom together are a general, semantic markup:
+`notatio` markup should be useful to someone (or some agent) with no interest in mathematics at
+all, a durable way to mark up meaning and its presentation, the thing HTML set out to be. Every
+choice below is judged against that, not against typesetting formulas.
+
 The short version: **boxes are the one thing every environment can draw, so make them the
 only contract.** Each environment gets a small primitive library that draws boxes with its
 own dependencies; generic components lower to boxes; a registry lets a library hint per
-environment. Native math is the only hard part, and it is a layout engine we write once,
-pure and measured through a callback, not a dependency per target.
+environment. The hard part is layout in general (math, tables, grids, structures, rich text,
+graphics), and it is one layout engine we write once, pure and measured through a callback,
+not a dependency per target.
 
 ## 1. What exists today
 
@@ -157,11 +166,24 @@ platform, and the honest reference implementation of the contract.
 | KaTeX in a web view | per formula web view | heavy, per-formula cost, no real integration |
 | own layout over boxes | §3 | no LaTeX round trip; touchable pieces |
 
-## 3. Math layout natively
+## 3. Layout natively (math is one case)
 
-Boxes are already the right input: a TeX-like tree with no parsing. What is missing is the
-function **boxes to a positioned display list** (glyph runs, rules, boxes, baselines), after
-which any surface draws it.
+Boxes are already the right input: a tree with no parsing. What is missing is the function
+**boxes to a positioned display list** (glyph runs, rules, boxes, baselines), after which any
+surface draws it. The engine has to cover general layout, not only formulas:
+
+- **flow and rich text**: paragraphs, inline runs with styles, links and inline interactive
+  pieces, line breaking (prose boxes: `TextCell`, `TextData`, `ButtonBox`);
+- **tables and grids**: `GridBox` with spans, alignment, rules and headers, for collections and
+  results, not just matrices;
+- **combinatorial structures**: tableaux, lattice paths, trees, permutation diagrams, tilings,
+  which are grids and graphics, not formulas;
+- **containers**: rows, columns, panels, labels, frames, panes with scrolling and priorities on
+  narrow screens;
+- **graphics**: the display list doubles as the graphics primitive set (`GraphicsBox`);
+- **math**: the TeX rules below, as one specialization.
+
+The math-specific choices that follow are the hardest *typographic* part, not the whole engine.
 
 **Option A: our layout engine over boxes.** Pure TS, `layout(box, style, metrics) -> DisplayList`,
 implementing TeX's Appendix G rules (as KaTeX's `buildHTML` and iosMath do) for the box heads
