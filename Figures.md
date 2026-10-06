@@ -1,111 +1,128 @@
 # Figures
 
-> **Design, agreed 2026-10-06; not yet built.** The first concrete step of
+> **Design, agreed 2026-10-06; partly built.** The first concrete step of
 > [[Speculative-Graphics-and-Space]] §3 for the plane: layers as graphics values projected into a
-> shared coordinate frame, a screen showing them, and the controls bound to the expression rather
-> than to a renderer.
+> shared coordinate frame, shown together, with controls bound to the expression rather than to a
+> renderer. The vocabulary is Wolfram's wherever Wolfram has the idea; the extensions are marked.
 
-A `Figure` is an overlay of layers in shared coordinate frames, with what a reader needs to work
-with it: a caption whose words are controls, a legend whose swatches are controls, a selection it
-publishes as a binding, and a source view. It replaces the bespoke toolbars of
-`<notatio-lattice-plot>`, and in many places a `Story` around a plot.
+An overlay is Wolfram's `Show`: graphics combined in one coordinate system. What a reader works
+with around it is Wolfram's too: a caption is `Labeled`, a legend `Legended`, the parameters the
+caption's controls move are a `DynamicModule`'s. There is no `Figure` head of its own.
 
 ```
-<Figure Selection="_s" AspectRatio="Uniform">
-  <LatticeTiles Ring="QuadraticIntegers(_d)">
-    <Rule>IsPrime <Fill><Gradient Band="10">"dusk" Sqrt(Abs(Norm))</Gradient></Fill></Rule>
-    <Rule>IsIrreducible && !IsPrime <Fill>Teal</Fill></Rule>
-    <Rule>Inert <Outline>Gold</Outline></Rule>
-    <Rule>Selected <Outline Width="2">White</Outline></Rule>
-    <Rule>Associates(Selected) <Fill Opacity="0.3">White</Fill></Rule>
-  </LatticeTiles>
-  <LatticeLines Ring="QuadraticIntegers(_d)" Step="10"/>
-  <Axes Unit="ω"/>
-  <Caption>Primes of $\mathbb{Q}(\sqrt{d})$ {d | squarefree stepper random}, highlighting {highlight} of the selection.</Caption>
-</Figure>
-<CollectionTable Columns="Norm Kind Factorizations">_s</CollectionTable>
+DynamicModule({d = -5, highlight = Associates},
+  Labeled(
+    Show(
+      LatticeTiles(QuadraticIntegers(d),
+        ColorRules -> {
+          IsPrime -> ColorData("dusk", Sqrt(Abs(Norm)), Band -> 10),
+          IsIrreducible && !IsPrime -> Teal,
+          IsUnit -> White,
+          highlight(Selected) -> Opacity(0.35, White)
+        },
+        ColorMixing -> "Screen",
+        BoundaryStyle -> {IsZero -> White, Unknown -> Gray, Selected -> Directive(White, Thickness(2.5))}),
+      GridLines -> 10, Axes -> True, AspectRatio -> Automatic, Selection -> s),
+    "Primes of $\mathbb{Q}(\sqrt{d})$, d = {d | stepper}, lighting the {highlight} of the selection",
+    Bottom))
+CollectionTable(s)
 ```
 
-Written as notatio markup ([[Speculative-Vdom-Markup]]): elements are applications, children
-positional arguments, PascalCase attributes options. A page needs no `ClientOnly`: the tags say
-what runs where. The `Story` around a figure shows its source as markup, Epsil or StandardForm,
-with copy; showing the source _as currently configured_ (the live parameter values written back
-as the defaults) is a stretch goal.
+Written as notatio markup ([[Speculative-Vdom-Markup]]) the same expression is elements, children
+as positional arguments and PascalCase attributes as options. A page needs no `ClientOnly`: the
+tags say what runs where.
+
+## Options and heads
+
+- An argument `Name -> v` is an option exactly when `Name` is a declared option of the head it
+  sits in; anything else is positional. `IsPrime -> Teal` inside `ColorRules` is a rule, never an
+  option, because `IsPrime` is not one.
+- The markup reader decides the same way, so a child element naming a declared option is that
+  option: `<PlotLabel>…</PlotLabel>` inside `<Show>`. Anything Epsil can say, markup can.
+- So every graphics head declares its options in its record.
 
 ## Frames and views
 
-- Every layer is projected into a **coordinate frame**; layers in one frame share one live view
-  — pan, zoom, and the y-scale "true scale" binds — so an overlay never drifts.
-- A figure may hold several frames, independent of each other when they need to be (side by
-  side, or an inset), each with its own view.
-- The worksheet's screen was always meant to work this way. Today each of its panes pans and
-  zooms on its own and only the first receives the pointer; that is a misreading to correct, by
-  moving the screen onto the same frames.
+- Every layer is projected into a **coordinate frame**; layers in one frame share one live view —
+  pan, zoom, and `AspectRatio -> Automatic` (true scale) — so an overlay never drifts.
+- A frame has its own coordinates, as `GeoGraphics` has `GeoProjection`: a lattice frame's are the
+  lattice's, so `GridLines` and `Ticks` given in them come out rhombic for a hexagonal ring with no
+  skew option. `GeometricTransformation` moves one layer.
+- A figure may hold several frames, independent when they need to be (`GraphicsRow`, `Inset`).
+- Coordinates need not be geometric. Polytope k-faces, lattice indices and the strands of a
+  permutation or partition diagram (a slot and an in/out sign) are all addresses in a frame.
+- The worksheet's screen was always meant to work this way; today each pane pans and zooms on its
+  own. That is a misreading to correct by moving the screen onto frames.
 
-## Layers
+## Color
 
-- A layer is a graphics value in a frame: `LatticeTiles` (faces of a lattice), `LatticeLines`
-  (the edges of a coarser lattice: the grid), `Axes`, later any plot.
-- Each layer draws to its own canvas; layers in a frame combine with `screen` (CSS
-  `mix-blend-mode`).
-- A layer publishes **per-vertex properties** (a lattice of quadratic integers: `IsPrime`,
-  `IsIrreducible`, `IsUnit`, `IsZero`, `Inert`, `Splits`, `Ramified`, `Unknown`; the figure adds
-  `Selected`, `Associates(Selected)`, `Divides(Selected)`, `Multiple(Selected)`). Its classifier
-  answers them all at once, so a query costs a lookup.
+- A layer colors its elements by **`ColorRules`**, as `ArrayPlot` does: `test -> color`. A test is
+  a pattern on the element's value, as in Wolfram (`_?PrimeQ`), or (extension) a property the
+  layer publishes, or `&&`, `||`, `!` of them. Elements no rule matches fall to `ColorFunction`,
+  then to the background: unknown is the identity.
+- **`ColorMixing`** (extension) says how matching rules combine. `Automatic` is Wolfram's: the
+  first match wins. `"Over"` paints every match in order with its opacity; `"Screen"`, `"Add"` and
+  `"Multiply"` combine every match, and order no longer matters.
+- A test is a function to [0, 1] (extension), crisp when boolean; the weight scales its color's
+  opacity. Its inputs are the element's properties and values, later the view (`PlotRange`,
+  `ViewPoint`).
+- A color is a color, `Opacity(a, color)`, or (extension) a color function of the element's
+  values: `ColorData(scheme, value, Band -> w)`, with what happens past the band named as
+  `LinearGradientFilling` names its padding: `"Reflected"`, `"Periodic"`, `"Fixed"`.
+- Edges are a separate channel, `BoundaryStyle`, which takes rules too (extension): `test ->
+  directive`, the directive built from `EdgeForm`, `Thickness`, `Dashing`, `JoinForm`, `CapForm`
+  and a color by `Directive`. Edges nest inward in rule order; their order always matters.
+- `Blend` keeps Wolfram's meaning, mixing two colors; it never names how layers combine.
+- Defaults are hand-picked per layer. Generated (Glasbey) colors are for unordered categories with
+  no meaning of their own, such as the digits of a complex base.
 
-## Queries and color
+## Axes and grids
 
-- A query is `predicate -> style`: the predicate a property, or `&&`, `||`, `!` of properties;
-  arbitrary Epsil predicates (compiled) come later.
-- Styles are two channels. **Fill** (a color, or a gradient of a value, with opacity): every
-  matching fill **screen**-blends, which is commutative, so the order of queries never matters,
-  and a vertex no query matches contributes nothing: unknown is the identity, transparent over
-  the ground. **Outline** (color, width) is separate, so a second dimension (how p splits, the
-  selection) needs no "color by" switch.
-- Defaults are hand-picked per layer. Generated (Glasbey) colors are for unordered categories
-  with no meaning of their own, such as the digits of a complex base.
-- A gradient states its band: the value between its two ends, and what happens past it
-  (`reflect`, `wrap`, `clamp`). The legend prints where the ends fall.
+Wolfram's options, lifted: `Axes`, `AxesStyle`, `AxesOrigin`, `Ticks`, `TicksStyle`, `GridLines`,
+`GridLinesStyle`, `Frame`, `PlotLabel`, given in the frame's coordinates. Axis labels read in the
+ring's unit (`ω`, or `i` for d = −1), typeset.
 
-## Legend, caption, selection
+## Caption, legend, selection
 
-- **Legend**, generated from the queries: a swatch opens color and opacity; a gradient bar
-  opens the gradients; `↺` cycles reflect / wrap / clamp; a separate glyph reverses.
-- **Caption**: prose with holes bound to the figure's parameters (`{d | …}`), replacing the
-  toolbar: field stepper and random, what to highlight, grid, axes, scale. This is where the
-  tangle controls grow: an inline cycler, choice menu, stepper and action.
-- **Selection**: shift/⌘-click selects several. The figure only publishes the selection, as a
-  binding (`Selection -> _s`); showing it is an explicit opt-in the author places, such as a
-  collection table of `_s` (its columns the layer's descriptions, a form cycler instead of a raw
-  form, a way to clear it, hover lighting a factor's or associate's tiles). Selecting an unknown
-  vertex computes it in full. Generic sub-selection, figures inside figures, waits.
-- **Reset**: the figure resets its view; the story resets the configuration.
+- **Caption**: `Labeled(g, prose, Bottom)`, the prose's holes bound to the `DynamicModule`'s
+  variables (`{d | stepper}`): field stepper and random, what to highlight, grid, axes, scale. This
+  is where the tangle controls grow.
+- **Legend**: `Legended`, generated from the rules (`BarLegend` for a color function,
+  `SwatchLegend` for colors), and itself controls: a swatch opens color and opacity, a bar opens
+  the schemes, `↺` cycles the padding, a glyph reverses.
+- **Selection** (extension; `Graph`'s `GraphHighlight` is the nearest prior art) is a set of
+  addresses in a frame, published as a binding: `Selection -> s`. Shift/⌘-click selects several.
+  Showing it is the author's choice, such as a collection table of `s` (a form cycler, a way to
+  clear it, hover lighting a factor's tiles). Selecting an unknown element computes it.
+- **Reset**: the frame resets its view; the module resets its variables.
 
 ## Interaction, every plot
 
 - **Gesture handling**, after the map embeds' (Google Maps' `gestureHandling`, Mapbox's
-  `cooperativeGestures`), decides whether a wheel is the plot's or the page's: `cooperative` (the
-  default) zooms when the plot is engaged — focused, or full-window — or with ⌘/Ctrl (a pinch),
-  and otherwise scrolls the page; `greedy` always zooms; `none` never does. 2-D and 3-D alike.
-- How the plot then moves is its camera's, a separate choice: orbit, turntable, trackball,
-  pan-and-zoom (three.js's controls are the prior art).
-- Zooming out never blocks: each frame computes within a budget, vertices not yet known draw
-  as unknown, and the budget of points in view is explicit, with an offer of more.
+  `cooperativeGestures`): `cooperative` (the default) zooms when the plot is engaged — focused,
+  or full-window — or with ⌘/Ctrl, and otherwise scrolls the page; `greedy` always zooms; `none`
+  never does. 2-D and 3-D alike.
+- How the plot then moves is its camera's, a separate choice (three.js's controls are the prior
+  art).
+- Zooming out never blocks: each frame computes within a budget, elements not yet known draw as
+  unknown, and the budget of points in view is explicit.
 
 ## Sequence
 
-1. `notatio-figure` (the glyph element) becomes `notatio-glyph` / `Glyph`, freeing the name.
-2. `Figure` core: frames and a shared view, layers, `screen` blending, queries with fill and
-   outline, legend as controls, caption holes, multi-select and the table, the wheel policy. The
-   quadratic integers explorer moves onto it.
-3. Complex bases moves onto it; story source forms and copy; the worksheet screen onto frames.
+1. Built (PR #718, as `notatio-figure`): gesture handling, the tile layer with rules, screen
+   mixing, legend controls, caption holes, multi-select.
+2. Move it onto this vocabulary: `Show` with `ColorRules`/`ColorMixing`/`BoundaryStyle`,
+   `GridLines`/`Axes`/`Ticks`, `Labeled`, options decided by declaration (and markup children as
+   options). `Figure` then stays the glyph element's name until frames take that over too.
+3. Complex bases onto it; story source forms and copy; the worksheet screen onto frames; polytope
+   and strand frames.
 4. Separately, measured: compile a page's figures at first render rather than at build, with a
-   skeleton while they compile, the result cached in the shared kernel; a release build
-   precompiles.
+   skeleton while they compile, cached in the shared kernel; a release build precompiles.
 
 ## Open
 
+- The banded color function's form: `ColorData(scheme, value, Band -> w)` is ours; Wolfram bands
+  with `MeshFunctions` and `MeshShading`, which may fit better once meshes exist.
 - What to call notatio markup.
-- Whether `Figure` subsumes `Story` for plots, or a story always wraps one.
-- Where `Figure`, the layers and the query model live once [[Speculative-Graphics-and-Space]]
-  §5's `graphics` package exists.
+- Where `Show`, the layers and the rules live once [[Speculative-Graphics-and-Space]] §5's
+  `graphics` package exists.
