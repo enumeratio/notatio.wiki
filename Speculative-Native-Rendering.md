@@ -350,23 +350,27 @@ on an iOS simulator, with no lit anywhere.
 
 Cost: roughly a week for 1–2, two to three for 3–4; step 1 can end the effort in a day.
 
-## 6. Open questions
+## 6. Answers so far (the maintainer, 2026-10-06)
 
-- Is the goal feel (native scrolling, touch, battery) or reach (a phone at all)? If reach, Capacitor
-  does it now, and the native work competes with `ComplexPlot` and Manipulate on the web.
-- NativeScript vs React Native: the fit argument is Vue/NS; the ecosystem and Hermes+Skia
-  argument is RN. Is the maintainer willing to bet on a small community project (nativescript-vue)?
-- Own layout engine (Option A) vs SwiftMath/AndroidMath: is TeX-grade stretchy delimiters on
-  day one a requirement, or can the first cut stack labels?
-- Where do the interface boxes (`ControlBox`, `GraphicsBox`, `DynamicBox`) land — extend
-  `boxes`, or a new `boxes-ui` base package? Wolfram has `DynamicBox`, `GraphicsBox`, `PaneBox`,
-  `PanelBox`, `TooltipBox`; a control box has no Wolfram name (`Slider` is an expression there).
-- Should the web components be rebased on `boxes-ui` (one lowering everywhere), or stay as the
-  rich path with boxes as the fallback only?
-- Hint keying: environment name, or a predicate over the capability record?
-- Does a hint body (§4 layer 2) get to be vdom markup, or only boxes?
-- Are BigInt-using kernels (`SymmetricGroup`) allowed to decline on a host without BigInt, per
-  "decline rather than answer wrong"?
+- **Feel or reach**: both; one is better than none. Capacitor stays the reach baseline.
+- **NativeScript-Vue or React Native**: the better fit, NativeScript-Vue. React Native pieces get
+  ported as needed.
+- **Layout engine or SwiftMath/AndroidMath**: the focus is layout, not math ergonomics. Drop in
+  SwiftMath/AndroidMath for typeset math, as KaTeX is used for non-interactive rendering on the
+  web, and spend the layout engine on everything else (§3). Math *input* is a separate question:
+  rather than reimplementing MathLive, a MathQuill-style editor with MathLive's notation hooks
+  is a possible direction later.
+- **Where the interface boxes live**: open. It depends on how the split falls out; each
+  environment may need its own base package, since kernel needs and capabilities differ by
+  environment.
+- **Web components**: implement a web component per box primitive, and build the more abstract
+  heads (`notatio-*`) out of those smaller boxes. If that works, more generic implementations
+  fall out of it.
+- **Hint keys**: capabilities by preference; the exact environment kind where it matters (e.g.
+  for choosing dependencies). So both: a predicate over the record, with the environment's name
+  as one of its fields.
+- **BigInt**: every expected host has a recent V8 or equivalent, so BigInt is assumed. Where a
+  host lacks something, decline to interpret the affected symbols rather than answer wrong.
 
 ## Sources
 
