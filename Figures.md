@@ -6,31 +6,51 @@
 > renderer. The vocabulary is Wolfram's wherever Wolfram has the idea; the extensions are marked.
 
 An overlay is Wolfram's `Show`: graphics combined in one coordinate system. What a reader works
-with around it is Wolfram's too: a caption is `Labeled`, a legend `Legended`, the parameters the
-caption's controls move are a `DynamicModule`'s. There is no `Figure` head of its own.
+with around it is Wolfram's too: a caption is `Labeled`, a legend `Legended`. Its variables are
+declared where they are scoped (see Variables). There is no `Figure` head of its own.
 
 ```
-DynamicModule({d = -5, highlight = Associates},
-  Labeled(
-    Show(
-      LatticeTiles(QuadraticIntegers(d),
-        ColorRules -> {
-          IsPrime -> ColorData("dusk", Sqrt(Abs(Norm)), Band -> 10),
-          IsIrreducible && !IsPrime -> Teal,
-          IsUnit -> White,
-          highlight(Selected) -> Opacity(0.35, White)
-        },
-        ColorMixing -> "Screen",
-        BoundaryStyle -> {IsZero -> White, Unknown -> Gray, Selected -> Directive(White, Thickness(2.5))}),
-      GridLines -> 10, Axes -> True, AspectRatio -> Automatic, Selection -> s),
-    "Primes of $\mathbb{Q}(\sqrt{d})$, d = {d | stepper}, lighting the {highlight} of the selection",
-    Bottom))
-CollectionTable(s)
+Labeled(
+  Show(
+    LatticeTiles(QuadraticIntegers(_d),
+      ColorRules -> [
+        IsPrime -> ColorData("Dusk", Sqrt(Abs(Norm)), Band -> 10),
+        IsIrreducible && !IsPrime -> Teal,
+        IsUnit -> White,
+        _h(Selected) -> Opacity(0.35, White)],
+      ColorMixing -> "Screen",
+      BoundaryStyle -> [IsZero -> White, Unknown -> Gray, Selected -> Directive(White, AbsoluteThickness(2.5))]),
+    GridLines -> [10, 10], Axes -> True, AspectRatio -> Automatic, Selection -> _s),
+  StringTemplate("Primes of $\mathbb{Q}(\sqrt{_d})$, d = {_d}, lighting the {_h} of the selection."),
+  Bottom,
+  Variables -> [
+    _d -> Variable(Integers, -5, Where -> IsSquareFree && !IsSquare, Range -> [-400, 400]),
+    _h -> [Labeled(Associates, "associates"), Labeled(Multiples, "multiples")],
+    _s -> []])
 ```
 
 Written as notatio markup ([[Speculative-Vdom-Markup]]) the same expression is elements, children
 as positional arguments and PascalCase attributes as options. A page needs no `ClientOnly`: the
 tags say what runs where.
+
+## Variables
+
+- `Variables -> [_d -> …]` on any element declares the variables of its subtree and makes it their
+  scope; the nearest declaration wins, and the page is the outermost scope. `DynamicModule` is the
+  explicit form. (`Variables` is ours as an option; Wolfram's `Variables[poly]` function would be
+  `PolynomialVariables` here, and a `Polynomial`'s own `Variables` option means the same thing.)
+- A declaration is a starting value (domain inferred), a domain (`Integers`, `Reals`,
+  `Booleans`), a list of choices (`Labeled(value, "word")` for what a sentence shows), or
+  `Variable(domain, start, Where -> test, Range -> [a, b])`. The domain picks the control a hole
+  shows, as Wolfram's `Control[{u, dom}]` picks one; a hole may override it.
+- One spelling everywhere: a variable is the wildcard `_d`, Epsil's own pattern hole. Undeclared,
+  it stays a hole.
+- `StringTemplate` is Wolfram's, with Epsil holes: `{_d}` is the variable's control, any other hole
+  (`{N(_d^2)}`) a readout, and in a `$…$` island `_d` or `_{name}` standing alone is the value
+  (`\sqrt{_d}`: the variable falls into the hole, subscript and all). In markup its text is read
+  as written.
+- An element whose wildcards must not be canonicalized (`Show`, a compiled plot) takes their
+  values as `bindings` from its scope rather than a rewritten expression.
 
 ## Options and heads
 
@@ -61,7 +81,7 @@ tags say what runs where.
   layer publishes, or `&&`, `||`, `!` of them. Elements no rule matches fall to `ColorFunction`,
   then to the background: unknown is the identity.
 - **`ColorMixing`** (extension) says how matching rules combine. `Automatic` is Wolfram's: the
-  first match wins. `"Over"` paints every match in order with its opacity; `"Screen"`, `"Add"` and
+  first match wins. `"Normal"` paints every match in order with its opacity; `"Screen"`, `"Add"` and
   `"Multiply"` combine every match, and order no longer matters.
 - A test is a function to [0, 1] (extension), crisp when boolean; the weight scales its color's
   opacity. Its inputs are the element's properties and values, later the view (`PlotRange`,
@@ -70,8 +90,9 @@ tags say what runs where.
   values: `ColorData(scheme, value, Band -> w)`, with what happens past the band named as
   `LinearGradientFilling` names its padding: `"Reflected"`, `"Periodic"`, `"Fixed"`.
 - Edges are a separate channel, `BoundaryStyle`, which takes rules too (extension): `test ->
-  directive`, the directive built from `EdgeForm`, `Thickness`, `Dashing`, `JoinForm`, `CapForm`
-  and a color by `Directive`. Edges nest inward in rule order; their order always matters.
+  directive`, the directive built from `EdgeForm`, `AbsoluteThickness` (pixels; Wolfram's
+  `Thickness` is a fraction of the plot's width), `Dashing`, `JoinForm`, `CapForm` and a color by
+  `Directive`. Edges nest inward in rule order; their order always matters.
 - `Blend` keeps Wolfram's meaning, mixing two colors; it never names how layers combine.
 - Defaults are hand-picked per layer. Generated (Glasbey) colors are for unordered categories with
   no meaning of their own, such as the digits of a complex base.
@@ -79,19 +100,21 @@ tags say what runs where.
 ## Axes and grids
 
 Wolfram's options, lifted: `Axes`, `AxesStyle`, `AxesOrigin`, `Ticks`, `TicksStyle`, `GridLines`,
-`GridLinesStyle`, `Frame`, `PlotLabel`, given in the frame's coordinates. Axis labels read in the
+`GridLinesStyle`, `Frame`, `PlotLabel`, given in the frame's coordinates: `GridLines -> [10, 10]`
+is one spec per axis of the frame (a lattice frame's second axis is ω's), the extent is
+`PlotRange`'s. 3-D has no `GridLines`; Wolfram's `FaceGrids` draws grids on the bounding box. Axis labels read in the
 ring's unit (`ω`, or `i` for d = −1), typeset.
 
 ## Caption, legend, selection
 
-- **Caption**: `Labeled(g, prose, Bottom)`, the prose's holes bound to the `DynamicModule`'s
-  variables (`{d | stepper}`): field stepper and random, what to highlight, grid, axes, scale. This
-  is where the tangle controls grow.
+- **Caption**: `Labeled(g, StringTemplate(…), Bottom)`, the template's holes the scope's variables:
+  field stepper and random, what to highlight, grid, axes, scale. This is where the tangle controls
+  grow.
 - **Legend**: `Legended`, generated from the rules (`BarLegend` for a color function,
   `SwatchLegend` for colors), and itself controls: a swatch opens color and opacity, a bar opens
   the schemes, `↺` cycles the padding, a glyph reverses.
 - **Selection** (extension; `Graph`'s `GraphHighlight` is the nearest prior art) is a set of
-  addresses in a frame, published as a binding: `Selection -> s`. Shift/⌘-click selects several.
+  addresses in a frame, written to a variable: `Selection -> _s` (read and written). Shift/⌘-click selects several.
   Showing it is the author's choice, such as a collection table of `s` (a form cycler, a way to
   clear it, hover lighting a factor's tiles). Selecting an unknown element computes it.
 - **Reset**: the frame resets its view; the module resets its variables.
@@ -121,8 +144,12 @@ ring's unit (`ω`, or `i` for d = −1), typeset.
 
 ## Open
 
-- The banded color function's form: `ColorData(scheme, value, Band -> w)` is ours; Wolfram bands
-  with `MeshFunctions` and `MeshShading`, which may fit better once meshes exist.
+- `ColorData` as a real head whose value is a color function, in Wolfram's forms:
+  `ColorData({"Dusk", {0, 10}})` (a range is our band; Wolfram clamps past it, our `"Fixed"`),
+  `{"Dusk", "Reverse"}`, an indexed `ColorData(97)`-like scheme for Glasbey; padding beyond
+  Wolfram's clamp is ours. Scheme names PascalCase.
+- Tests as Epsil patterns over an element's value, beyond published properties.
+- Tables: `ArrayPlot` as a layer over a table frame (ℤ/n's multiplication table, Cayley tables).
 - What to call notatio markup.
 - Where `Show`, the layers and the rules live once [[Speculative-Graphics-and-Space]] §5's
   `graphics` package exists.
