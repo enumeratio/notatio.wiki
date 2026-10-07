@@ -31,13 +31,13 @@ Not covered by our carriers at all: graphs (313), posets/lattices (119), Cartan 
 
 ### 1. The field
 
-`x.Inversions`, `x.St000018`, `x.MajorIndex` read as `CombinatorialStat(x, "Inversions")`: sugar, the same dispatch, same table. A collection's field set is its carrier's registry plus anything equivalence transports ([[Speculative Statistics and Maps]]'s `registerEquivalence`). Over a collection, `C.Inversions` is the lazy collection of values, as today. Maps are fields that return a carrier value: `x.RskRecording`, `x.Evacuation`. A map's own page stays only when it's a bijection with its own identity (an Mp id), per the existing ruling.
+A statistic is applied as `CombinatorialStat(x, "Name")` (and `CombinatorialStat(x, "St000018")` by FindStat id), the form that exists today; there is no `x.Name` sugar (Epsil prefers `Name(x)` and doesn't plan one). A collection's field set is its carrier's registry plus anything equivalence transports (`registerEquivalence`). Over a collection, `CombinatorialStat(C, "Name")` is the lazy collection of values, as today. Maps are the parallel `CombinatorialMap(x, "Name")`, returning a carrier value.
 
-"Lazy" has two meanings and we want both: a field **evaluates on request** (no head declared per name at boot, so boot cost is the table, not 400 declarations), and a field's *definition* is **loaded on request** (the library that declares it is resolved by the kernel's resolver when `x.Name` is first seen; see §3).
+"Lazy" has two meanings and we want both: a field **evaluates on request** (no head declared per name at boot, so boot cost is the table, not 400 declarations), and a field's *definition* is **loaded on request** (the library that declares it is resolved by the kernel's resolver when the name is first seen; see §3). Discoverability, which sugar would have given, comes from the collection page's field tables (§4) and `About`/`Information` on a value.
 
 ### 2. Where a field's record lives
 
-Beside the collection, not in a global catalogue: the carrier's package (or an extending library) holds `fields/<Name>/` with `index.md` (summary, FindStat id and `names`, Sage reference), the Epsil definition, and `examples.tsv`. The record is **not** a symbol page; it renders as a row on its collection's page and a section on its own anchored page `/reference/symbol/<Collection>/<Field>` (never a global head page). Examples are `x.Name` rows with `known: <FindStat value>, source: FindStat St000018`, so `known.test.ts` makes FindStat the independent check.
+Beside the collection, not in a global catalogue: the carrier's package (or an extending library) holds `fields/<Name>/` with `index.md` (summary, FindStat id and `names`, Sage reference), the Epsil definition, and `examples.tsv`. The record is **not** a symbol page: it renders as a row on its collection's page and as a page of its own **per carrier and statistic**, generated from the records and the FindStat data, whose call form is the `CombinatorialStat(x, "Name")` it documents (never a global head page). Two carriers that share a statistic's name have two pages: they are distinct implementations, even when they have a lot in common. Examples are `x.Name` rows with `known: <FindStat value>, source: FindStat St000018`, so `known.test.ts` makes FindStat the independent check.
 
 A statistic that FindStat has and we don't is a **declared but unimplemented field**: shown on the collection page greyed, with FindStat's own title and description and a link, no example, no page of its own, and counted in a visible "N of M FindStat statistics implemented" figure. That keeps the catalogue honest without pretending a head exists.
 
@@ -53,7 +53,7 @@ A shared, *data-only* **findstat** library (ids, titles, descriptions, `known` t
 
 ### 4. Docs shape
 
-- **Collection page** gets a *Statistics* and a *Maps* section: one row per field (name, FindStat id, summary, library, status), expandable to its examples, and the existing distribution/`Tally` figures where cheap (the Mahonian numbers).
+- **Collection page** gets a *Statistics* and a *Maps* section: one row per field (name, FindStat id, summary, library, status), expandable to its examples, and the existing distribution/`Tally` figures where cheap (the Mahonian numbers). The *Maps* section lists every map **from and to** the collection, so the page answers "what are the distinct maps in and out of this collection?" at a glance. The per-carrier, per-statistic and per-map pages hang off these rows.
 - **Symbol index** drops the stub heads; the *Statistics* and *Maps* catalogue pages are generated from the same registry (as they are now) and group by collection.
 - **Search** indexes fields as `Collection.Field` so "Inversions" finds the permutation field.
 - **Information / About** on any value lists its fields, by carrier type.
@@ -73,10 +73,15 @@ A shared, *data-only* **findstat** library (ids, titles, descriptions, `known` t
 5. **Maps**, with `MapData` as the oracle, same way.
 6. New carriers (graphs, posets) as their own libraries, each with its stats.
 
-## Open questions
+## Decisions (2026-10-06)
 
-1. **`x.Name` or `Name(x)`?** Field access sugar reads well and carries discoverability (completion, Information), but it adds syntax; `CombinatorialStat(x, "Name")` stays valid underneath either way. Does it fit Epsil, or is it just the notation layer (`Name`, then `x.Name` printing)?
-2. **Do fields get their own addressable page** (`/reference/symbol/Permutations/Inversions`), or only sections on the collection page?
-3. **Arithmetic statistics** (`Abundance`, `BigOmega`, `AliquotSum`…): confirm they are plain number-theory heads and leave the combinatorial-field mechanism.
-4. **Statistics defined on more than one collection** (a field both permutations and signed permutations have, same name, perhaps different statistics): the existing answer is "dispatch by type, merge only on value agreement". Does a field page then list per-carrier definitions side by side?
-5. **License and etiquette for FindStat's data**: the site publishes the JSON per statistic and asks crawlers for 20 s delay; we crawled within that. Before committing any sample or Sage source, ask the maintainers (info@findstat.org) what attribution and reuse they want.
+1. **`Name(x)` / `CombinatorialStat(x, "Name")`, no `x.Name` sugar.**
+2. **A section on the collection page, plus generated per-carrier-per-statistic and per-map pages** keyed to the `CombinatorialStat(x, "Name")` / `CombinatorialMap(x, "Name")` form. The collection page lists all maps from and to it.
+3. **Arithmetic statistics** (`Abundance`, `BigOmega`, `AliquotSum`…) are not combinatorial fields. Their records say `statOn: IntegerFactorization`, so they are functions of the positive integers (through their factorization); they become ordinary number-theory heads, `Abundance(n)`. To confirm per head: the domain is the positive integers, not all naturals (0 has no factorization).
+4. **A field page is per carrier.** Same name on several carriers = distinct implementations, each its own page, each checked against its own FindStat table.
+5. **Attribution, and ask before the next crawl.** FindStat is credited wherever its data or ids appear (sample rows, `known` sources, the collection tables), and we reach out to the maintainers (info@findstat.org) before the next crawl. Pre-release, the current crawl stands.
+
+## Still open
+
+- How a field page lists a statistic FindStat defines on a carrier we haven't implemented (greyed row only, or a page with FindStat's own description and table).
+- Whether the per-map pages carry FindStat's `MapProperties` (bijection, involution, graded) as checked laws (`orderIsomorphism`, `inverse`), as the existing map records do.
