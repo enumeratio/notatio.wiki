@@ -52,6 +52,18 @@ tags say what runs where.
 - An element whose wildcards must not be canonicalized (`Show`, a compiled plot) takes their
   values as `bindings` from its scope rather than a rewritten expression.
 
+## Handles, setters, settings
+
+- `Locator(_b)` (Wolfram's) is a handle on a variable's point, snapped to the frame's lattice when
+  the layer is one; `LocatorAutoCreate -> True` adds and removes points with ⌥-click.
+- `{Setter(_e, value, "label")}` in prose is a link that sets a variable.
+- `{InputField(Variables)}` holds every declared variable as one sentence of Epsil, to copy and
+  keep, or to paste back and load: the live configuration as source.
+- `{_v | random}` draws from the variable's declared domain: integers (a `Where` kept), choices,
+  booleans, reals, a ring's points within their `Range`.
+- A layer may write the variables its expression names (a selection, a locator, a
+  `RadixExpansions`' example and the settings it implies).
+
 ## Options and heads
 
 - An argument `Name -> v` is an option exactly when `Name` is a declared option of the head it
@@ -149,7 +161,8 @@ ring's unit (`ω`, or `i` for d = −1), typeset.
   `{"Dusk", "Reverse"}`, an indexed `ColorData(97)`-like scheme for Glasbey; padding beyond
   Wolfram's clamp is ours. Scheme names PascalCase.
 - Tests as Epsil patterns over an element's value, beyond published properties.
-- Tables: `ArrayPlot` as a layer over a table frame (ℤ/n's multiplication table, Cayley tables).
+- Tables: more than ℤ/n's multiplication (addition, ℤ/pᵏ lifts, Cayley tables of groups).
+- The glyph element (`Figure`) onto Show frames: strands (slot and in/out sign), polytope faces.
 - What to call notatio markup.
 - Where `Show`, the layers and the rules live once [[Speculative-Graphics-and-Space]] §5's
   `graphics` package exists.
