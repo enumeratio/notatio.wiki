@@ -162,14 +162,14 @@ ring's unit (`ω`, or `i` for d = −1), typeset.
   Wolfram's clamp is ours. Scheme names PascalCase.
 - Tests as Epsil patterns over an element's value, beyond published properties.
 - Tables: more than ℤ/n's multiplication (addition, ℤ/pᵏ lifts, Cayley tables of groups).
-- The glyph element (`Figure`) onto Show frames: strands (slot and in/out sign), polytope faces. Proposed below, awaiting sign-off.
+- The glyph element (`Figure`) onto Show frames: strands (slot and in/out sign), polytope faces. Accepted below; slices in progress.
 - What to call notatio markup.
 - Where `Show`, the layers and the rules live once [[Speculative-Graphics-and-Space]] §5's
   `graphics` package exists.
 
 ## The glyph element onto Show frames
 
-> **Proposed (awaiting sign-off).** Replaces the Open item "The glyph element (`Figure`) onto Show
+> **Accepted (the maintainer, 2026-10-06), with every lean in §6.** Replaces the Open item "The glyph element (`Figure`) onto Show
 > frames". Nothing below is built. `Show` is (#718); `Figure` is still the glyph element's name.
 
 The glyph element draws one combinatorial object as one fixed SVG: no selection, no shared view, no
@@ -375,7 +375,7 @@ Slices, each its own PR (fewer, bigger where related, per the CI note):
 Strands first: no new view kind, the diagram docs are the nearest users, and slice 3 is the
 cheap check that the contract is not strand-shaped. Polytopes need the camera.
 
-### 6. Open questions
+### 6. Decisions (the leans, accepted)
 
 1. **Address as `(i, j)` or `number[]`?** Strands and faces both fit a pair, and Show, `Locator`
    and hit-testing all assume one. *Lean: keep the pair; widen to a tuple only when a layer needs
