@@ -77,11 +77,17 @@ A shared, *data-only* **findstat** library (ids, titles, descriptions, `known` t
 
 1. **`Name(x)` / `CombinatorialStat(x, "Name")`, no `x.Name` sugar.**
 2. **A section on the collection page, plus generated per-carrier-per-statistic and per-map pages** keyed to the `CombinatorialStat(x, "Name")` / `CombinatorialMap(x, "Name")` form. The collection page lists all maps from and to it.
-3. **Arithmetic statistics** (`Abundance`, `BigOmega`, `AliquotSum`…) are not combinatorial fields. Their records say `statOn: IntegerFactorization`, so they are functions of the positive integers (through their factorization); they become ordinary number-theory heads, `Abundance(n)`. To confirm per head: the domain is the positive integers, not all naturals (0 has no factorization).
+3. **Arithmetic statistics** (`Abundance`, `BigOmega`, `AliquotSum`…) are not combinatorial fields: their records say `statOn: IntegerFactorization`, so they are functions of an integer through its factorization, and become ordinary number-theory heads, `Abundance(n)`. Their domain is the nonzero integers, signs included: a negative integer factors as a sign unit times positive primes (Wolfram: `FactorInteger[-12]` is `{{-1,1},{2,2},{3,1}}`), and the divisor-based statistics read the magnitude (`DivisorSigma[1,-12] = 28`, `PrimeOmega[-12] = 3`, `PrimeNu[-12] = 2`, `MoebiusMu[-12] = 0`, `EulerPhi[-12] = 4`). Zero is per head: `FactorInteger[0]` is `{{0,1}}` and `EulerPhi[0]`, `MoebiusMu[0]` are `0` by convention, but `DivisorSigma[1,0]`, `PrimeOmega[0]` and `Divisors[0]` stay unevaluated (every integer divides 0). So each statistic's record states its domain and its value at 0 and at negatives, as each head's does today.
 4. **A field page is per carrier.** Same name on several carriers = distinct implementations, each its own page, each checked against its own FindStat table.
 5. **Attribution, and ask before the next crawl.** FindStat is credited wherever its data or ids appear (sample rows, `known` sources, the collection tables), and we reach out to the maintainers (info@findstat.org) before the next crawl. Pre-release, the current crawl stands.
 
-## Still open
+## Settled afterwards
 
-- How a field page lists a statistic FindStat defines on a carrier we haven't implemented (greyed row only, or a page with FindStat's own description and table).
-- Whether the per-map pages carry FindStat's `MapProperties` (bijection, involution, graded) as checked laws (`orderIsomorphism`, `inverse`), as the existing map records do.
+- **A FindStat statistic on a carrier we haven't implemented is not listed.** The fix is to implement the carrier (graphs, posets, … each as its own library, with its statistics), not to carry greyed rows.
+- **A map's FindStat properties** (`Bijection`, `Involution`, `Graded map`, …) are recorded as its laws wherever the map is listed (a collection's or carrier's *Maps* section, or its own page), even though FindStat, not we, checked them: we inherit them and say where they come from. Where a law is one our own tests can check (`inverse`, `orderIsomorphism`), it is.
+- **Per-carrier statistic and map pages carry the examples and the detail; collection and carrier pages link to them** and only list what each is (name, FindStat id, properties), so nothing is written twice.
+
+## Built so far
+
+- `findstat/data/{statistics,maps}.json` in the combinatorics package: a committed snapshot (attributed) of FindStat's data, made by `packages/reference/scripts/collect-findstat-data.ts snapshot` from a slow crawl of the site's own per-item JSON.
+- `collect-findstat-data.ts examples`: for each statistic of ours matched to a FindStat id, a few of its rows as `CombinatorialStat(x, "Name")` examples with `known` and `source: FindStat St…`. All 171 rows agree with FindStat. One finding on the way: a bare head such as `Peaks` is typed for a single carrier and errors on a Dyck path, which the `CombinatorialStat` form avoids.
