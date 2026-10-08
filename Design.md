@@ -57,6 +57,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Prose Pipeline|Speculative-Prose-Pipeline]]
 - [[Rendering Environments|Speculative-Rendering-Environments]]
 - [[Native Rendering|Speculative-Native-Rendering]]
+- [[Box Primitives|Speculative-Box-Primitives]]
 - [[Sessions as Data|Speculative-Sessions-as-Data]]
 - [[Statistics and Maps|Speculative-Statistics-and-Maps]]
 - [[Symbol Metadata|Speculative-Symbol-Metadata]]
