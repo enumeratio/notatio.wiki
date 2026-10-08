@@ -288,3 +288,5 @@ Each slice is one PR. The first proves the contract outside the web, where it ma
    for static environments so their list is finite.*
 10. **`collection-table`.** *Lean: keep the element until `PaneBox` virtualizes rows; its
     columns are a `GridBox` already, so the move is the table's chrome, not its data.*
+    **Amended 2026-10-08:** the lazy table is its own `TableViewBox` over a row source, not a
+    lazy `GridBox` in a `PaneBox`; see [[Speculative-Lazy-Grid]] (slice 2b).

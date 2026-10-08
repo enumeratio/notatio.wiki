@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled: thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **speculative** (2026-10-08). One box primitive for showing a massive, unknown-sized
+Status: **accepted (the maintainer, 2026-10-08)**; queued as box-primitives slice 2b, after slice 2. Answers in §7. One box primitive for showing a massive, unknown-sized
 or infinite collection as rows, in every environment. Builds on
 [[Speculative-Box-Primitives]] (decisions 9 and 10, slice 2's `GridBox` rows interface and
 `PaneBox`), [[Speculative-Sessions-as-Data]] (calls by message) and the current
@@ -225,7 +225,18 @@ column and carrier logic moves to the kernel side of `RowSource`. Pass:
 `CollectionTable(NonNegativeIntegers)` scrolls without end on the web and in the TUI, and
 `SymmetricGroup(25)` jumps to its last row.
 
-**Open questions**
+**Answers (2026-10-08)**
+
+- `TableViewBox`, not a lazy `GridBox` (question 1); Speculative-Box-Primitives decision 10 is amended.
+- Scroll by default (question 3).
+- Infinite and unknown counts (question 4): the view is a **fixed-height viewport** by default
+  (`ImageSize`), scrolling inside itself, so the page around it never reflows as rows load or
+  the runway grows; the element sets `contain: strict`. The runway and the jump field live
+  inside that viewport.
+- The row source is a held head in the box, a handle only on the wire (question 2).
+- Questions 5–8 take their leans.
+
+**Open questions (as posed)**
 
 1. **`TableViewBox`, or a lazy `GridBox` in a `PaneBox`** (decision 10's wording)?
    *Lean: `TableViewBox`. It is a different kind of thing (a focus stop with its own
