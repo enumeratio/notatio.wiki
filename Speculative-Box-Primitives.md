@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **accepted (the maintainer, 2026-10-08) with every lean in §7**; slice 1 in progress. Builds on [[Boxes]] (what landed), the answers in
+Status: **accepted (the maintainer, 2026-10-08) with every lean in §7**. Slice 1 in #767: `GraphicsBox`, `GraphicsComplexBox` and the mark boxes (`DiskBox`, `LineBox`, `PolygonBox`, `PolyhedronBox`, `InsetBox` for `Text`); rules ride as options, each mark's resolved look on a `StyleBox`; `notatio show` draws figure frames at a terminal. Builds on [[Boxes]] (what landed), the answers in
 [[Speculative-Native-Rendering]] §6, and the accepted "glyph element onto Show frames" section of
 [[Figures]]. Companions: [[Rendering-Environments]], [[Speculative-Rendering-Environments]],
 [[Vdom]], [[Speculative-Vdom-Markup]], [[Components-and-Symbols]].
