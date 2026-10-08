@@ -309,6 +309,14 @@ budget machinery is idle. A point cloud (the vertices of many orders, or a sampl
 `MeshRegion`) is a `points()` layer of `(0, n)` addresses; `k > 0` marks come from `incident` over
 those, as `GraphicsComplex` does.
 
+**Later: orienting projections and slices** (the maintainer, 2026-10-08). How an n-D frame reaches
+3-D should be controllable, not fixed: the n-to-3 map is one replaceable step (a `Show` option read by
+`camera` frames; default the fixed projection), so a user can rotate a higher-dimensional polytope in
+hyperspace before it is projected. Alongside projections, **sections**: a hyperplane slice through
+n-D space, and plane slices through 3-D (Wolfram's slice surfaces in `SliceContourPlot3D` and
+`RegionSlice` are the vocabulary to check). Not in slice 4; slice 4 only keeps the projection
+replaceable.
+
 ### 4. Fit with Show's layer contract
 
 Today's `TileLayer` assumes: an address is a pair `(i, j)` of integers; a mark is a tile of the
