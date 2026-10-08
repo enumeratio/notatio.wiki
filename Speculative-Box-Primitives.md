@@ -268,6 +268,18 @@ Each slice is one PR. The first proves the contract outside the web, where it ma
    independent, a landmark or a tab stop; the rest is plain DOM.*
 2. **Element tags: the box's head or the user's?** *Lean: the user's head (`notatio-slider`
    draws `SliderBox`); no `-box` tags, no renames for the controls.*
+   **Amended 2026-10-08 (decisions 1 and 2):** every box primitive is drawn as its own tag, the
+   box head in kebab case: `RowBox` → `row-box`, `TableViewBox` → `table-view-box`,
+   `Graphics3DBox` → `graphics-3d-box` (a break before each capital and each run of digits).
+   The suffix meets the custom-element hyphen rule without a brand, so the primitives read as
+   generic, and web markup is the box tree itself. Every box tag is registered: the interactive
+   boxes (§2's criteria) with their behavior, the rest with an empty class, so `:defined` holds
+   and a collision with another library surfaces at definition (we log it, and CSS keyed on the
+   tag keeps drawing). A host may register them under other names through a scoped registry.
+   `notatio-` stays for the notebook and app shell, which are not boxes: `notatio-notebook`,
+   `-cell`, `-in`, `-out`, `-terminal`, `-code`, `-worksheet`. Each slice renames the elements it
+   touches: layout boxes and `table-view-box` in 2b, controls and `dynamic-box` /
+   `dynamic-module-box` in 3, `graphics-box` in 4.
 3. **One `ControlBox(kind, …)` or Wolfram's per-kind boxes?** The native page sketched one.
    *Lean: Wolfram's (`SliderBox`, `PopupMenuBox`, …), sharing `controls.ts`'s contract; a kind's
    intent (continuous, choice, toggle) is a table over them, which the TUI and native read.*
