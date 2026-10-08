@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **proposal, nothing built**. Builds on [[Boxes]] (what landed), the answers in
+Status: **accepted (the maintainer, 2026-10-08) with every lean in §7**; slice 1 in progress. Builds on [[Boxes]] (what landed), the answers in
 [[Speculative-Native-Rendering]] §6, and the accepted "glyph element onto Show frames" section of
 [[Figures]]. Companions: [[Rendering-Environments]], [[Speculative-Rendering-Environments]],
 [[Vdom]], [[Speculative-Vdom-Markup]], [[Components-and-Symbols]].
@@ -260,7 +260,7 @@ Each slice is one PR. The first proves the contract outside the web, where it ma
 `cell`, `notebook`, `code`, `terminal`, `worksheet`, `collection-table` (until `GridBox` in a
 `PaneBox` handles lazy rows), the GPU plots behind their hook.
 
-## 7. Open questions
+## 7. Decisions (the leans, accepted)
 
 1. **A custom element for every box primitive, or only where §2's criteria hold?** "A web
    component per box primitive" read literally gives `<notatio-row-box>` around every row.
