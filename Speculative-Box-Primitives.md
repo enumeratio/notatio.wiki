@@ -2,10 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **accepted (the maintainer, 2026-10-08) with every lean in §7**. Slice 1 in #767: `GraphicsBox`, `GraphicsComplexBox` and the mark boxes (`DiskBox`, `LineBox`, `PolygonBox`, `PolyhedronBox`, `InsetBox` for `Text`); rules ride as options, each mark's resolved look on a `StyleBox`; `notatio show` draws figure frames at a terminal. Builds on [[Boxes]] (what landed), the answers in
-[[Speculative-Native-Rendering]] §6, and the accepted "glyph element onto Show frames" section of
-[[Figures]]. Companions: [[Rendering-Environments]], [[Speculative-Rendering-Environments]],
-[[Vdom]], [[Speculative-Vdom-Markup]], [[Components-and-Symbols]].
+Status: **accepted (the maintainer, 2026-10-08) with every lean in §7; slices 1–5 landed.** 1: #767 (`GraphicsBox` and the mark boxes; `notatio show` draws figures). 2: #770 (layout formatters as boxes, `layout` v0). 2b: #771 (`TableViewBox` over a row source; `-box` tags), #779 (TUI pager). 3: #776, #781, #794 (control boxes, `DynamicBox`/`DynamicModuleBox`, bars as Wolfram's single-entry boxes). 4: #784, #786 (`Show` lowers to `GraphicsBox`, drawn by `<graphics-box>`; lattice producers), #789, #798, #801, #809 (plots, vector fields, charts, graph plots). 5: #822 (`notatio-out` on boxes: math as KaTeX leaves, closed layouts as `grid-box` of leaves). Next: slice 6 (prose), slice 7 (3-D and rasters).
 
 **The short version.** Boxes are the one contract every environment draws. A head that renders
 lowers, by a `makeBoxes` rule, to a small set of box primitives, and each environment has a
