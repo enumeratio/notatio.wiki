@@ -425,7 +425,7 @@ numbers cut both ways and the maintainer should see the case made honestly, not 
   deprecate → retire) is real work with a real breakage window; keeping bare heads skips all
   three steps for the 84/25 that already have a kernel.
 - **Wolfram parity, where it's real.** Some of these names aren't ours alone — Combinatorica
-  (the legacy Wolfram combinatorics package) has documented `Inversions[p]` and `Descents[p]`
+  (the legacy Wolfram combinatorics package) has documented `Inversions[p]` and `Descents[p]` (correction 2026-10-09: it has `Inversions` but no `Descents`, `Ascents` or `MajorIndex`; its major index is `Index`. See [[Combinatorica-Audit]])
   functions computing the identical statistics. Where an external system already uses the
   exact word for the exact meaning, a bare head is arguably not namespace pollution but
   convergence.
