@@ -137,8 +137,10 @@ What we ask compute-engine for is its issues
 ([ours](https://github.com/cortex-js/compute-engine/issues?q=author%3Aenumeratio)); what we carry
 until it ships is `packages/ce-patches/` (its README has the patch lifecycle).
 
-- **Issue first**, with a repro on compute-engine's `main`, then the PR once the maintainer
-  agrees. Posted as `enumeratio`, and every draft is signed off in-house before it goes up.
+- **The issue and its PR together**, the issue with a repro on compute-engine's `main`: the
+  maintainer asks for a ready PR to come with the issue. Post the issue alone first only when the
+  work may be rejected or needs his design call. Posted as `enumeratio`, and every draft is signed
+  off in-house before it goes up.
   Batch related asks: compute-engine's maintainer prefers fewer issues.
 - **The mathematics stays out of compute-engine's types.** A pure-TS kernel that doesn't import
   compute-engine, with `declare.ts` the only file that does, is a port of one adapter file.
