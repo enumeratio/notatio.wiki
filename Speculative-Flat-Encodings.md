@@ -150,7 +150,9 @@ That is three layouts under one seam, not one layout: no single layout covers tr
 3. No codec needed: `Rsk@permutation` as `rskPairRows` and `ToPermutation` through `flat.ts`'s `inverseRsk`. This is independent of 1 and 2 and can land first. It needs a decision on the `Tuple` versus `List` head of the pair.
 4. Check whether a map chain keeps values encoded between steps.
 
-Open questions: the `Tuple` versus `List` pair head; whether the Dyck-word reading of ordered trees is acceptable for the tree statistics' compiled bodies; and the quadratic relaxation passes (`Height`, `DyckPath`) against the CI runners' speed, which the slice should measure before declaring a test standard rather than `DEEP_TESTS=1`.
+Leans (2026-11-01): keep the pair's `Tuple` head (`Rsk` already returns one, so the first slice changes no public value); the Dyck-word reading is fine for ordered-tree compiled bodies, since the nested Epsil stays the meaning; measure the quadratic passes in the first codec slice and keep slow ones out of the PR smoke set; a `composedOf` chain keeps values encoded between steps and decodes only at its boundary. The codec seam is a new architectural surface and waits for the maintainer's look before its first slice.
+
+Open questions, as first posed: the `Tuple` versus `List` pair head; whether the Dyck-word reading of ordered trees is acceptable for the tree statistics' compiled bodies; and the quadratic relaxation passes (`Height`, `DyckPath`) against the CI runners' speed, which the slice should measure before declaring a test standard rather than `DEEP_TESTS=1`.
 
 ## Decline rows (main 6c757de02, 2026-11-01)
 
