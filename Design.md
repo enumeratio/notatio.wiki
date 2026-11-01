@@ -38,6 +38,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Docs in Enumeratio|Speculative-Docs-in-Enumeratio]]
 - [[Domains|Speculative-Domains]]
 - [[Evaluation|Speculative-Evaluation]]
+- [[Flat Encodings for Nested Values|Speculative-Flat-Encodings]]
 - [[Foreign Names|Speculative-Foreign-Names]]
 - [[Graphics and Space|Speculative-Graphics-and-Space]]
 - [[Knots|Speculative-Knots]]
