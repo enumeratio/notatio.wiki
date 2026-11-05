@@ -52,6 +52,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Restrictions|Speculative-Restrictions]]
 - [[Restriction counts: reference algorithms|Speculative-Restriction-Counts]]
 - [[Overloads as Data|Speculative-Overloads-as-Data]]
+- [[Posets|Speculative-Posets]]
 - [[Nucleus Facade|Speculative-Nucleus-Facade]]
 - [[Per-Package Repositories|Speculative-Per-Package-Repos]]
 - [[Package Scopes|Speculative-Package-Scopes]]
