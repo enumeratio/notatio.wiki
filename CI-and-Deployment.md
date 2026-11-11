@@ -58,6 +58,13 @@ None of these is a required check.
 - **Weekly rescans** do the same for Oscar, Mathlib, Sage (in Docker, with the adeles and adic
   goldens) and Wolfram, and follow every crosswalk link. Wolfram runs on an on-demand
   license, the `WOLFRAMSCRIPT_ENTITLEMENTID` secret, and skips without it.
+- **compute-engine main** (`ce-main.yml`, daily at 07:20 UTC and on dispatch with a `ce_ref`)
+  runs the whole suite against compute-engine built from source, so its maintainer hears what
+  breaks before a release ([compute-engine#515](https://github.com/cortex-js/compute-engine/issues/515)).
+  The packed tarball replaces the pinned version through a pnpm override written in each job;
+  the override changes every dist-cache key, so nothing is restored or saved.
+  `COMPUTE_ENGINE_MAIN=1` skips the engine's version-pin test. Failures go to one rolling issue
+  labelled `ce-main`, not `nightly-fixup`: what breaks there is news for compute-engine first.
 
 How a lane reports:
 

@@ -419,8 +419,8 @@ expression it reduces to. A reader deserves to know that, and a `component` row 
 to say which environment it needs and what it produces.
 
 `Zeta` is the worked example: irreducibly numeric, with four implementations across three
-environments — TypeScript in the engine, WGSL on the GPU (through compute-engine's own
-`WGSLTarget`), a custom element in the browser, and four external systems it maps to.
+environments — TypeScript in the engine, GLSL on the GPU (through compute-engine's own
+`GLSLTarget`), a custom element in the browser, and four external systems it maps to.
 
 The reference page renders the block: one row per implementation, badged by origin and
 environment, with the pointer for a `native` / `component` / `compiled` row and the

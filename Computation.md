@@ -11,7 +11,7 @@ three stages:
   `Pi^2/6`, and a head with no closed form stays as written), or _numeric_, an approximation
   at a stated precision (`N(Zeta(3), 30)`).
 - **Compilation**: instead of evaluating, lowering the expression once to code (JavaScript,
-  GLSL, WGSL) and running that, typically many times.
+  GLSL) and running that, typically many times.
 
 ```
 text ──interpretation──▶ boxed expression ──evaluation──▶ result   (.evaluate(), .N())
@@ -91,19 +91,19 @@ digit count (`ce.precision = 30`), which applies to every engine in the process.
 ## 4. Compilation
 
 `ce.compile(expr, { target })` lowers an expression to source for a target: JavaScript, GLSL,
-WGSL, Python/NumPy. It's for numeric functions evaluated many times: the plotters sample
+Python/NumPy. It's for numeric functions evaluated many times: the plotters sample
 through it, and the GPU portraits run it per pixel.
 
 - **Our heads compile through `compile` handlers.** `analytic`'s `realCompile` emits a call to
-  our kernel for JavaScript (injected on the scope object) and for WGSL (the kernel is
+  our kernel for JavaScript (injected on the scope object) and for GLSL (the kernel is
   prepended to the shader). A target it doesn't name falls through to compute-engine's
   native lowering, where one exists.
 - **A handler replaces the native lowering for every input.** Compare against the native
   lowering across the whole domain before overriding it: the first `Zeta` handler was wrong
   far left of the strip where the native one was right.
-- **WGSL has no f64.** A compiled kernel is single precision; emulated double buys mantissa,
-  not exponent. The portraits use their own complex emitter (`emitComplexWGSL`), since the
-  WGSL target is real-scalar, and it hoists literals into uniforms so a slider move doesn't
+- **WebGL2 GLSL has no f64.** A compiled kernel is single precision; emulated double buys mantissa,
+  not exponent. The portraits use their own complex emitter (`emitComplexGLSL`), since the
+  GLSL target is real-scalar, and it hoists literals into uniforms so a slider move doesn't
   rebuild the shader.
 - **Translation is not compilation.** `@enumeratio/wolfram` (MathJSON to Wolfram Language) and
   the oracle's per-system emitters turn an expression into another system's source to compare
