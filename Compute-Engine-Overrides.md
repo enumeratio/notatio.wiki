@@ -317,7 +317,9 @@ Repros:
 
 Proposed fix: widen the signatures and add the extensions; fix `NextPrime` below 2 and `GCD`/`LCM` over a list operand.
 
-Status: not filed.
+Status: posted 2026-11-12: `NextPrime`, `DivisorSigma`, `FactorInteger`, `IsSquareFree`, `CatalanNumber` on rationals and negatives [CE#542](https://github.com/cortex-js/compute-engine/issues/542) / [CE#543](https://github.com/cortex-js/compute-engine/pull/543); n-ary `ExtendedGCD`, `Fibonacci(n, x)`, `BellNumber(n, x)`, symbolic `Binomial(n, n-1)` [CE#544](https://github.com/cortex-js/compute-engine/issues/544) / [CE#545](https://github.com/cortex-js/compute-engine/pull/545).
+
+By compute-engine's design (its rulings; not sent): `GCD` and `LCM` of rationals stay symbolic; `CarmichaelLambda(n)` for n ≤ 0. Deferred: `DivisorSigma` with a symbolic k.
 
 ### Digits
 
@@ -352,7 +354,9 @@ Repros:
 
 Proposed fix: a rational base as the modular inverse, `broadcastable: true`, and the third argument. With that, our removal of their laziness (`residues/src/declare.ts:54`, a Needs-Dean item) goes away.
 
-Status: not filed.
+Status: posted 2026-11-12: `PowerMod` with a rational base and threading over lists, `ChineseRemainder(r, m, d)` [CE#546](https://github.com/cortex-js/compute-engine/issues/546) / [CE#547](https://github.com/cortex-js/compute-engine/pull/547); the `Mod(m, n, d)` offset as a design question only, [CE#548](https://github.com/cortex-js/compute-engine/issues/548).
+
+By compute-engine's design (its ruling; not sent): `PowerMod` with a negative modulus.
 
 ### List heads
 
@@ -376,7 +380,9 @@ Repros:
 
 Proposed fix: the wrong answers one PR each; the call forms batched per head, each a signature widening plus a branch.
 
-Status: `Tabulate` in three dimensions and `All`/`Any` with a third operand: issue [CE#525](https://github.com/cortex-js/compute-engine/issues/525), PR [CE#530](https://github.com/cortex-js/compute-engine/pull/530) (with `Shape`). The rest is not filed.
+Status: `Tabulate` in three dimensions and `All`/`Any` with a third operand: issue [CE#525](https://github.com/cortex-js/compute-engine/issues/525), PR [CE#530](https://github.com/cortex-js/compute-engine/pull/530) (with `Shape`). Also posted 2026-11-12: the call forms (`First`/`Last` with a default, `Flatten` to infinite depth, unseeded `Fold`, `Count` with a level, `Unique` with a test) [CE#538](https://github.com/cortex-js/compute-engine/issues/538) / [CE#539](https://github.com/cortex-js/compute-engine/pull/539); `Chop` with a tolerance and `Rationalize(x, 0)` [CE#540](https://github.com/cortex-js/compute-engine/issues/540) / [CE#541](https://github.com/cortex-js/compute-engine/pull/541).
+
+By compute-engine's design (its rulings; not sent): statistics of a matrix (statistics take `collection<number>`, CE-13); `Min()` and `Max()` with no arguments are NaN. Deferred for a design call: the operator forms `Map(f)` and `Filter(p)` (Apply reads an expression callee as a function literal), `Partition` with an overhang or `UpTo`, and `At` with a `Span`.
 
 ### Distributions
 
