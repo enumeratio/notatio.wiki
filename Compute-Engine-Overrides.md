@@ -88,7 +88,7 @@ Measured on the editor's route: every reference example is written as the editor
 
 | Where | compute-engine does | We do | Classification | Measured | Upstream status |
 |---|---|---|---|---|---|
-| **withoutProgramBlock**: `formats/src/expression.ts` | `parseEpsil("Block(a := 1, a)")` is `Block(Block(Assign(a, 1), a))`: the program's own block is kept around a single `Block` statement. | Drops the outer one. | Keep, take upstream | Probed on both versions. | Not filed |
+| **withoutProgramBlock**: `formats/src/expression.ts` | `parseEpsil("Block(a := 1, a)")` is `Block(Block(Assign(a, 1), a))`: the outer `Block` is the program, the inner one the statement's own scope (compute-engine's design: parser.ts, commit 930b9cedc "single-block Epsil programs", asserted by its tests). | Drops the outer (program) one only when the program's one statement is itself a `Block`, so the statement's own scope stays; a cell holds one expression, not a program. | Keep (compute-engine's design; not upstream) | Probed on both versions. | Not filed |
 | **resolveRuleKeys**: `formats/src/expression.ts` | `resolveLibraryNames` resolves `isPrime(7)` to `IsPrime` but leaves the key of `isPrime -> Teal` as written. | Resolves a rule's key too. | Keep, take upstream | Probed on both versions. | Not filed |
 | **rulesInCalls / ruleAsPair**: `formats/src/expression.ts` | `a -> b` is `KeyValuePair`, which canonicalizes to a `Tuple` inside a call (`f(x, Tuple(a, 1))`) and so broadcasts. | A `->` in a call's arguments is a `Rule` (an option); a pair inside a `Dictionary` stays. This is the rule in AGENTS.md ("Options are Rule"). | Keep, ours by design | Probed on both versions. | Not for upstream, unless Epsil grows an option arrow |
 | **Statement and effect diagnostics**: `formats/src/expression.ts` | Parses assignments, blocks, loops and `Print` as Epsil. | Reports them instead of evaluating: an attribute or a cell holds one expression (a cell may be one `:=`). notatio is the restricted subset by design. | Keep, ours by design | No compute-engine behaviour is replaced. | Not for upstream |
@@ -163,7 +163,6 @@ The take-upstream items where compute-engine returns a wrong value rather than d
 - Same(Reverse(List(1,2)), List(2,1)) -> False (0.186 and 0.187): the operands are compared as written, unevaluated. (`combinatorics/combinatorics/collections/src/expression-ops.ts:213`)
 - N(HurwitzZeta(2i, 0)) → NaN and HurwitzZeta(2i, -1) → NaN (0.186 and 0.187); evaluate stays symbolic. (`analysis/analytic/src/float-in.ts:46`)
 - LaTeX: `Equal(5!, 5)` is written `5!=5` and reads back as `NotEqual(5, 5)`; `\mathrm{arcsec}(x)` reads as the arcsecond unit; `a∖b∖c` reads as `a∖(b∖c)`; `Transpose(a, perm)` and `PolyLog(1, 2, 1)` lose an operand when written.
-- Epsil: `parseEpsil("Block(a := 1, a)")` doubles the block.
 
 ## Take upstream
 
@@ -194,7 +193,7 @@ Checked on a fresh engine (CE upstream, 2026-11-12), one item on the first inven
 
 - `Sum` with no bounds runs k = 1..∞ (compute-engine ruling, 2026-10-20), so `Sum(k^2)` is `PositiveInfinity`; the `iterator-upper-bound.ts:56` case overrides that ruling.
 
-Also by design or correct on that check: `Median(Pi, 1, 3)` is 3; `Same` compares canonical forms without evaluating; `GCD` takes `(any*)`; `NextPrime(-10)` follows compute-engine's definition; `FixedPoint`'s first 21 digits are right; `N(HurwitzZeta)` giving `NaN` follows CE#355; the Epsil rule key is CE#435 (closed). What reproduces: `IntegerString` past 2^53, `Tabulate` and `All`/`Any` dropping a third operand, `Shape` of nested applications, `Solve` missing complex roots of sin and exp, and `parseEpsil` doubling a `Block`.
+Also by design or correct on that check: `Median(Pi, 1, 3)` is 3; `Same` compares canonical forms without evaluating; `GCD` takes `(any*)`; `NextPrime(-10)` follows compute-engine's definition; `FixedPoint`'s first 21 digits are right; `N(HurwitzZeta)` giving `NaN` follows CE#355; the Epsil rule key is CE#435 (closed); the doubled Epsil `Block` is the program's scope around the statement's (commit 930b9cedc). What reproduces: `IntegerString` past 2^53, `Tabulate` and `All`/`Any` dropping a third operand, `Shape` of nested applications, `Solve` missing complex roots of sin and exp, and `parseEpsil` doubling a `Block`.
 
 Status: `LerchPhi` cites CE#340, closed with this case still open. The others are not filed. A ninth patch, `stepped-iterator` (a four-operand `Limits` steps a `Sum` or `Product`, BL-385), landed on main after the inventory and is not measured here.
 
@@ -425,10 +424,10 @@ Two reads that `parseExpression` corrects after `parseEpsil`.
 
 Repros:
 
-- `parseEpsil("Block(a := 1, a)")[0]` is `Block(Block(Assign(a, 1), a))`.
+- `parseEpsil("Block(a := 1, a)")[0]` is `Block(Block(Assign(a, 1), a))`. This is compute-engine's design (the outer `Block` is the program, the inner one the statement's scope; commit 930b9cedc), not a bug; `withoutProgramBlock` drops only the program's `Block` and keeps the statement's.
 - `resolveLibraryNames` turns `isPrime(7)` into `IsPrime(7)` but leaves `f(x, isPrime -> Teal)` with the key `isPrime`.
 
-Proposed fix: do not wrap a program whose one statement is already a `Block`; walk a `KeyValuePair`'s key in `resolveLibraryNames`.
+Proposed fix: walk a `KeyValuePair`'s key in `resolveLibraryNames`. The doubled `Block` stays as compute-engine has it.
 
 Status: not filed.
 
