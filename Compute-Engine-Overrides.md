@@ -166,7 +166,7 @@ The take-upstream items where compute-engine returns a wrong value rather than d
 
 ## Take upstream
 
-One section per kind. Nothing here has been posted. Each repro runs on bare compute-engine with `node .scratch/audit/bare.mjs '<MathJSON>'` and gives the same answer on 0.186 and 0.187 unless it says otherwise.
+One section per kind. Each section's status line says what has been posted. Each repro runs on bare compute-engine with `node .scratch/audit/bare.mjs '<MathJSON>'` and gives the same answer on 0.186 and 0.187 unless it says otherwise.
 
 ### The patches in ce-patches
 
@@ -195,7 +195,7 @@ Checked on a fresh engine (CE upstream, 2026-11-12), one item on the first inven
 
 Also by design or correct on that check: `Median(Pi, 1, 3)` is 3; `Same` compares canonical forms without evaluating; `GCD` takes `(any*)`; `NextPrime(-10)` follows compute-engine's definition; `FixedPoint`'s first 21 digits are right; `N(HurwitzZeta)` giving `NaN` follows CE#355; the Epsil rule key is CE#435 (closed); the doubled Epsil `Block` is the program's scope around the statement's (commit 930b9cedc). What reproduces: `IntegerString` past 2^53, `Tabulate` and `All`/`Any` dropping a third operand, `Shape` of nested applications, `Solve` missing complex roots of sin and exp, and `parseEpsil` doubling a `Block`.
 
-Status: `LerchPhi` cites CE#340, closed with this case still open. The others are not filed. A ninth patch, `stepped-iterator` (a four-operand `Limits` steps a `Sum` or `Product`, BL-385), landed on main after the inventory and is not measured here.
+Status: `LerchPhi` cites CE#340, closed with this case still open. `Zeta(0, a)`: issue [CE#524](https://github.com/cortex-js/compute-engine/issues/524), PR [CE#529](https://github.com/cortex-js/compute-engine/pull/529) (`Zeta(2, -1)` is not in it). `Shape`: issue [CE#525](https://github.com/cortex-js/compute-engine/issues/525), PR [CE#530](https://github.com/cortex-js/compute-engine/pull/530). `Solve` returning `[]`: issue [CE#526](https://github.com/cortex-js/compute-engine/issues/526), no PR yet. The others are not filed. A ninth patch, `stepped-iterator` (a four-operand `Limits` steps a `Sum` or `Product`, BL-385), landed on main after the inventory and is not measured here.
 
 ### Numerics that ignore the precision asked, or decline
 
@@ -331,7 +331,7 @@ Repros:
 
 Proposed fix: use bigint arithmetic in `IntegerString`; accept a string in `FromDigits`; add the optional arguments.
 
-Status: not filed.
+Status: `IntegerString` and `DigitsFrom` past 2^53: issue [CE#523](https://github.com/cortex-js/compute-engine/issues/523), PR [CE#528](https://github.com/cortex-js/compute-engine/pull/528). The `FromDigits` forms and the optional arguments are not filed.
 
 ### Modular powers and the Chinese remainder
 
@@ -372,7 +372,7 @@ Repros:
 
 Proposed fix: the wrong answers one PR each; the call forms batched per head, each a signature widening plus a branch.
 
-Status: not filed.
+Status: `Tabulate` in three dimensions and `All`/`Any` with a third operand: issue [CE#525](https://github.com/cortex-js/compute-engine/issues/525), PR [CE#530](https://github.com/cortex-js/compute-engine/pull/530) (with `Shape`). The rest is not filed.
 
 ### Distributions
 
@@ -416,7 +416,7 @@ Repros:
 
 Proposed fix: one PR for the serializer, in the spirit of CE#518.
 
-Status: CE#517 (open issue) describes the lost operands; CE#518 (open PR) fixes `Transpose` axes and `Derivative` orders. The rest is not filed.
+Status: CE#517 (open issue) describes the lost operands; [CE#518](https://github.com/cortex-js/compute-engine/pull/518) (open PR) fixes `Transpose` axes and `Derivative` orders, and now also `5!=5` and `\mathrm{arcsec}`. The rest is not filed.
 
 ### Epsil: the doubled Block and unresolved rule keys
 
@@ -443,7 +443,7 @@ Repros:
 
 Proposed fix: raise them together as one design issue; each removes a version-pinned read in `engine/src/ce-internals.ts`.
 
-Status: not filed.
+Status: [CE#527](https://github.com/cortex-js/compute-engine/issues/527).
 
 ## Open decisions
 
