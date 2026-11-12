@@ -10,8 +10,8 @@ Counts over the 435 override sites in the symbol packages, `ce-patches`, `struct
 |---|---|
 | Unwind, done in [#1306](https://github.com/enumeratio/notatio/pull/1306) | 29 |
 | Unwind, listed (not removed) | 2 |
-| Keep, take upstream | 219 |
-| Keep, ours by design | 168 |
+| Keep, take upstream | 217 |
+| Keep, ours by design | 170 |
 | Open decisions | 17 |
 
 Outside those sites: 49 LaTeX entries and read/write options (5 removed, 3 listed for removal, the `|…|` reader in flight on `cardinality-by-type`), 4 `parseExpression` passes, 27 compile, engine and option items, and 13 heads that duplicate a compute-engine head under a Wolfram name. Each has its own table below.
