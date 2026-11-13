@@ -86,16 +86,21 @@ the links in package READMEs.
 
 ## 5. Deployment
 
-- A second Cloudflare Pages project, `notatio`, beside `enumeratio`. Its custom domain is
-  `notatio.enumeratio.dev`, a record in the zone that already serves enumeratio.dev.
+- A second Cloudflare Pages project, `notatio`, beside `enumeratio`: a classic Pages project
+  like it, production branch `main`. The project exists and has no deployment until the
+  notatio site builds. Its custom domain is `notatio.enumeratio.dev`, a record in the zone that
+  already serves enumeratio.dev.
 - Previews: `<sha7>.enumeratio.pages.dev` and `<sha7>.notatio.pages.dev`. The pull request's
   sticky preview comment carries both.
 - Production: each project deploys its own build on merge to `main`.
 - Preview clean-up runs over both projects.
-- Creating the project and attaching the domain are done once, by hand, with the maintainer's
-  Cloudflare login (wrangler or the dashboard); CI only deploys to a project that exists, with
-  the token and account id it already holds. A domain of notatio's own, later, is a second
-  custom domain on the same project and a redirect from the subdomain.
+- Creating a project and attaching a domain are done once, by hand, with the maintainer's
+  Cloudflare login; CI only deploys to a project that exists, with the token and account id it
+  already holds. `wrangler pages project create` makes a Workers static-assets project unless
+  given `--force`, which makes a classic Pages project. wrangler has no command for a Pages
+  custom domain: that is set in the dashboard, under the project's custom domains.
+- A domain of notatio's own, later, is a second custom domain on the same project and a
+  redirect from the subdomain.
 
 ## 6. CI and the cache
 
