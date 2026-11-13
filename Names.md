@@ -108,7 +108,8 @@ In code:
 
 - Every box primitive is its own tag, the box head in kebab case (`RowBox` is `row-box`). The
   `notatio-` prefix stays for the notebook and the app shell (`notatio-notebook`,
-  `notatio-cell`).
+  `notatio-cell`), and for a head written structurally that has no box tag of its own
+  (`Plot3D` is `notatio-plot-3d`) ([[Vdom]]).
 - In the reference data, `epsil` keys an example's retypeable text form and `notatio` keys its
   component serialisation, the vdom as markup.
 - A package's `enumeratio.layer` in its `package.json` says which side it is on:

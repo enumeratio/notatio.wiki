@@ -1,287 +1,174 @@
-# Design: the AST as a vdom
+# The vdom: the component form of an expression
 
-Status: **landed** (structural tree, generics, options; 2026-09-16). The Vue and React
-wrappers and `<Notatio>` are gone (#439); the written form of this tree is now FullForm as
-JSX, read and printed by `@enumeratio/formats/markup` ([[Speculative Vdom Markup|Speculative-Vdom-Markup]]).
-The pseudo-Vue spellings below predate it. Companion to
-[components-and-symbols.md](Archive-Components-and-Symbols): that note says a symbol and its
-component are the same thing seen from two ends; this one writes out what the tree
-looks like from the component end, so the shape can be judged before anything is built.
+Status: **current**.
 
-A vdom node is `{ tag, props, children }`. A MathJSON node is `[head, ...args]`. The
-claim is that these are the same tree under a renaming -- `tag` is `notatio-` + the
-head, kebab-cased; `children` are the arguments -- and that the interesting part is not
-the renaming but the **lowering**: where a component has an API of its own (a plot's
-`domain`), some arguments become props, and where a variable is declared by a control,
-the rest of the tree reads it as a wildcard.
+A vdom node is `{ tag, props, children }` and a MathJSON node is `[head, ...args]`. They are the same tree under a
+renaming: the tag is the head, the children are the arguments, the props are the options. That tree is the
+**component form** of an expression. Its written form is FullForm as JSX: framework-free, readable into MathJSON
+without knowing the symbols it names. There are no Vue or React wrappers; the elements are the component form.
 
-Two trees appear below for each example:
+The interesting part is not the renaming but the **lowering**: where a component has an API of its own (a plot's
+domain), some arguments become attributes; where a control declares a variable, the rest of the tree reads it as a
+wildcard.
 
-- **structural** -- the AST verbatim as a vdom. Every head is a tag, every argument a
-  child, a run of atoms one text child of their tokens, as the markup reader reads them
-  ([[Speculative Vdom Markup|Speculative-Vdom-Markup]] §1). An expression that is itself an
-  atom is a leaf tag (`Integer`, `Real`, `String`, `Symbol`). Nothing is lost; nothing is
-  interpreted.
-- **realized** -- what actually draws: `renderingOf` today. A head with a component of its
-  own has its arguments lowered into that component's props; a head without one wraps
-  itself in `<notatio-out>` and typesets; a tree with controls in it gets a scope.
+notatio's markup is general layout, so it is as useful for marking up a document with no mathematics in it as for
+an expression ([[Names]], [[Roadmap]]).
 
-`h(tag, props, children)` below is any framework's: Vue's `h`, React's `createElement`,
-Lit's `html` by way of `unsafeStatic`.
+## Two trees
 
-## 1. A plain application: `Binomial(n, 2)`
+- **Structural**: the expression verbatim. Every head is a tag, every argument a child, a run of atoms one text
+  child holding their tokens, an option a prop. Nothing is lost and nothing is interpreted. `structuralOf` and
+  `toVNode` in `packages/frontend/src/vdom.ts` write it for any framework's `h`.
+- **Realized**: what draws, from `renderingOf` in `packages/frontend/src/symbols.ts`. A head with a component of
+  its own has its arguments lowered into that component's attributes (a plot becomes a `graphics-box`, a slider a
+  `slider-box`); a head without one is typeset by the outermost element through `<notatio-out>`; an expression
+  that declares controls gets a scope.
 
-MathJSON: `["Binomial", "n", 2]`
-
-Structural:
-
-```js
-h("notatio-binomial", {}, ["n 2"]);
+```jsx
+<Plot PlotRange="All">
+  <Sin><Multiply>k x</Multiply></Sin>
+  <Tuple>x 0 10</Tuple>
+</Plot>
 ```
 
-Realized -- there is no component for `Binomial`, so the root typesets the whole and the
-inner tags are structure (`display: contents`):
+is `Plot(Sin(k x), (x, 0, 10), PlotRange -> All)`.
 
-```js
-h("notatio-binomial", {}, ["n 2"]);
-// which renders, inside itself, the equivalent of
-h("notatio-out", { format: "mathjson", value: '["Binomial","n",2]' });
-```
+## Tags
 
-The rule for a **generic** element (one generated per symbol, no hand-written class):
-its `expression` is its head over its children's `expression`s; a text child is
-whitespace-separated atoms, as the vdom markup reads it (`<notatio-binomial>n 2</notatio-binomial>`),
-and `value` holds the arguments as Epsil (`value="n, 2"`,
-[[Speculative Vdom Markup|Speculative-Vdom-Markup]] §1); only the outermost generic element
-typesets. A built component (a plot, a control) reads a text child the same way.
+- Every box primitive is its own tag, the box head in kebab case: `RowBox` is `row-box`, `Graphics3DBox` is
+  `graphics-3d-box` (a digit and the letters attached to it are one token). `packages/frontend/src/box-tags.ts` is
+  the one map; the markup is the box tree itself.
+- The `notatio-` prefix stays for the notebook and the app shell (`notatio-notebook`, `notatio-cell`,
+  `notatio-manipulate`, and the rest of the list in [[Notebooks]]).
+- Any other head has a generic element, `notatio-<head>` kebab-cased (`Binomial` is `notatio-binomial`), defined
+  when a page first uses it, unless a hand-written element owns the tag.
+- A tag someone else defined is theirs: it is logged and left, and the stylesheet, keyed on the tag, keeps
+  drawing. A host that wants other names registers the boxes in a scoped registry.
 
-## 2. Nesting: `Sin(x)^2 + 1`
+## Arguments, options, scopes
 
-MathJSON: `["Add", ["Power", ["Sin", "x"], 2], 1]`
+- **Children are the actual arguments; attributes are options.** An option is Wolfram's rule (`PlotRange -> All`,
+  `Over -> R`), a prop in kebab case on an element (`plot-range`), a PascalCase slot in markup. The expression is
+  never rewritten to hold options; `optionsOf` reads them off and `withOptions` writes them back, leftmost setting
+  winning.
+- **`value` holds the arguments as Epsil**, in place of children: `<notatio-binomial value="n, 2">` is
+  `<notatio-binomial>n 2</notatio-binomial>`. For an atom (`Integer`, `Real`, `String`, `Symbol`) it is the
+  literal. A head of fixed signature may also take its arguments by name, from the reference record's parameters.
+- **Only the outermost generic element typesets.** The ones inside it are structure, `display: contents`; they
+  exist so the tree is addressable, not so each draws.
+- **A scope is realization, not structure.** `Row([Slider(k, (0, 5)), Dynamic(k^2)])` evaluates in a cell and draws
+  as a live interface because `renderingOf` collects the variables the controls declare, rewrites every other read
+  of `k` to the wildcard `_k` (Epsil's slot notation, as in compute-engine's patterns), and wraps the result in a
+  `dynamic-module-box`. `Manipulate` is the same scope with a control strip. A dynamic module is for isolation: the
+  page is already a scope, so a control and a readout find each other without one, but two examples on a page that
+  each name their knob `n` need one apiece. Hand-written markup writes the realized form; an author writing an
+  expression never sees it.
+- **One lowering table, read from both sides.** `renderingOf` applies it to an expression; a hand-written element
+  applies it to its own children (`structure.ts` in `packages/components/src`), so a `<notatio-plot>` that reaches
+  the DOM with a `<notatio-sin>` inside it is lowered by the element. Adding a component's API is a change to
+  one table in `frontend`.
+- **Data lowers to one prop**: a histogram's list is one JSON attribute, since the chart takes it that way.
 
-Structural:
+In the reference data, the key `epsil` holds an example's retypeable text form and `notatio` its component
+serialisation, the vdom as markup (`markupOf`, pinned by a round-trip test).
 
-```js
-h("notatio-add", {}, [
-  h("notatio-power", {}, [h("notatio-sin", {}, ["x"]), "2"]),
-  "1",
-]);
-```
+## A symbol is a component
 
-Realized: identical -- none of these heads draws. The `notatio-add` at the root typesets
-`\sin^2 x + 1`; the tree under it is the expression's own shape, addressable (a hover
-on the `notatio-sin` could highlight the `\sin x` in the typeset output, which is the
-TreeForm folding `<notatio-out>` does today, but from the other end).
+A symbol and its component are the same thing seen from two ends. `Histogram(data)` in a cell is the expression;
+the element that draws it is the same symbol as a tag; the engine's evaluation of one returns the other. So the
+naming rule runs both ways (head to tag, tag to head) and a head that draws is its component: `Plot(Sin(x), (x, 0, 10))`
+evaluates to a picture, and a `Manipulate` written as an expression is a value a REPL can hold, a CLI print and a
+page render.
 
-## 3. A head with a component: `Plot(Sin(k x), (x, 0, 10))`
+Most heads are mathematics to typeset and need no component of their own. The ones that draw (plots, tables,
+controls, notebook structures) are where the symbol is the interface: an author composes a UI out of the names the
+engine knows. Pressure runs toward reuse: a component with no symbol is a question (which existing head is it?),
+the same discipline [[Symbols]] applies to heads. A family head (`Chart`) chooses its member from its inputs (`chooseChartType` in `packages/frontend/src/chart.ts`), and the
+specific heads (`Histogram`, `BarChart`) stay as the explicit spelling.
 
-MathJSON: `["Plot", ["Multiply", "k", ["Sin", "x"]]…, ["Tuple", "x", 0, 10]]`
+## The markup
 
-Structural:
+The reader, `readMarkup` and `parseMarkup` in `packages/formats/src/markup.ts`, is engine-free and needs no symbol
+knowledge; every rule is about the shape of the text.
 
-```js
-h("notatio-plot", {}, [
-  h("notatio-sin", {}, [h("notatio-multiply", {}, ["k x"])]),
-  h("notatio-tuple", {}, ["x 0 10"]),
-]);
-```
+| markup | MathJSON |
+| --- | --- |
+| `<Binomial>n 2</Binomial>` | an application; the tag is the head, verbatim |
+| children and text tokens, in order | positional arguments; a text run is whitespace-separated atoms |
+| `<NaN/>`, any childless element | a symbol; a call with no arguments is `<Apply>Random</Apply>` |
+| `PlotRange="All"` | a named slot: a trailing `KeyValuePair`, or a named parameter's place when the caller supplies `paramsOf` (`<PolyLog s="2">z</PolyLog>` is `PolyLog(2, z)`) |
+| `value="…"` (lowercase, reserved) | the element's arguments as Epsil |
+| `<Stats.Mean>` | a namespaced head |
 
-Realized -- `Plot` has a component whose API is attributes, so its arguments are
-**lowered** into props (this is `VISUAL_SYMBOLS` in `symbols.ts`):
+The parse is htm's (`parseMarkup`); the reader's only extra pass splits a text run into tokens, and it returns
+non-canonical MathJSON plus errors, so resolution runs before canonicalisation. Rules that keep it symbol-free:
 
-```js
-h("notatio-plot", { value: "Sin(k * x)", var: "x", domain: "0,10" });
-```
+- A text run is one string per element child, split on whitespace: a number (`2`, `-1.5`, a spelling kept where JSON
+  would lose it, `1e3`), a symbol (`n`), or a string (`"hello"`). `<`, `>`, `{`, `}`, `&`, `'` and backticks in a
+  string are written `\uXXXX`.
+- A childless element cannot be told from an empty one, so it is a symbol; the rare nullary call is `Apply`.
+- An attribute other than `value` is a named slot, a trailing option pair; given `paramsOf` (a head's parameter
+  names, from the manifest), the reader places a named parameter instead, and a gap before it or more children than
+  parameters is an error. A slot's value is a token, or Epsil when it cannot be one (`PlotRange="(-1, 1)"`); a
+  tree-valued option is written as the pair itself, as a child. Case is the author's; kebab case is the web
+  components' concern, since HTML folds case.
+- Epsil sits only in an attribute (`value`), never in a text run, where `<`, `>`, `{` and `}` would need escaping.
 
-Pseudo-Vue, both spellings:
+`markupOf` is its inverse and writes one canonical spelling; the round trip is exact over every reference example.
+`<ToExpression value="…" />` reads Epsil as a whole expression. On the docs site, markup in a page is read at
+build and shown as its value (`web/.vitepress/notatio-markup.ts`). Anything a page loads eagerly stays engine-free;
+Epsil, evaluation and reduction load on first render.
 
-```vue
-<Plot value="Sin(k * x)" var="x" domain="0,10" />
-<!-- or, structurally -->
-<Plot><Sin><Multiply>k, x</Multiply></Sin><Tuple>x, 0, 10</Tuple></Plot>
-```
+Evaluation by name declares only what an expression names:
 
-The second spelling is the one every generic element already has; a built component
-supports it because the element adopts its structural children (`structure.ts` in
-`components`) -- the same lowering, applied by the element to its own children instead
-of by `renderingOf` to the AST. One map, used from both sides. A head with a fixed
-signature also takes its arguments by name, from the reference entry's parameters:
-`<Binomial n="5" k="2" />`.
+- **A registry resolves a name** (`createRegistryResolver` in `@enumeratio/manifest`) to a package or to an Epsil
+  definition as data. `manifestRegistry` serves our packages, `definitionRegistry` a curator's definitions,
+  `combineRegistries` composes them. A name nobody resolves stays symbolic and is reported.
+- **`.` is the namespace separator**, which Epsil already parses as field access: a namespace is a constant symbol
+  whose value is a record of functions, so `Stats.Mean(x)` is a lookup, never `Mean(Stats, x)`. A namespace is per
+  curator (`ada.WeakCompositions`) or per package (`Statistics.Mean`); compute-engine's heads are the root. A
+  search path brings chosen namespaces into the global one, and a conflict is an error when the path is set up,
+  resolved per name.
+- **Namespaces keep readings apart.** A namespace is a capitalised name that is neither a head nor a protocol; a
+  bound variable shadows one; and protocols are ours, which a registry's symbols may implement but never declare,
+  so `xs.Mean()` cannot collide across sources. Fields come before protocol functions, always.
+- **Pins name content.** System names (ours, compute-engine's) are never pinned; everything else is qualified and
+  pinned in the definition's `requires` by the SHA-256 of its signature, body and requires. A body is declared
+  against its pins, so a dependency cannot change under it and two versions of a name live in one engine. A remote
+  name used without a pin is refused.
+- **Libraries are published packages of symbols**, found through a package host (npm, or GitHub tags, both over
+  jsDelivr); a catalog is a registry of libraries. A library's `enumeratio` field in `package.json` names its
+  namespace, the system range it was written against, and its mappings. Version ranges lock to one version per
+  package, closed over the libraries it depends on, and a package whose system range does not admit the running
+  system is refused.
+- **Examples are the install check**: a definition whose examples do not evaluate to their `expected` is refused or
+  flagged. `pack-library --since <previous>` computes the version bump the change needs; a library's CI runs it as
+  `.github/actions/pack-library`.
+- **Notation is data**: `reference/<Name>/notation.json`, compiled by `@enumeratio/boxes`, so a host loads a
+  library's LaTeX and box templates before it builds an engine. It is not part of the pin.
+- **Hosts read them through the kernel** (`createKernel` in `packages/symbols/evaluation/evaluation/src/kernel.ts`): each definition
+  is fetched, checked and declared the first time a call names it, so a page's worker kernel and the build's
+  prerender resolve alike.
+- The generic elements read their children as the markup does, so the markup written in a page and the tree a
+  program builds are the same thing.
 
-### Options
+## Where it lives
 
-Options are Wolfram's rules, and the rules are Wolfram's: `PlotRange -> (-1, 1)` after
-the positional arguments, singly or in (nested) lists, flattened, the **leftmost**
-setting of a name winning (`OptionsPattern`). The expression is never rewritten to
-hold them -- no dictionary form; a `[K -> v]` list stays a list of `KeyValuePair` (or
-the `Tuple` the engine canonicalises a symbol-keyed pair to). `optionsOf` in `formats`
-reads them off; `withOptions` writes them back.
+- `packages/formats/src/markup.ts`: the reader and printer; `optionsOf` and `withOptions` come from `@enumeratio/engine`, re-exported by `formats`.
+- `packages/frontend/src/vdom.ts`, `symbols.ts`, `box-tags.ts`: the renaming, the lowering table, the tag map. No
+  UI framework, no DOM at import; the CLI draws through it in Node.
+- `packages/components/src/generic.ts`, `box-elements.ts`, `structure.ts`, `scope.ts`: the elements, the box tags,
+  adoption of structural children, the page scope. Lit, MathLive and xterm are heavy and DOM-only, which is why
+  `components` is separate from `frontend`.
+- `packages/manifest/src/registry.ts` and `libraries/`: registries, pins, search path, catalog, locks, versioning.
 
-In the vdom an option is a prop, kebab-cased: `PlotRange -> (-1, 1)` is
-`h("notatio-plot", { "plot-range": "-1,1" })`. An option whose value has a rendering of
-its own is a slotted child instead, `slot` naming the option; one whose value is a
-graphics primitive (`Epilog -> Point((1, 0.5))`) travels as its Epsil text, since it
-is marks on the plot's own axes rather than a picture of its own. A component that
-spells an option differently (`PlotLabel` is the plot's `label`) maps it in
-`VisualSymbol.options`; an element's own attributes are its options too, read back by
-name (`plot-range` on the element is `PlotRange` on the expression).
+## Open
 
-```vue
-<Plot value="Sin(x)" var="x" domain="0,10" plot-range="-1,1" epilog="Point((1, 0.5))" />
-<!-- or, structurally -->
-<Plot plot-range="-1,1" epilog="Point((1, 0.5))"><Sin>x</Sin><Tuple>x, 0, 10</Tuple></Plot>
-```
-
-## 4. Controls and a scope: `Row([Slider((k, 2), (0, 5)), Dynamic(k^2)])`
-
-MathJSON: `["Row", ["List", ["Slider", ["Tuple", "k", 2], ["Tuple", 0, 5]], ["Dynamic", ["Power", "k", 2]]]]`
-
-Structural:
-
-```js
-h("notatio-row", {}, [
-  h("notatio-list", {}, [
-    h("notatio-slider", {}, [
-      h("notatio-tuple", {}, ["k 2"]),
-      h("notatio-tuple", {}, ["0 5"]),
-    ]),
-    h("notatio-dynamic", {}, [h("notatio-power", {}, ["k 2"])]),
-  ]),
-]);
-```
-
-Realized -- three lowerings at once. The slider's arguments become its props. The `List`
-inside `Row` is spread into the row's children. And because a control **declares** `k`,
-every other read of `k` becomes the wildcard `_k`, and the whole is wrapped in a scope:
-
-```js
-h("notatio-dynamic-module", {}, [
-  h("notatio-row", {}, [
-    h("notatio-slider", { name: "k", value: "2", min: "0", max: "5" }),
-    h("notatio-dynamic", { value: "_k ^ 2" }),
-  ]),
-]);
-```
-
-Pseudo-Vue:
-
-```vue
-<DynamicModule>
-  <Row>
-    <Slider name="k" value="2" min="0" max="5" />
-    <Dynamic value="_k ^ 2" />
-  </Row>
-</DynamicModule>
-```
-
-This is where the two trees differ most, and deliberately: the structural tree has no
-`_k` and no `DynamicModule` -- those are the _realization_ of "a control binds a variable", and
-they belong to the renderer, not to the expression. An author writing markup by hand
-writes the realized form (as the playground pages do); an author writing an expression
-never sees it.
-
-## 5. `Manipulate(Plot(Sin(a x), (x, 0, 10)), (a, 1, 5))`
-
-Realized (as today):
-
-```js
-h("notatio-manipulate", { params: "{a, 1, 5}" }, [
-  h("notatio-plot", { value: "Sin(_a * x)", var: "x", domain: "0,10" }),
-]);
-```
-
-The same shape as §4 with `Manipulate` playing `DynamicModule`: the trailing tuples are the
-declarations, the body is the child, the body's `a` is `_a`. A `Manipulate` _is_ a scope
-with a control strip; the general form in §4 is the scope without the strip.
-
-## 6. Data: `[1, 2, 3]` and `Histogram([1, 2, 2, 3])`
-
-Structural: `h("notatio-list", {}, ["1 2 3"])`.
-
-Realized for the bare list: the same, typeset as `[1, 2, 3]`. Realized for the
-histogram: `h("notatio-chart", { type: "histogram", data: "[1,2,2,3]" })` -- the data is
-lowered into one JSON prop, since the chart's API takes it that way.
-
-## Three things the examples raised
-
-**`_k` is Epsil, not LaTeX and not a regex.** `<Dynamic value="_k ^ 2" />` is right as
-written: the attribute is an expression written in Epsil, and `_k` is Epsil's wildcard -- compute-engine's
-slot notation, the same `_` the pattern matcher uses. LaTeX is what goes in `$…$` islands
-(`value="$\sin(kx)$"`), and a wildcard can sit inside one too. The renderer writes `_k`
-where a control declares `k`; an author writes it by hand. What the rule _does_ insist on
-is that anything LaTeX be fenced.
-
-**Atoms take `value`, and so does everything else.** `<Integer value="2" />` rather than
-`<Integer>2</Integer>` -- `value` is the text the symbol's constructor takes: an atom's
-literal, and for any other head the whole expression as notatio. Children are the other
-spelling, the argument form. Both are accepted by every generic element, and `value` is
-what a scope reads and writes, so it is also how a generic element becomes a template:
-the outermost publishes its children's expression as `value`, and a `_k` in it follows a
-knob. This generalises to any carrier with a text representation it can serialise.
-
-**The `<DynamicModule>` is for isolation, not for binding.** The page is a scope: a control and
-a readout with no wrapper find each other through it, and a page assembled by a
-framework binds as it mounts. A dynamic module (or a Manipulate) is an explicit scope over its
-subtree, for the case that matters on a page of examples -- two of them each calling
-their knob `n`. `renderingOf` still wraps an expression that declares controls in one,
-since an expression is self-contained by intent; hand-written markup needs none.
-
-## Where the lowering lives
-
-Only in the elements. A host that renders `structuralOf` (`toVNode` over any `h`) does
-nothing else: heads to tags, arguments to children, options to props. A `<Plot>` that
-reaches the DOM with a `<Sin>` inside it is lowered by `<notatio-plot>` when it adopts
-its children (`structure.ts`), and a `<Dynamic>` beside a `<Slider>` reads the slider's
-name as a wildcard through the same step. The frameworks know no component's API, and
-adding one is a change to one table in the base.
-
-## What the examples say
-
-1. **Children are arguments, props are options -- or, for a fixed signature, named
-   arguments.** The structural tree carries an option as a prop, an argument as a child
-   (or an atom's `value`); a component's own API only appears when the element lowers.
-   Every other attribute on a generic element is an option.
-2. **The lowering is one table, read from two sides.** `renderingOf` applies it to an
-   AST; a component reading its own children applies it to markup. Neither needs to
-   know about the other.
-3. **Scopes are realization, not structure.** `DynamicModule` and `_k` never appear in an
-   expression; the renderer adds them where a control declares a variable.
-4. **Atoms are tokens in a parent's text, generated or hand-written.** `2` inside a
-   parent's argument text is what a person types and what `structuralOf` writes; a leaf tag
-   (`<notatio-integer value="2" />`) only stands for a whole expression that is an atom.
-5. **Only the outermost generic element typesets.** Inner ones are structure with
-   `display: contents`; they exist so the tree is addressable, not so each draws.
-
-## The packages
-
-Two, split along the dependency that matters:
-
-| package                  | what                                                                                                                                                                                                                     | depends on              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `@enumeratio/frontend`   | the base: `symbols.ts` (head → tag, the lowering), `vdom.ts`, the control contract, the arithmetic of scrubbing and playback, the pure SVG renderers, the shared engine | compute-engine, formats |
-| `@enumeratio/components` | every `notatio-*` element, the DOM half of the contract (`define.ts`), structural adoption, the frame loops, bindings, styles, popovers, MathLive, xterm                                                                 | frontend, lit, mathlive |
-
-The base has no UI framework and no DOM at import; the CLI draws through it in Node. It
-had Vue and React glue (`./vue`, `./react`: `<Notatio expr>` and generated per-symbol
-wrappers) until #439 removed it: the elements are the component form, and the markup is
-framework-free. The lit package stays separate because MathLive and xterm are heavy and
-DOM-only, and a Node consumer must not install them.
-
-## Where it is
-
-- `vdom.ts` in the base: `structuralOf(expr)` for the verbatim tree and `toVNode(h)`
-  over it, for any framework's `h`.
-- `markup.ts` in `formats`: the tree written as FullForm in JSX, `readMarkup` /
-  `markupOf`, engine-free ([[Speculative Vdom Markup|Speculative-Vdom-Markup]]).
-- `options.ts` in `formats`: `optionsOf` / `withOptions`; `lowerOptions` and
-  `VisualSymbol.options` in the base's `symbols.ts`; `primitives.ts` for what `Epilog`
-  carries.
-- Generic elements in `components` (`generic.ts`): one class per head in the base's
-  `HEADS` (`head-names.ts`: every head in the symbol manifest, [[Manifest]], and
-  the drawing heads, with `PARAMS` for the fixed signatures), registered at its tag
-  unless a hand-written element owns it; `expression` from `value`, the children or the
-  named attributes; only the outermost typesets. `structure.ts` adopts the same
-  spelling on the hand-written components.
-- The page scope (`scope.ts`): `<notatio-dynamic-module>` and the page share one `Scope`; the
-  page's re-reads merge, since an applied template has its result where its wildcard
-  was.
+- **Symbol-less components.** `notatio-worksheet` and the figure glyphs have no Wolfram name; `Notebook` is taken by
+  our notebook. Either an existing head or a justified new one.
+- **Hints for the family heads.** `Chart(data, "pie")` names the member; anything richer (an axis mapping, a bin
+  count) has no spelling beyond attributes.
+- **Other renderers.** The same tree could draw in a terminal or natively, with other components behind the same
+  symbols ([[Rendering Environments|Rendering-Environments]]).
+- The rest, a catalog viewer, notation as data for our own packages, aliasing in a search path, what a version
+  number promises, and upstream asks, is in [[Vdom Markup|Speculative-Vdom-Markup]].
