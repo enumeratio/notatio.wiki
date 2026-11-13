@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Exact completion counts for the permutation classes that still filter (see
-[[Speculative Restrictions]] §5), kept as plain TypeScript until someone ports them to Epsil.
+[[Restrictions|Restrictions]] §5), kept as plain TypeScript until someone ports them to Epsil.
 `completions(n, P)` is the number of members of size n that start with the prefix P. Each was
 checked against brute force over every reachable prefix (a prefix whose parent has a
 completion) for n = 0..9. Run a checker with `node --experimental-strip-types`, the shared

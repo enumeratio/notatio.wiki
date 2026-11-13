@@ -21,7 +21,7 @@ text ──interpretation──▶ boxed expression ──evaluation──▶ re
 Symbolic results only come from evaluation. Numeric ones come from either: `N` is the general
 path, and compilation is the fast one for what it covers. This matches the code's own words:
 `.evaluate()` and `N` are both evaluation, and "evaluates to" is the symbolic result. Candidate
-Latin names for the stages live in `[[Branding]]`.
+Latin names for the stages live in `[[Branding|Archive-Branding]]`.
 
 ## 1. Where the code is
 

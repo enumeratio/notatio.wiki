@@ -9,7 +9,7 @@ Status: **first slice** -- `@enumeratio/manifest` built from the records, replac
 Every head we know, and everything about it that can be known without loading its code:
 which package declares it, its overloads and their types, its parameter names, its
 summary, whether it holds its arguments. One table, assembled at build time from the
-records (`<Head>.yaml`, [[Speculative Symbol Metadata]]) plus a bare compute-engine
+records (`<Head>.yaml`, [[Symbol Metadata|Archive-Symbol-Metadata]]) plus a bare compute-engine
 for the engine's own heads.
 
 Three things follow from having it:

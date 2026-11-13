@@ -3,7 +3,7 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: **exploration.** The vocabulary and the questions to settle before more carriers land,
-worked through on the permutation family. Builds on [[Speculative Statistics and Maps]]
+worked through on the permutation family. Builds on [[Statistics and Maps|Statistics-and-Maps]]
 (carriers, conversions, transport) and [[Speculative Combinatorics Layering and Plausible]]
 (one package, areas, the carrier rule).
 
@@ -61,13 +61,13 @@ Two different things restrict a collection:
 1. **Restricting the structures:** a predicate within each grade. `Derangements(n)` is the
    permutations of n with no fixed point, in the order they have in `SymmetricGroup(n)`. The
    elements are still `Permutation`s; the collection is typed by the same carrier. Ranks
-   change (it's a subset), relative order doesn't. This is [[Domains]] §4's
+   change (it's a subset), relative order doesn't. This is [[Domains|Archive-Domains]] §4's
    "restrictions are not carriers".
 2. **Restricting the labels:** the objects are built on a smaller or different label set (§5).
    Set partitions of {1,2,3} and set partitions of {a,b,c}.
 
 The proposal for type 1, with an audit of which families keep the induced order today, is
-[[Speculative Restrictions]].
+[[Restrictions|Restrictions]].
 
 Questions for the permutation family:
 
@@ -106,7 +106,7 @@ U = {1..n}:
 - **Epsil.** Ideally species are values in Epsil: `Species` operations (+, ·, ∘, derivative,
   pointing), evaluation at a label set, generating functions and cycle indices, and each
   collection's record naming its species. The earlier enumeratio had about sixty readings and
-  the cycle-index/plethysm machinery ([[Legacy Port]] §3). On the [[Roadmap]].
+  the cycle-index/plethysm machinery ([[Legacy Port|Archive-Legacy-Port]] §3). On the [[Roadmap]].
 
 ## 6. Quotients, sections and "equal up to"
 

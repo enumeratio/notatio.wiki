@@ -1,6 +1,6 @@
 # Design: statistics and maps as fields of a collection's elements
 
-> **Speculative design.** Open, not settled. Extends [[Speculative Statistics and Maps]] (signed off: no head per statistic or map, reached through `CombinatorialStat` / `CombinatorialMap`) and builds on the carrier and order rulings in [[Speculative Combinatorics Layering and Plausible]]. Nothing here is built.
+> **Speculative design.** Open, not settled. Extends [[Statistics and Maps|Statistics-and-Maps]] (signed off: no head per statistic or map, reached through `CombinatorialStat` / `CombinatorialMap`) and builds on the carrier and order rulings in [[Speculative Combinatorics Layering and Plausible]]. Nothing here is built.
 
 ## Why again
 

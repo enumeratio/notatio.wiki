@@ -4,7 +4,7 @@ Status: **landed** (structural tree, generics, options; 2026-09-16). The Vue and
 wrappers and `<Notatio>` are gone (#439); the written form of this tree is now FullForm as
 JSX, read and printed by `@enumeratio/formats/markup` ([[Speculative Vdom Markup|Speculative-Vdom-Markup]]).
 The pseudo-Vue spellings below predate it. Companion to
-[components-and-symbols.md](Components-and-Symbols): that note says a symbol and its
+[components-and-symbols.md](Archive-Components-and-Symbols): that note says a symbol and its
 component are the same thing seen from two ends; this one writes out what the tree
 looks like from the component end, so the shape can be judged before anything is built.
 

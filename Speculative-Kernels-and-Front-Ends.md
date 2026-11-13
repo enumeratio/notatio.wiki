@@ -4,7 +4,7 @@
 
 Status: **speculative** (2026-09-30). Who owns an expression's code, where it runs, and who
 draws the answer. Follows [[Lazy Engine|Speculative-Lazy-Engine]] (the resolver) and
-[[Overloads as Data|Speculative-Overloads-as-Data]] (which decides when an engine can be
+[[Overloads as Data|Archive-Overloads-as-Data]] (which decides when an engine can be
 shared); [[Compute Host|Speculative-Compute-Host]] (`notatio serve`) is one placement of what
 this calls a kernel.
 
@@ -62,7 +62,7 @@ capabilities allow.
 ## 3. Sharing an engine
 
 A kernel's engine can serve many callers as long as what's declared into it only **adds**:
-- rows ([[Overloads as Data|Speculative-Overloads-as-Data]]);
+- rows ([[Overloads as Data|Archive-Overloads-as-Data]]);
 - new heads;
 - read-only data;
 
@@ -112,7 +112,7 @@ On the web:
   configuration and a journal in IndexedDB, which any engine replays, so a reload, a second
   tab or a dead worker needs no kernel of its own. A pool of workers, routed by input hash,
   waits until one kernel saturates. See [[Sessions as Data|Speculative-Sessions-as-Data]]
-  (and the [[job-store spike|Speculative-Kernel-as-Job-Store]] before it).
+  (and the [[job-store spike|Archive-Kernel-as-Job-Store]] before it).
 - **Dedicated worker = a custom kernel** for a document that diverges, with its own pool if it
   needs one.
 - **Main thread**: a fallback kernel, and the place for what can't cross a thread.

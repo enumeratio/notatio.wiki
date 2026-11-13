@@ -19,7 +19,7 @@ each other. Each `package.json` is the source of truth; this is the map, not the
 - `web/` — `@enumeratio/web`, the docs site.
 
 Package names are independent of paths, and not all of them have caught up with the
-naming split; renames wait ([component-naming.md](Component-Naming)).
+naming split; renames wait ([component-naming.md](Archive-Component-Naming)).
 
 ## 2. The graph
 

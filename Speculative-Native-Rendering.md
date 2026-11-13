@@ -227,7 +227,7 @@ boxes-ui (presentation, pure)      the interface boxes: layout formatters, contr
   └ boxes-native   (NS or RN)      one library per host framework: boxes-nativescript, boxes-react-native
 ```
 
-Names are placeholders (the rename rules in [[Component-Naming]] still apply; a library is
+Names are placeholders (the rename rules in [[Component Naming|Archive-Component-Naming]] still apply; a library is
 `@enumeratio/…`, and a new package declares `layer` and `extends` per the hierarchy test).
 Constraints: the first two import no DOM and no framework; `boxes-ui` imports `boxes` and `frontend`'s
 pure parts (`controls.ts`, `reduce.ts`), no environment; each environment library imports only
@@ -284,7 +284,7 @@ depending on any environment library. Three layers, in order of cost:
    `Priority` (what to drop first on a narrow screen).
 2. **A registry keyed by (head, environment)**, in the library's `notation`-style data
    (`package.json` entry plus a JSON file, like per-package notation,
-   [[Speculative Overloads as Data|Speculative-Overloads-as-Data]]): `{ head: "CollectionTable",
+   [[Speculative Overloads as Data|Archive-Overloads-as-Data]]): `{ head: "CollectionTable",
    native: { lower: "<boxes expression as markup>" }, tui: { lower: … } }`. A hint's body is
    **boxes or vdom markup**, so it needs no environment code; the environment library reads the
    registry at mount. This is the default route.

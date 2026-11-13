@@ -22,7 +22,7 @@ What it costs:
 - **Every compute-engine minor breaks every library** (a caret range on 0.x). Today that is one PR.
 - **Late regressions.** A cross-library break shows in the nightly integration run, not on the PR that caused it, unless core PRs opt into a downstream check (§4).
 - **Duplicated plumbing.** CI config, branch protection, secrets (the Wolfram entitlement), issue trackers and worktrees all multiply.
-- **Names freeze.** The first publish makes today's package names permanent on npm, and renames wait ([[Component-Naming]]). Settle them first.
+- **Names freeze.** The first publish makes today's package names permanent on npm, and renames wait ([[Component Naming|Archive-Component-Naming]]). Settle them first.
 - **Seams to repair first** (§2.3). Several libraries still depend on each other in ways a repo boundary can't carry.
 
 ## 2. What becomes a repo
@@ -47,7 +47,7 @@ Where the cross-cutting docs go: the wiki stays on the core repo, which is the p
 
 ### 2.3 Seams to repair before a cut
 
-- **Declare order.** `adeles`' `Fibonacci` widening clobbers `number-theory`'s, and `modular`'s `Inverse` clobbers `combinatorics`'. Two repos can't coordinate "declare me last". [[Speculative-Overloads-as-Data]] comes first for those pairs.
+- **Declare order.** `adeles`' `Fibonacci` widening clobbers `number-theory`'s, and `modular`'s `Inverse` clobbers `combinatorics`'. Two repos can't coordinate "declare me last". [[Overloads as Data|Archive-Overloads-as-Data]] comes first for those pairs.
 - **`statistics` ↔ `combinatorics`**: the table fill and the generator that writes into the other package's records.
 - **Two libraries claiming one name.** `groupalgebra` and `combinatorics` both reach for `SymmetricGroup`; `FromDigits` is documented in two packages; records carry `overrides` naming other libraries. The loader's collision check (`loadReferenceData`) becomes a census check.
 - **`/src` shortcut exports**, imported by [`census`](https://github.com/enumeratio/enumeratio/blob/main/packages/census/src/engine.ts) and [`engines.ts`](https://github.com/enumeratio/enumeratio/blob/main/packages/reference/scripts/engines.ts). Libraries need a real `declare` entry.

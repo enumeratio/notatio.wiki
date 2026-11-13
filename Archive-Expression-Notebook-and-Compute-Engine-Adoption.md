@@ -1,6 +1,6 @@
 # Expression notebook & compute-engine adoption
 
-> **Carried over from the earlier enumeratio.** This is the actual decision record for adopting compute-engine, MathJSON and a MathLive-based editor — the foundation the current architecture still stands on. Package and component names have since moved (`@enumeratio/expressions` and the `enumeratio-math-input`/`-expression-line`/`-expression-set` components no longer exist under those names; see [[Component Naming]] and the current notebook design) but the editor/AST/engine decisions themselves stuck.
+> **Carried over from the earlier enumeratio.** This is the actual decision record for adopting compute-engine, MathJSON and a MathLive-based editor — the foundation the current architecture still stands on. Package and component names have since moved (`@enumeratio/expressions` and the `enumeratio-math-input`/`-expression-line`/`-expression-set` components no longer exist under those names; see [[Component Naming|Archive-Component-Naming]] and the current notebook design) but the editor/AST/engine decisions themselves stuck.
 
 A Desmos-style notebook of math inputs over the catalog: LaTeX from a MathQuill-like editor → an AST → bound and
 typed against the catalog (collections as domains, *elements of a collection* as a type, stats/maps/functions as

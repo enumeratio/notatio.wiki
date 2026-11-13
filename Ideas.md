@@ -43,7 +43,7 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
   structure, formed from the expression that names it ([[Sites]]).
 - **Named restrictions as aliases.** `Derangements(n)` as `Restricted(SymmetricGroup(n), …)`
   that resolves to the fast collection. Open: how a predicate is matched to its named
-  collection, and where the alias table lives ([[Restrictions|Speculative-Restrictions]]).
+  collection, and where the alias table lives ([[Restrictions|Restrictions]]).
 - **Species.** Every collection's record names its species; ideally species are values in
   Epsil (sum, product, composition, derivative, generating functions, cycle indices), and
   L-species are where a collection's order comes from. Open: backbone or annotation.
@@ -81,4 +81,4 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 - **Representations and table control**: several glyph kinds per carrier, text notations that
   round-trip, typed columns and column controls, element and identity panes.
 - **The documentation written as notebook documents**
-  ([[Docs in Enumeratio|Speculative-Docs-in-Enumeratio]]).
+  ([[Docs in Enumeratio|Speculative-Docs-as-Notebooks]]).

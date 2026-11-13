@@ -4,7 +4,7 @@
 
 Status: **direction agreed** (2026-09-29); slices 1 (#439), 2 (#444), 3 (#445), pins (#446) and
 the search path (#449), npm (#453), the install check (#485), the JS entry (#488), version ranges (#505), the system range and hosts (#509), the version check (#521), first-use resolution on the site (#538) and the elements reading as the markup does (#544) landed; markup on pages and placed named slots in review; open points at the end. Supersedes
-[[Speculative Vdom Canonical Form|Speculative-Vdom-Canonical-Form]].
+[[Speculative Vdom Canonical Form|Archive-Vdom-Canonical-Form]].
 
 [[Vdom]] says an expression and its component form are one tree under a renaming. Today
 that tree reaches authors through generated Vue and React wrappers (`@enumeratio/frontend/vue`,
@@ -551,7 +551,7 @@ stays `notatio`. Component stories' `vue` and `react` snippets go, for this one 
 - `<Notatio>`: the pages using it, and those using `<Plot>`, `<Cell>`, `<Row>`, …, switch to
   the `notatio-*` elements until markup renders through §3.
 - `collect-stories.ts`' `vue` / `react` snippets and their test.
-- Docs: [[Vdom]], [[Components-and-Symbols]] (the generated wrappers), [[Examples-as-Data]] §2,
+- Docs: [[Vdom]], [[Components and Symbols|Archive-Components-and-Symbols]] (the generated wrappers), [[Examples-as-Data]] §2,
   the playground pages describing the wrappers, AGENTS.md's Names line.
 
 ## 7. Order

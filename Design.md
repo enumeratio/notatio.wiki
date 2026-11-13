@@ -7,17 +7,17 @@ on how far it's built; open questions split off from one live on its **Speculati
 
 - [[Boxes]]: the presentation tree between an expression and its rendering, and its serialisers.
 - [[Benchmarking]]: how fast enumeratio is, whether it's getting slower, and against what.
-- [[Branding]]: the names, and when one earns a brand of its own.
-- [[Component Naming|Component-Naming]]: the naming audit, its rule, and the renames it called for.
-- [[Components and Symbols|Components-and-Symbols]]: a symbol is a component; the tags and the controls.
+- [[Branding|Archive-Branding]]: the names, and when one earns a brand of its own.
+- [[Component Naming|Archive-Component-Naming]]: the naming audit, its rule, and the renames it called for.
+- [[Components and Symbols|Archive-Components-and-Symbols]]: a symbol is a component; the tags and the controls.
 - [[Computation]]: how an expression is computed, and what bounds it.
 - [[Compute-Engine-Overrides]]: every place we override compute-engine, why, and which to take upstream.
-- [[Domains]]: carriers, collections and their held constructors.
-- [[Epsil Kernel Performance|Epsil-Kernel-Performance]]: why compiled Epsil kernels trail the TS kernels, cost by cost.
+- [[Domains|Archive-Domains]]: carriers, collections and their held constructors.
+- [[Epsil Kernel Performance|Archive-Epsil-Kernel-Performance]]: why compiled Epsil kernels trail the TS kernels, cost by cost.
 - [[Examples as Data|Examples-as-Data]]: the reference examples as the home of the math tests.
 - [[Figures]]: layers in shared frames, queries with screen-blended fills, caption and legend as controls (agreed, not built).
 - [[Knots]]: knot invariants and `KnotCurve`.
-- [[Legacy Port|Legacy-Port]]: features from the Postgres-era predecessor not yet brought across.
+- [[Legacy Port|Archive-Legacy-Port]]: features from the Postgres-era predecessor not yet brought across.
 - [[Manifest]]: symbol metadata built from the records.
 - [[Namespaces]]: how names are scoped.
 - [[Notebooks]]: the notebook and the worksheet.
@@ -36,7 +36,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Combinatorics Layering and Plausible|Speculative-Combinatorics-Layering-and-Plausible]]
 - [[Components and Symbols|Speculative-Components-and-Symbols]]
 - [[Compute Host|Speculative-Compute-Host]]
-- [[Docs in Enumeratio|Speculative-Docs-in-Enumeratio]]
+- [[Docs in Enumeratio|Speculative-Docs-as-Notebooks]]
 - [[Domains|Speculative-Domains]]
 - [[Evaluation|Speculative-Evaluation]]
 - [[Flat Encodings for Nested Values|Speculative-Flat-Encodings]]
@@ -44,32 +44,32 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Graphics and Space|Speculative-Graphics-and-Space]]
 - [[Plotting|Speculative-Plotting]]: the gap to Wolfram, ranked; next slice, fields per pixel (`RegionPlot`, implicit curves, GPU `ContourPlot`/`DensityPlot`). Slice approved 2026-11-12; building.
 - [[Knots|Speculative-Knots]]
-- [[Kernel as a Job Store|Speculative-Kernel-as-Job-Store]]
+- [[Kernel as a Job Store|Archive-Kernel-as-Job-Store]]
 - [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]
 - [[Lazy Engine|Speculative-Lazy-Engine]]
 - [[Lazy Notation|Speculative-Lazy-Notation]]
 - [[Namespaces|Speculative-Namespaces]]
-- [[Numeral Naming|Speculative-Numeral-Naming]]
+- [[Numeral Naming|Archive-Numeral-Naming]]
 - [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]
-- [[Restrictions|Speculative-Restrictions]]
-- [[Restriction counts: reference algorithms|Speculative-Restriction-Counts]]
-- [[Overloads as Data|Speculative-Overloads-as-Data]]
+- [[Restrictions|Restrictions]]
+- [[Restriction counts: reference algorithms|Restriction-Counts]]
+- [[Overloads as Data|Archive-Overloads-as-Data]]
 - [[Posets|Speculative-Posets]]
 - [[Nucleus Facade|Speculative-Nucleus-Facade]]
 - [[Per-Package Repositories|Speculative-Per-Package-Repos]]
 - [[Package Scopes|Speculative-Package-Scopes]]
-- [[Plausible|Speculative-Plausible]]
+- [[Plausible|Archive-Plausible-Design]]
 - [[Prose Pipeline|Speculative-Prose-Pipeline]]
 - [[Rendering Environments|Speculative-Rendering-Environments]]
 - [[Native Rendering|Speculative-Native-Rendering]]
 - [[Box Primitives|Speculative-Box-Primitives]]
 - [[Sessions as Data|Speculative-Sessions-as-Data]]
-- [[Statistics and Maps|Speculative-Statistics-and-Maps]]
-- [[Symbol Metadata|Speculative-Symbol-Metadata]]
+- [[Statistics and Maps|Statistics-and-Maps]]
+- [[Symbol Metadata|Archive-Symbol-Metadata]]
 - [[Symbols|Speculative-Symbols]]
 - [[Syntax and Formats|Speculative-Syntax-and-Formats]]
 - [[Units and Dimensions|Speculative-Units-and-Dimensions]]
-- [[Vdom Canonical Form|Speculative-Vdom-Canonical-Form]] (superseded by Vdom Markup)
+- [[Vdom Canonical Form|Archive-Vdom-Canonical-Form]] (superseded by Vdom Markup)
 - [[Vdom Markup|Speculative-Vdom-Markup]]
 
 ## Archive (from the earlier, Postgres-era enumeratio)

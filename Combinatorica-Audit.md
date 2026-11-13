@@ -1,6 +1,6 @@
 # Combinatorica audit
 
-> **Reference audit** (2026-10-09), not a design. Combinatorica is the legacy Wolfram combinatorics package (Skiena and Pemmaraju); this maps its 456 names against enumeratio and core Wolfram, for gaps, head-naming ([[Speculative-Statistics-and-Maps]] §3.2) and oracle use.
+> **Reference audit** (2026-10-09), not a design. Combinatorica is the legacy Wolfram combinatorics package (Skiena and Pemmaraju); this maps its 456 names against enumeratio and core Wolfram, for gaps, head-naming ([[Statistics and Maps|Statistics-and-Maps]] §3.2) and oracle use.
 
 Audit of Wolfram 15's legacy `Combinatorica` package (456 public names, 41 also `System` names) against enumeratio main (2026-10-09). Nothing in the repo was edited. Spot checks ran in `wolframscript` 15.0.0 with `Needs["Combinatorica`"]`; our side was read from reference records, sources and `dist/` metadata only (no engine runs).
 

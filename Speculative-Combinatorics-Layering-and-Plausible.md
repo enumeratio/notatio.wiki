@@ -58,7 +58,7 @@ Two surveys fed the proposal:
 
 > A form is a **carrier** when it is a family counted and ordered in its own right, with its
 > own collection. It is a **representation** when it only prints and parses the same value
-> (render and parse, [[Domains]] §3).
+> (render and parse, [[Domains|Archive-Domains]] §3).
 
 - How cheap the conversion is doesn't decide it. With statistics and maps shared across
   equivalences, an extra carrier costs one converter pair and buys a typed collection and a
@@ -76,7 +76,7 @@ Two surveys fed the proposal:
   sibling carriers (`BinaryTrees` by root split, `DyckPaths` in lex order). Where a conversion
   happens to match two collections' orders it says so (`orderIsomorphism`), and
   `domains/tests/equivalence.test.ts` checks it, but that is a claim, not a goal.
-- **A restriction is not a carrier** ([[Domains]] §4). `Derangements` holds
+- **A restriction is not a carrier** ([[Domains|Archive-Domains]] §4). `Derangements` holds
   permutations.
 
 Applied to what exists:
@@ -126,7 +126,7 @@ below are where the pieces end up once it is carved.
 - **`domains`** keeps the machinery and no data. The arithmetic carriers move to the
   arithmetic packages that use them. `GlyphKind` moves to the notatio side. The FindStat hit
   records move to `statistics`' FindStat tooling. Renaming `domains` waits, like every rename
-  ([[Component Naming]]).
+  ([[Component Naming|Archive-Component-Naming]]).
 - **`structures`** is unchanged. Its registries (`registerCarrier`, `registerOperation`,
   `registerEquivalence`) become the seam areas meet at, not a bridge.
 - The `collections` ↔ `domains` ↔ `statistics` devDependency tangle goes away, and with it

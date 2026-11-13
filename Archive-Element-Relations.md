@@ -1,6 +1,6 @@
 # Element relations — posets, adjacency, orbits on a collection's own elements
 
-> **Carried over from the earlier enumeratio**, and never built even there (a pglite-evaluated prototype only). The schema below (`base_element_relation`) is retired-architecture detail, kept for illustration; the open question is: should a collection's own elements carry first-class relations (poset covers, adjacency, group-action orbits), and should a poset's Hasse cover graph and a polytope's 1-skeleton be the same edge data? Neither is built in the current architecture; see [[Legacy Port]] §2.
+> **Carried over from the earlier enumeratio**, and never built even there (a pglite-evaluated prototype only). The schema below (`base_element_relation`) is retired-architecture detail, kept for illustration; the open question is: should a collection's own elements carry first-class relations (poset covers, adjacency, group-action orbits), and should a poset's Hasse cover graph and a polytope's 1-skeleton be the same edge data? Neither is built in the current architecture; see [[Legacy Port|Archive-Legacy-Port]] §2.
 
 > Design chunk for issue #237 (friction 1 in the catalog audit). Grounded by a pglite-evaluated prototype:
 > `packages/data/sqlsrc/element_relations.sql` (suite `element_relations`, green in the data gate). This doc is the

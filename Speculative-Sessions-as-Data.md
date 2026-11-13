@@ -5,7 +5,7 @@
 Status: **speculative** (2026-10-01), replay spiked; notebook records built (#630). How a kernel on the web carries calls,
 and how it keeps a session so that any engine can serve it. It replaces the pool in
 [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §4, and follows the
-[[job-store spike|Speculative-Kernel-as-Job-Store]], which showed IndexedDB *can* carry calls
+[[job-store spike|Archive-Kernel-as-Job-Store]], which showed IndexedDB *can* carry calls
 but not that it should.
 
 ## 1. Three mechanisms, one job each

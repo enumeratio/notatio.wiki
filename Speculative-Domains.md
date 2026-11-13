@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Split from [[Domains]]: §6 Open, plus the not-yet-built item 5 of §5 ("What to
+Split from [[Domains|Archive-Domains]]: §6 Open, plus the not-yet-built item 5 of §5 ("What to
 build, in order").
 
 ## From §5: item 5, still in progress

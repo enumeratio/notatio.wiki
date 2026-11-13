@@ -35,4 +35,4 @@ And the docs exercise the notebook the way users will.
   of which is Vite bundling today.
 - Authoring: is markdown with `$…$` islands easier to write than a notebook document?
   Which pages are worth converting first (the guides? the explore rigs)?
-- It needs the `<Head>` canonical form first ([vdom-canonical-form.md](Speculative-Vdom-Canonical-Form)).
+- It needs the `<Head>` canonical form first ([vdom-canonical-form.md](Archive-Vdom-Canonical-Form)).

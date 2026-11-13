@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Split from [[Components and Symbols]]: §7 Open questions, plus the "Other
+Split from [[Components and Symbols|Archive-Components-and-Symbols]]: §7 Open questions, plus the "Other
 renderers" idea from §3 (an experiment, not a plan).
 
 ## From §3: other renderers

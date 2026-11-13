@@ -47,7 +47,7 @@ vp test
   keys its component serialisation, the vdom as Vue/React markup
   ([[Examples as Data|Examples-as-Data]] §2).
 - Symbol names are spelled out, not abbreviated. Package names haven't all caught up; don't
-  rename them in passing (see [[Component Naming|Component-Naming]] for how renames wait).
+  rename them in passing (see [[Component Naming|Archive-Component-Naming]] for how renames wait).
 
 ## Where a change goes
 
