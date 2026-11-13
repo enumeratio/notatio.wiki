@@ -1,55 +1,31 @@
 # Design: graphics, space, and where the packages should sit
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: graphics are values now (`GraphicsBox`, `Graphics3DBox`, `RasterBox`; [[Boxes]]), `Show` composes layers in a shared frame with its camera ([[Figures]]), and the worksheet draws its curve and surface layers as those boxes. What remains here is a proposal: one screen over a space of graphics objects, cells as values, and a package split.
 
-Moved whole from design/graphics-and-space.md.
-
-Status: **draft / thinking**. Written after `<notatio-worksheet>` landed, because the
-worksheet has started to need things that do not have an obvious home — and the answer
-to "where does this go" keeps being "wherever the worksheet is". That is the smell this
-note is about.
+Status: **draft / thinking**. The worksheet kept needing things with no obvious home, and the answer to "where does this go" kept being "wherever the worksheet is". That is the smell this note is about.
 
 ## 1. Where we are
 
-A worksheet is reactive cells plus a screen. The screen composites _layers_, ordered by
-dimension, and today a layer is one of four things:
+A worksheet is reactive cells plus a screen. The screen composites _layers_, ordered by dimension. A curve and a surface are `GraphicsBox` and `Graphics3DBox` values, drawn by `<graphics-box>` and `<graphics-3d-box>`. The others are still special cases:
 
-| layer    | drawn by                 | comes from                            |
-| -------- | ------------------------ | ------------------------------------- |
-| portrait | `<notatio-complex-plot>` | a cell free in `z` (WebGPU canvas)    |
-| surface  | `<notatio-plot-3d>`      | a cell free in `x` and `y` (SVG)      |
-| curve    | `<notatio-plot>`         | a cell free in `x` (SVG)              |
-| image    | `<img>`                  | a cell evaluating to `Image` (raster) |
+| layer    | drawn by                  | comes from                            |
+| -------- | ------------------------- | ------------------------------------- |
+| portrait | `<notatio-complex-plot>`  | a cell free in `z` (a GPU canvas)     |
+| surface  | `<graphics-3d-box>`       | a cell free in `x` and `y`            |
+| curve    | `<graphics-box>`          | a cell free in `x`                    |
+| image    | `<img>`                   | a cell evaluating to `Image` (raster) |
 
-Three of those four are _elements the worksheet knows about by name_. Only the last is
-a value. That asymmetry is the current design debt: the screen special-cases renderers
-rather than compositing graphics.
+The portrait and the image are elements the worksheet knows about by name; the screen still special-cases them rather than compositing graphics.
 
-`Image(uri)` and `Rasterize(graphic)` exist (`@enumeratio/formats`), and
-`@enumeratio/raster` turns SVG into PNG where a native renderer is available.
+`Image(uri)` and `Rasterize(graphic)` exist (`@enumeratio/formats`), and `@enumeratio/raster` turns SVG into PNG where a native renderer is available.
 
 ## 2. What `Image` is and is not
 
-Wolfram's `Image` has several signatures; the one that matters here is
-`Image[graphics]` — wrap a graphics object and it becomes a raster. Ours takes a URI,
-which is enough to _display_ a picture and not enough to _be_ one in that sense: there
-is no pixel array to index, no arithmetic over it, and no way to ask a plot for its
-image other than by rendering it to SVG first.
+Wolfram's `Image` has several signatures; the one that matters here is `Image[graphics]`: wrap a graphics object and it becomes a raster. Ours takes a URI, which is enough to _display_ a picture and not enough to _be_ one in that sense: there is no pixel array to index and no arithmetic over it.
 
-So `Image` is not the wrong shape — it is the right shape, missing its most useful
-signature. What is actually missing underneath it is the thing that signature consumes:
-a **graphics object**. Right now a plot is an element, not a value, so there is nothing
-for `Image[…]` or `Rasterize[…]` to take that is not already a serialized document.
+So `Image` is the right shape, missing its most useful signature. What it consumes is a **graphics object**, and that now exists as a value: a plot lowers to a `GraphicsBox` whose display list `Rasterize` can take through SVG. `Image` over a graphics value, and pixel arithmetic over an image, are not built.
 
-That is the fork, stated plainly: **make graphics values first, then `Image` over them.**
-
-Wolfram already names the one we have: domain colouring is **`ComplexPlot`**. Ours is a
-projection kind called "portrait" — a description of the picture rather than of the
-operation that makes it. When a plot becomes a value, `ComplexPlot[f, {z, ...}]` is the
-head it should be, and "portrait" becomes what the screen calls the layer it draws.
-The same reading applies to the rest of the table in §1: `Plot`, `Plot3D`, `ComplexPlot`
-are operations producing graphics; curve, surface and field are what a projection makes
-of them.
+Wolfram already names the domain colouring we have: **`ComplexPlot`**. "Portrait" is what the screen calls the layer it draws. The same reading applies to `Plot`, `Plot3D` and `ComplexPlot`: operations producing graphics; curve, surface and field are what a projection makes of them.
 
 ## 3. Graphics objects and coordinate frames
 
@@ -99,39 +75,26 @@ exist, and document formats are expensive to change later.
 
 ## 5. Where things should live
 
-Current homes, and what is wrong with them:
+Current homes:
 
-- `@enumeratio/frontend` holds the web components **and** the reactive core
-  (`reactive.ts`), the space model (`space.ts`), the layer stacking, and the projection
-  inference. Those last three are not about the DOM at all — they are the model a
-  worksheet is a _view_ of. They are in elements because elements is where the worksheet
-  is.
-- `@enumeratio/formats` holds `Image` and `Rasterize` because it already owned
-  `ImageValue`. Formats is about import/export; graphics heads are a stretch there.
+- `@enumeratio/frontend` is the base of the interface with no UI framework: the reactive core (`reactive.ts`), the space model (`space.ts`), the control contract, the pure renderers and the lowering to boxes. `@enumeratio/components` holds the web components, views over it. The seam the first draft of this note asked for exists between those two.
+- `@enumeratio/formats` holds `Image` and `Rasterize` because it already owned `ImageValue`. Formats is about import/export; graphics heads are a stretch there.
 - `@enumeratio/raster` is a single function, correctly scoped, Node-only.
 
-A plausible split — **not a decision, a starting point for one**:
+What is still open is whether graphics objects, frames and projection deserve a package of their own, and whether the worksheet model does. A plausible split, **not a decision**:
 
 | package                | holds                                                      |
 | ---------------------- | ---------------------------------------------------------- |
 | `@enumeratio/graphics` | graphics objects, frames, `Image`, `Rasterize`, projection |
 | `@enumeratio/document` | `Cell`, `In`, `Out`, the reactive core, worksheet model    |
-| `@enumeratio/frontend` | web components only — views over the two above             |
+| `@enumeratio/frontend` | the interface base, over the two above                     |
 | `@enumeratio/raster`   | unchanged: the native rasterizer                           |
 
-The test for whether that split is right is whether the CLI can use `graphics` and
-`document` without pulling in a DOM, and whether `elements` shrinks to views. If either
-fails, the seam is in the wrong place.
+The test for whether that split is right is whether the CLI can use `graphics` and `document` without pulling in a DOM. If it fails, the seam is in the wrong place.
 
 ### Sequencing
 
-Layout should follow the fork in §2, not lead it. Moving files first would only relocate
-the current shape. The order that seems right:
-
-1. Make graphics values (§3) inside `elements`, where the consumer already is.
-2. Let the worksheet composite _those_ rather than named renderers — at which point
-   `space.ts`, the stacking and the inference stop touching the DOM at all.
-3. Extract, once the seam is visible rather than guessed at.
+Layout follows the fork in §2, not leads it; moving files first only relocates the current shape. Graphics values are in place, so what is left is to let the worksheet composite them in one screen over a shared frame, which stops `space.ts`, the stacking and the inference touching the DOM at all, and then to extract once the seam is visible rather than guessed at.
 
 ## 6. Smaller things this turned up
 

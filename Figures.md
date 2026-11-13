@@ -1,9 +1,8 @@
 # Figures
 
-> **Design, agreed 2026-10-06; partly built.** The first concrete step of
-> [[Speculative-Graphics-and-Space]] §3 for the plane: layers as graphics values projected into a
-> shared coordinate frame, shown together, with controls bound to the expression rather than to a
-> renderer. The vocabulary is Wolfram's wherever Wolfram has the idea; the extensions are marked.
+Status: **partly built**: `Show` with its layers, rules, frames and camera, lowered to `GraphicsBox` and drawn by `<graphics-box>`. Open items are under "Open".
+
+The design: layers as graphics values projected into a shared coordinate frame, shown together, with controls bound to the expression rather than to a renderer. The vocabulary is Wolfram's wherever Wolfram has the idea; the extensions are marked. How a `Show` becomes boxes is in [[Boxes]]; the wider design is [[Speculative-Graphics-and-Space]].
 
 An overlay is Wolfram's `Show`: graphics combined in one coordinate system. What a reader works
 with around it is Wolfram's too: a caption is `Labeled`, a legend `Legended`. Its variables are
@@ -29,7 +28,7 @@ Labeled(
     _s -> []])
 ```
 
-Written as notatio markup ([[Speculative-Vdom-Markup]]) the same expression is elements, children
+Written as vdom markup ([[Vdom]]) the same expression is elements, children
 as positional arguments and PascalCase attributes as options. A page needs no `ClientOnly`: the
 tags say what runs where.
 
@@ -83,8 +82,7 @@ tags say what runs where.
 - A figure may hold several frames, independent when they need to be (`GraphicsRow`, `Inset`).
 - Coordinates need not be geometric. Polytope k-faces, lattice indices and the strands of a
   permutation or partition diagram (a slot and an in/out sign) are all addresses in a frame.
-- The worksheet's screen was always meant to work this way; today each pane pans and zooms on its
-  own. That is a misreading to correct by moving the screen onto frames.
+- The worksheet's screen is meant to work this way too, its panes sharing one view over frames.
 
 ## Color
 
@@ -144,15 +142,12 @@ ring's unit (`ω`, or `i` for d = −1), typeset.
 
 ## Sequence
 
-1. Built (PR #718, as `notatio-figure`): gesture handling, the tile layer with rules, screen
-   mixing, legend controls, caption holes, multi-select.
-2. Move it onto this vocabulary: `Show` with `ColorRules`/`ColorMixing`/`BoundaryStyle`,
-   `GridLines`/`Axes`/`Ticks`, `Labeled`, options decided by declaration (and markup children as
-   options). `Figure` then stays the glyph element's name until frames take that over too.
-3. Complex bases onto it; story source forms and copy; the worksheet screen onto frames; polytope
-   and strand frames.
-4. Separately, measured: compile a page's figures at first render rather than at build, with a
-   skeleton while they compile, cached in the shared kernel; a release build precompiles.
+Built: gesture handling, the tile layer with rules, screen mixing, legend controls, caption holes and multi-select; `Show` with `ColorRules`/`ColorMixing`/`BoundaryStyle`, `GridLines`/`Axes`/`Ticks`, `Labeled`, and options decided by declaration (markup children as options); the strand, cell, tree, path and polytope frames and the camera.
+
+Still to do:
+
+1. Complex bases onto it; story source forms and copy; the worksheet screen onto frames.
+2. Separately, measured: compile a page's figures at first render rather than at build, with a skeleton while they compile, cached in the shared kernel; a release build precompiles.
 
 ## Open
 
@@ -162,31 +157,18 @@ ring's unit (`ω`, or `i` for d = −1), typeset.
   Wolfram's clamp is ours. Scheme names PascalCase.
 - Tests as Epsil patterns over an element's value, beyond published properties.
 - Tables: more than ℤ/n's multiplication (addition, ℤ/pᵏ lifts, Cayley tables of groups).
-- The glyph element (`Figure`) onto Show frames: strands (slot and in/out sign), polytope faces. Accepted below; slices in progress.
-- What to call notatio markup.
+- Braids onto the strand frame; the gallery and the playground pages moved to `Show`.
+- `Legended` (generated from the rules) is not built; the caption and legend placements are `figure-frame.ts`'s.
 - Where `Show`, the layers and the rules live once [[Speculative-Graphics-and-Space]] §5's
   `graphics` package exists.
 
-## The glyph element onto Show frames
+## Glyphs on Show frames
 
-> **Accepted (the maintainer, 2026-10-06), with every lean in §6.** Replaces the Open item "The glyph element (`Figure`) onto Show
-> frames". Nothing below is built. `Show` is (#718); `Figure` is still the glyph element's name.
-
-The glyph element draws one combinatorial object as one fixed SVG: no selection, no shared view, no
-rules. `Show` draws layers of addressable elements in one frame, styled by rules, selectable. The
-move: a glyph's parts become addresses in a frame, so a permutation's strands or a polytope's faces
-are colored, picked and related the way a lattice's tiles are. Two frames: strands, and k-faces.
+A glyph draws as the `Show` of its frame layer: `Permutation([3, 1, 2])` is `Show(StrandDiagram(Permutation([3, 1, 2])))`, written in markup as a `<graphics-box>` holding that `Show`. There is no `Figure` element. A glyph's parts are addresses in a frame, so a permutation's strands or a polytope's faces are colored, picked and related the way a lattice's tiles are. Two frames: strands, and k-faces; the cell, tree and path kinds sit on Cartesian and links frames.
 
 ### 1. Inventory
 
-**Element.** `<notatio-figure kind value n svg>` (`packages/components/src/notatio-figure.ts`, no
-shadow root) calls `renderGlyph(kind, value, {n})` (`packages/frontend/src/glyphs.ts`), a pure
-`(integer list) -> SVG string`, themed by `--notatio-accent|border|fg`. No other attributes or
-options: no selection, hover, view, caption or legend. `svg` is the escape hatch. A separate element,
-`<notatio-polytope>` (`notatio-polytope.ts`, `frontend/src/polytope3d.ts`), does draw faces, with its
-own `selected`, `labels`, `azimuth`/`elevation`/`zoom` (see §3).
-
-**Kinds** (`GlyphKind`, 11), by what the value encodes:
+**Glyph kinds** (`GlyphKind` in `packages/frontend/src/glyphs.ts`), by what the value encodes:
 
 | kind | value | draws |
 |---|---|---|
@@ -200,21 +182,7 @@ own `selected`, `labels`, `azimuth`/`elevation`/`zoom` (see §3).
 | `set-partition` | restricted-growth string | blocks as pills |
 | `diagram` | RGS of `2n` points (top row, then bottom) | two rows of dots, blocks joined |
 
-Strand-like: `permutation` (as a matrix, not strands), `diagram`, `set-partition`. Cell-like
-(a Cartesian frame of `ColorRules` already): `partition`, `tableau`, `composition`, `subset`.
-Path/tree: `dyck`, `lattice`, `tree` (a `Graph`, not a table). Not a glyph kind at all: polytopes,
-braids and knots, whose pictures live elsewhere (`notatio-polytope`; braid docs have none).
-
-**Use** (counts approximate). About 40 element tags, in markdown/Vue only (no engine head emits one
-yet; `Figure(...)` is only in doc comments):
-`packages/symbols/combinatorics/combinatorics/docs/figure.md` (~16, every kind),
-`packages/symbols/algebras/diagram/docs/diagram-algebras.md` (~6, `diagram`),
-`.../combinatorics/docs/ranking-and-unranking.md` (~4), `packages/components/docs/{manipulate,overview}.md`,
-`web/.vitepress/theme/components/GlyphGallery.vue` (the five-family gallery, `v-for`),
-`web/playground/inspirations/{tangle,sage,wolfram}.md` (~6, driven by `_k`/`_n` wildcards).
-Other callers of `renderGlyph`: `notatio-collection-table.ts` (a `glyph` column), `cli/src/node-graphics.ts`
-and `notatio-terminal.ts` (SVG for non-web surfaces). Reference pages: none; `GlyphKind`'s record
-is a stub.
+Further kinds: Motzkin, Schröder and Łukasiewicz paths, nested and signed forms, set compositions. `renderGlyph(kind, value, {n})` is a pure `(integer list) -> SVG string`, themed by `--notatio-accent|border|fg`, still used where a caller needs a string synchronously: a collection table's `glyph` column, pickers, the CLI and the terminal. `lowerFigure(kind, value)` gives the `Show` a kind lowers to, and `Show` frames draw most kinds as a `GraphicsBox`. Polytopes, braids and knots are not glyph kinds: a polytope is the `PolytopeFaces` layer.
 
 ### 2. The strand frame
 
@@ -283,8 +251,7 @@ overlay: `Show(PolytopeFaces(Permutahedron(4)), PolytopeFaces(Associahedron(4)))
 A frame with `d > 3` first projects to 3-D (a fixed linear map, the layer-independent
 `ViewVertical`/`ViewMatrix`), then the camera projects to the screen. The camera is Wolfram's
 vocabulary: `ViewPoint` (az/el/distance), `ViewVertical`, `ViewAngle`, `ViewCenter`,
-`SphericalRegion -> True` (today's "fit to the circumscribed sphere"). `notatio-polytope`'s
-`azimuth`/`elevation`/`zoom`/`Orbit` become these.
+`SphericalRegion -> True` (today's "fit to the circumscribed sphere"). The camera options are these.
 
 **Properties** (`has`): `vertex`, `edge`, `ridge`, `facet`, `interior`, `top` (the polytope itself);
 `incident` is a relation, not a property. **Values**: `dimension` (= `k`), `vertexCount`,
@@ -300,8 +267,7 @@ the address, `MeshCells(poly, k)` the collection of `k`-faces; a face's `describ
 `PolyhedronData`-like (`{title: "2-face {{1,2},{3}}", rows: dimension, vertices, incident}`).
 
 **Marks.** A 0-face is a `Point`, a 1-face a `Line`, a 2-face a `Polygon`, a 3-face a `Polyhedron`
-shown as its boundary; `GraphicsComplex` indexes all of them to one vertex list. Hit-testing returns the
-face's own address, which is what `notatio-polytope` already does by writing `data-face` on every mark.
+shown as its boundary; `GraphicsComplex` indexes all of them to one vertex list. Hit-testing returns the face's own address, written on every mark.
 
 **Bounded tables vs. points anywhere.** A polytope at order `n` is finite: a bounded layer
 (`bounds = {i: [0, d], j: [0, faces(k)]}`), never "classified outward from the center", so Show's
@@ -309,13 +275,12 @@ budget machinery is idle. A point cloud (the vertices of many orders, or a sampl
 `MeshRegion`) is a `points()` layer of `(0, n)` addresses; `k > 0` marks come from `incident` over
 those, as `GraphicsComplex` does.
 
-**Later: orienting projections and slices** (the maintainer, 2026-10-08). How an n-D frame reaches
+**Later: orienting projections and slices.** How an n-D frame reaches
 3-D should be controllable, not fixed: the n-to-3 map is one replaceable step (a `Show` option read by
 `camera` frames; default the fixed projection), so a user can rotate a higher-dimensional polytope in
 hyperspace before it is projected. Alongside projections, **sections**: a hyperplane slice through
 n-D space, and plane slices through 3-D (Wolfram's slice surfaces in `SliceContourPlot3D` and
-`RegionSlice` are the vocabulary to check). Not in slice 4; slice 4 only keeps the projection
-replaceable.
+`RegionSlice` are the vocabulary to check). Today the projection is replaceable and nothing more.
 
 ### 4. Fit with Show's layer contract
 
@@ -355,35 +320,13 @@ engine plugs in, supplying `place` and `links` while rules, selection and legend
 
 ### 5. Migration
 
-`<notatio-figure kind value>` stays as a thin shorthand and lowers to `Show` (the lowering is
-`structure.ts`'s, [[Speculative-Vdom-Markup]]): `Figure("permutation", [3,1,2])` is
-`Show(StrandDiagram(Permutation([3,1,2])))`, the other kinds to their layers
-(`Diagram`-algebra `kind="diagram"` to `StrandDiagram(...)`, `partition`/`tableau`/`composition`/`subset`
-to cell layers over a Cartesian frame). Each kind's current SVG is the **default styling** (its
-rules) so pages look the same; the `svg` escape hatch stays for hand-drawn work. The functions in
-`glyphs.ts` are kept as the non-web renderers (`cli`, `notatio-terminal`, SSR) until the boxes
-route covers them.
+Built: the contract (`place`, `mark`, `links`, the `fixed` and `camera` views), the strand frame (permutation, set partition and `diagram`), the cell kinds on a Cartesian frame, the tree and path kinds as links layers, and the polytope k-face frame with `PolytopeFaces`. Each kind's SVG is the default styling (its rules), so a glyph looks the same as before. The string builders in `glyphs.ts` stay for the callers above until a box can serve them ([[Speculative-Box-Primitives]]).
 
-New head options users get for free: `ColorRules`, `Selection -> _s`, `Locator`, `Labeled`,
-`Legended`, `GridLines -> None`. Heads: `StrandDiagram(expr)` (layer), `PolytopeFaces(poly)` (layer);
-`Figure` keeps its name.
+Still to do: `Compose` (levels, loops) on the strand frame; braids onto it, with the `Closure` option for a knot's braid closure; the gallery and the playground pages onto `Show`.
 
-Slices, each its own PR (fewer, bigger where related, per the CI note):
+New head options a glyph gets for free: `ColorRules`, `Selection -> _s`, `Locator`, `Labeled`, `GridLines -> None`. Heads: `StrandDiagram(expr)` and `PolytopeFaces(poly)` are layers.
 
-1. **Contract.** Optional `place`/`mark`/`links` and the `fixed` view in `tiles-canvas.ts` and
-   `notatio-show.ts`; a toy layer in tests; lattice layers unchanged.
-2. **Strand frame** with permutation, set partition and `diagram` kinds; `Figure kind="permutation"|"set-partition"|"diagram"`
-   lowered; the diagram-algebras guide gets `Selection` and `Crosses`. Then `Compose` (levels, loops).
-3. **Cell kinds onto a Cartesian frame** (`partition`, `tableau`, `composition`, `subset`);
-   tree/path kinds (`dyck`, `lattice`, `tree`) as links layers. This is the generalization test.
-4. **Polytope k-face frame** (`camera` view, `PolytopeFaces`), `<notatio-polytope>` lowered to it,
-   its `selected` as `Selection`.
-5. **Braids** onto the strand frame; then the gallery and the playground pages move to `Show`.
-
-Strands first: no new view kind, the diagram docs are the nearest users, and slice 3 is the
-cheap check that the contract is not strand-shaped. Polytopes need the camera.
-
-### 6. Decisions (the leans, accepted)
+### 6. Decisions (the leans, adopted)
 
 1. **Address as `(i, j)` or `number[]`?** Strands and faces both fit a pair, and Show, `Locator`
    and hit-testing all assume one. *Lean: keep the pair; widen to a tuple only when a layer needs
@@ -392,15 +335,12 @@ cheap check that the contract is not strand-shaped. Polytopes need the camera.
    for side-by-side.*
 3. **Is a strand an address or a relation?** Selecting "this strand" means selecting its end cells.
    *Lean: cells are addresses, strands are blocks (links); a hit on a link selects its ends.*
-4. **Heads and names.** `StrandDiagram` and `PolytopeFaces` are my invention; Wolfram has no
+4. **Heads and names.** `StrandDiagram` and `PolytopeFaces` are ours; Wolfram has no
    diagram head (`KnotData` and `BraidDiagram` are not it). *Lean: those names, as layers.*
 5. **Cell kinds as strand kinds?** `partition`/`tableau`/`subset` are plain cell grids. *Lean: a
    Cartesian frame, not the strand frame; share only the contract.*
 6. **Camera options on `Show` or per frame?** *Lean: on `Show`, `ViewPoint` and friends as in
    `Graphics3D`, ignored by a 2-D frame.*
-7. **`notatio-polytope` keeps its own element?** *Lean: no; one `Show`, with the element a
-   shorthand like `Figure`.*
+7. **Does a polytope keep its own element?** *No: one `Show`, with `PolytopeFaces` a layer.*
 8. **Braids and knots now or later?** The `Braid` word already exists but crossings need
-   over/under drawing. *Lean: slice 5, after the strand frame is in use.*
-9. **Rename `Figure` once frames land?** #717 was closed unmerged. *Lean: leave it; a thin
-   shorthand needs no rename pressure.*
+   over/under drawing. *Lean: after the strand frame is in use.*
