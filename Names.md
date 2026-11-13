@@ -99,10 +99,10 @@ These carry a name for historical or practical reasons and say nothing about wha
 - The package scope is `@enumeratio/*` for every package, presentation ones included. Packages
   are named for what they do ([[Packages]]). A package is renamed only as part of work that
   already touches it, never in passing. Whether notatio's packages take a scope of their
-  own is decided when notatio has its own domain.
+  own is not decided.
 - The GitHub organisation is `enumeratio`, and posts to compute-engine are made as `enumeratio`.
-- The domain is enumeratio.dev. The catalogue is served there, and notatio at
-  notatio.enumeratio.dev ([[Sites]]).
+- The domains are enumeratio.dev, where the catalogue is served, and notatio.app, where
+  notatio is ([[Sites]]).
 
 In code:
 

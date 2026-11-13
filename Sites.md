@@ -7,7 +7,7 @@ the catalogue's URLs make. How the current site deploys is on
 
 ## 1. Two sites
 
-| | enumeratio.dev | notatio.enumeratio.dev |
+| | enumeratio.dev | notatio.app |
 | --- | --- | --- |
 | What it is | The catalogue: mathematical objects, to explore and to cite | notatio: how to write and show an expression, and the notebook |
 | Reference | `/reference/symbol/<Head>` for every mathematical head, compute-engine's own included; `/reference/statistic/…`, `/reference/map/…`; the collection, domain, statistic and map indexes | `/reference/symbol/<Head>` for the presentation heads; `/reference/component/<Name>`; `/reference/formats/…` |
@@ -26,8 +26,8 @@ A field in `package.json` should state the site, so the rule reads one value and
 exception list.
 
 Each site links the other absolutely. A package's docs link the catalogue as
-`https://enumeratio.dev/…` and notatio as `https://notatio.enumeratio.dev/…`, so a page reads
-the same on GitHub and on either site.
+`https://enumeratio.dev/…` and notatio as `https://notatio.app/…`, so a page reads the same on
+GitHub and on either site.
 
 ## 2. The promise
 
@@ -48,8 +48,8 @@ published. A test over the built site and its redirect rules fails when a ledger
 resolves nor redirects. Renaming or retiring a head therefore needs its redirect in the same
 change. Example ids are already stable by rule ([[Examples as Data|Examples-as-Data]]).
 
-notatio's URLs make no such promise while it lives on a subdomain. It gets a ledger of its own
-when it has its own domain.
+notatio's URLs make no such promise. Whether notatio.app gets a ledger of its own is not
+decided.
 
 ## 3. Redirects
 
@@ -58,7 +58,7 @@ become real redirects in a Cloudflare Pages `_redirects` file, generated at buil
 same tables:
 
 - a family that moves hosts is one rule with a splat:
-  `/reference/component/*` to `https://notatio.enumeratio.dev/reference/component/:splat`;
+  `/reference/component/*` to `https://notatio.app/reference/component/:splat`;
 - a presentation head's symbol page is one rule per head, generated from the manifest;
 - the existing moves, renames and retired stubs keep their rules.
 
@@ -88,8 +88,7 @@ the links in package READMEs.
 
 - A second Cloudflare Pages project, `notatio`, beside `enumeratio`: a classic Pages project
   like it, production branch `main`. The project exists and has no deployment until the
-  notatio site builds. Its custom domain is `notatio.enumeratio.dev`, a record in the zone that
-  already serves enumeratio.dev.
+  notatio site builds. Its custom domain is `notatio.app`, a zone of its own on Cloudflare.
 - Previews: `<sha7>.enumeratio.pages.dev` and `<sha7>.notatio.pages.dev`. The pull request's
   sticky preview comment carries both.
 - Production: each project deploys its own build on merge to `main`.
@@ -99,8 +98,6 @@ the links in package READMEs.
   already holds. `wrangler pages project create` makes a Workers static-assets project unless
   given `--force`, which makes a classic Pages project. wrangler has no command for a Pages
   custom domain: that is set in the dashboard, under the project's custom domains.
-- A domain of notatio's own, later, is a second custom domain on the same project and a
-  redirect from the subdomain.
 
 ## 6. CI and the cache
 
@@ -120,7 +117,7 @@ Each step leaves every published URL working.
 1. **Ledger and test** on the site as it is. Nothing moves.
 2. **`_redirects`** replaces the HTML stubs, with the same sources and targets.
 3. **Shared theme** split out of `web/`, still one site.
-4. **The notatio app** builds and deploys to its subdomain, serving its pages. The same pages
+4. **The notatio app** builds and deploys to notatio.app, serving its pages. The same pages
    stay on enumeratio.dev, with their canonical link pointing at the new host.
 5. **The flip.** On enumeratio.dev the moved families become redirects; navigation, absolute
    links and the manifest's URLs follow. enumeratio.dev's title becomes "enumeratio".
