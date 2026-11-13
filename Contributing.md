@@ -212,6 +212,47 @@ it lands as sent. Our own code follows the same rules ("Code", above).
   any tool or agent that writes on the project's behalf. When merging a squash, give the
   message explicitly, since the default adds co-author trailers.
 
+## Codemods
+
+Status: **agreed, not built.** The first one is the change of package scope ([[Names]]).
+
+A large mechanical change lands as a codemod: a script that makes the change, committed with
+its own output. A branch that predates it is ported by running the script, never by resolving
+its conflicts by hand.
+
+- **The script.** `tools/codemods/<name>.ts`, run from the repository root as
+  `node tools/codemods/<name>.ts`. It is deterministic and idempotent, so running it again is
+  always safe: on `main`, on a branch, on a half-rebased tree. It imports only Node's own
+  modules and reads the files git tracks, so a copy of it runs from anywhere in the tree. Its
+  header comment says what it converts, what it leaves for a hand port, and what to run after
+  it (`vp install`, a build, the formatter). `--check` reports what it would change and exits
+  non-zero.
+- **The pull request** that adds a codemod holds the script, the script's output unedited, and
+  any hand-written changes, named in its description. It can be regenerated at any time by
+  resetting to `main` and running the script again, so it does not wait for a quiet tree.
+- **What a branch is missing.** `node tools/codemods/pending.ts` (`--base`, `--head`; by
+  default `origin/main` and `HEAD`) lists each codemod whose landing commit is on the base and
+  not in the branch, oldest first, with the commands below filled in. Git history is the
+  registry: the landing commit is the first commit on `main` that added the script, and a
+  script removed since is still found there.
+- **Porting a branch**, for each pending codemod, oldest first:
+
+  ```bash
+  git rebase <landing>^                                  # clean: nothing from the codemod yet
+  git show <landing>:tools/codemods/<name>.ts > .scratch/<name>.ts
+  node .scratch/<name>.ts                                # then what its header says to run after
+  git add -u && git commit -m "chore: apply the <name> codemod"
+  git rebase origin/main                                 # only real conflicts remain
+  ```
+
+  The script is taken from its landing commit because it does not exist at the parent, and
+  `.scratch/` is ignored, so the copy is never committed. A conflict mid-rebase in lines the
+  codemod writes is settled by running it on the working tree and adding the result.
+- **Guard.** While branches that predate a codemod are open, its `--check` may run in the
+  gate, so a stale branch fails with the name of the script to run.
+- **Removal.** A script goes when no open pull request or lane branch predates its landing.
+  Removing it deletes only the file.
+
 ## CI and deployment
 
 `ci.yml` gates every push and PR (`vp check`, the affected packages' tests, the site build).
