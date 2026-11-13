@@ -112,7 +112,8 @@ In code:
   component serialisation, the vdom as markup.
 - A package's `enumeratio.layer` in its `package.json` says which side it is on:
   `presentation` is notatio; `extension` is an enumeratio library; `infra`, `base` and
-  `tooling` are the catalogue's machinery and shared plumbing.
+  `tooling` are the catalogue's machinery and shared plumbing. `boxes` is notatio although its
+  layer is `base`, because `structures` builds on it.
 
 ## Why this reading
 
