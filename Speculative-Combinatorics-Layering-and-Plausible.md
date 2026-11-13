@@ -70,7 +70,7 @@ Two observations shape what is carved out:
   sibling carriers (`BinaryTrees` by root split, `DyckPaths` in lex order). Where a conversion
   happens to match two collections' orders it says so (`orderIsomorphism`), and a test checks
   it, but that is a claim, not a goal.
-- **A restriction is not a carrier** ([[Domains]]). `Derangements` holds
+- **A restriction is not a carrier** ([[Structures]]). `Derangements` holds
   permutations.
 
 Applied to what exists:

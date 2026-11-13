@@ -2,7 +2,7 @@
 
 Status: **current**. `CombinatorialStat` and `CombinatorialMap` are built: the carrier and operation tables are in `packages/structures`, the permutation, partition, Dyck path and set partition statistics and the maps in `packages/symbols/combinatorics/combinatorics`. What is still open is under "Open".
 
-A statistic or a map is not a global head per name. It is an entry in its carrier's table, reached through one of two heads. A name chosen for what it measures runs out of good names long before the catalogue runs out of statistics, so the head carries the operation's name as an argument. Companion to [[Namespaces]] (the resolver and context ladder) and [[Domains]] (carriers as nominal types, held constructors, restrictions as sets, not subtypes).
+A statistic or a map is not a global head per name. It is an entry in its carrier's table, reached through one of two heads. A name chosen for what it measures runs out of good names long before the catalogue runs out of statistics, so the head carries the operation's name as an argument. Companion to [[Namespaces]] (the resolver and context ladder) and [[Structures]] (carriers as nominal types, held constructors, restrictions as sets, not subtypes).
 
 The proposal to describe statistics as fields of a collection, not as operations over its elements, is [[Speculative-Statistics-as-Fields]].
 

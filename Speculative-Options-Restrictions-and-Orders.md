@@ -58,7 +58,7 @@ Two different things restrict a collection:
 1. **Restricting the structures:** a predicate within each grade. `Derangements(n)` is the
    permutations of n with no fixed point, in the order they have in `SymmetricGroup(n)`. The
    elements are still `Permutation`s; the collection is typed by the same carrier. Ranks
-   change (it's a subset), relative order doesn't. This is [[Domains]]'s
+   change (it's a subset), relative order doesn't. This is [[Archive-Domains]]'s
    "restrictions are not carriers".
 2. **Restricting the labels:** the objects are built on a smaller or different label set (§5).
    Set partitions of {1,2,3} and set partitions of {a,b,c}.

@@ -39,7 +39,6 @@ packages; nothing here is user documentation.
 - `Archive-…` is retired: a design that was replaced, an adopted design as first written, an
   audit that was acted on, or a survey
   from the Postgres-era project. It is kept for its reasoning and is not maintained.
-- A page that says only "This page moved" holds a name the repository's source still links.
 
 A rule that binds a change is also in the repository's `AGENTS.md`, in one line, and the two
 change together.
