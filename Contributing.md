@@ -224,9 +224,14 @@ its conflicts by hand.
   `node tools/codemods/<name>.ts`. It is deterministic and idempotent, so running it again is
   always safe: on `main`, on a branch, on a half-rebased tree. It imports only Node's own
   modules and reads the files git tracks, so a copy of it runs from anywhere in the tree. Its
-  header comment says what it converts, what it leaves for a hand port, and what to run after
-  it (`vp install`, a build, the formatter). `--check` reports what it would change and exits
-  non-zero.
+  header comment says what it converts, what it leaves for a hand port, and its after-steps:
+  what to run once it has rewritten the tree (`vp install`, the formatter, a build). The
+  formatter is always one of them, since it sorts imports and a rewritten import moves. A
+  codemod's output is its rewrite plus its after-steps; two runs agree only when both ran them.
+  `--check` reports what the rewrite would change and exits non-zero.
+- **What it does not know.** A script that works from a list (package names, say) has the list
+  as it stood at landing. Something a branch adds in the old form is outside it: the header
+  says so, and the port changes it by hand.
 - **The pull request** that adds a codemod holds the script, the script's output unedited, and
   any hand-written changes, named in its description. It can be regenerated at any time by
   resetting to `main` and running the script again, so it does not wait for a quiet tree.
@@ -240,14 +245,18 @@ its conflicts by hand.
   ```bash
   git rebase <landing>^                                  # clean: nothing from the codemod yet
   git show <landing>:tools/codemods/<name>.ts > .scratch/<name>.ts
-  node .scratch/<name>.ts                                # then what its header says to run after
+  node .scratch/<name>.ts                                # the rewrite
+  vp install && vp check --fix                           # its after-steps, as its header lists them
   git add -u && git commit -m "chore: apply the <name> codemod"
   git rebase origin/main                                 # only real conflicts remain
   ```
 
   The script is taken from its landing commit because it does not exist at the parent, and
   `.scratch/` is ignored, so the copy is never committed. A conflict mid-rebase in lines the
-  codemod writes is settled by running it on the working tree and adding the result.
+  codemod writes is settled by running it and its after-steps on the working tree and adding
+  the result.
+- **The lockfile** is never rewritten by a codemod and never merged by hand. Where a rebase
+  conflicts in `pnpm-lock.yaml`, take `main`'s copy, run `vp install` and add the result.
 - **Guard.** While branches that predate a codemod are open, its `--check` may run in the
   gate, so a stale branch fails with the name of the script to run.
 - **Removal.** A script goes when no open pull request or lane branch predates its landing.
