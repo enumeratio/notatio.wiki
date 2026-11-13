@@ -92,9 +92,10 @@ the links in package READMEs.
   sticky preview comment carries both.
 - Production: each project deploys its own build on merge to `main`.
 - Preview clean-up runs over both projects.
-- Creating the project and attaching the domain are done by the maintainer in the Cloudflare
-  dashboard. A domain of notatio's own, later, is a second custom domain on the same project
-  and a redirect from the subdomain.
+- Creating the project and attaching the domain are done once, by hand, with the maintainer's
+  Cloudflare login (wrangler or the dashboard); CI only deploys to a project that exists, with
+  the token and account id it already holds. A domain of notatio's own, later, is a second
+  custom domain on the same project and a redirect from the subdomain.
 
 ## 6. CI and the cache
 
