@@ -96,10 +96,16 @@ libraries'.
 These carry a name for historical or practical reasons and say nothing about what is inside:
 
 - The repository is `enumeratio/notatio` and holds both enumeratio and notatio.
-- The package scope is `@enumeratio/*` for every package, presentation ones included. Packages
-  are named for what they do ([[Packages]]). A package is renamed only as part of work that
-  already touches it, never in passing. Whether notatio's packages take a scope of their
-  own is not decided.
+- The package scope follows the name. notatio's packages are `@notatio/*`: the
+  `presentation`-layer packages (`cli`, `components`, `formats`, `frontend`, `raster`,
+  `wolfram`) and `boxes`. Every other package is `@enumeratio/*`. **Agreed, not built**: until
+  the rename lands, every package is still `@enumeratio/*`, and a page that names
+  `@enumeratio/boxes` means the package that becomes `@notatio/boxes`.
+- Packages are named for what they do ([[Packages]]). A package is renamed only as part of
+  work that already touches it, never in passing; the move to `@notatio/*` is one change for
+  all seven.
+- `@notatio/*` is published to npm. GitHub's registry takes a scope only from the account of
+  the same name, and that account is not ours.
 - The GitHub account is `enumeratio`, a user account that owns the repository, and posts to
   compute-engine are made as `enumeratio`. notatio has no GitHub account of its own: the name is
   held by someone else, and the repository already carries it.
