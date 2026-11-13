@@ -130,5 +130,7 @@ project" on this wiki. Its aim, permanent realizations of specific objects, is t
 enumeratio keeps.
 
 Other Latin names were once considered for parts of the project (nucleus, aestimatio,
-computatio). None is in use. A new name earns a place only when it names something with its
-own entry point, its own documentation and a use apart from the rest.
+computatio). None names a part of the project. "Nucleus" survives only as the working name of
+the facade the core packages put over compute-engine
+([[Nucleus Facade|Speculative-Nucleus-Facade]]). A new name earns a place only when it names
+something with its own entry point, its own documentation and a use apart from the rest.
