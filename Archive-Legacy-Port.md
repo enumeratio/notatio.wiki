@@ -1,5 +1,7 @@
 # Design: what is left in the old repo
 
+> **Archived.** What the Postgres-era project did that this one does not; live ideas from it are on [[Ideas]]. Kept for its reasoning; the current page is [[Ideas]].
+
 Status: **backlog** (2026-09-24). An audit of the old `enumeratio/enumeratio` repo — the
 Postgres-era predecessor, since deleted; this repo now holds the name — for features that have not come across. The Postgres/pglite
 plumbing (query engine, service worker, providers, pgdata profiles) is out of scope; what

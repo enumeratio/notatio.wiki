@@ -1,6 +1,6 @@
 # Survey — Haskell ecosystem (typeclasses as a capability model)
 
-> **Carried over from the earlier enumeratio.** Written against the old Postgres `base_trait`/`base_category` registries, which are gone, but the capability ladder it argues for (`Universe` → `Finite` → rankable → graded → sampleable) is exactly the shape `@enumeratio/structures` and the Plausible capability model now build in compute-engine terms — see [[Structures]] and [[Plausible|Archive-Plausible-Design]]. Read the steal/avoid verdicts against those, not against the retired registries.
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. Its registries are gone; the capability ladder it argues for is what structures and Plausible build. Kept for its reasoning; the current page is [[Structures]].
 
 > One of the ecosystem surveys (`../spikes.md` → *Ecosystem surveys*). Feeds `base_trait` / `base_category`
 > and the enumeration-capability traits (`../backlog.md` #8). Cross-checks Haskell against the (still

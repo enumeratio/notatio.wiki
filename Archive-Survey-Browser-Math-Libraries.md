@@ -1,6 +1,6 @@
 # Survey: browser/JS math libraries + off-thread compute patterns
 
-> **Carried over from the earlier enumeratio.** Written to feed a `provideEngine`/SQL client abstraction that no longer exists — the current engine is compute-engine, which has its own arbitrary-precision numeric story (see the BigDecimal ζ kernel and the arbitrary-precision map across heads). The library survey itself (big.js, bignumber.js, decimal.js, BigInt) is still accurate prior art and hasn't been superseded by anything in `design/`.
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. Written for a SQL client abstraction that no longer exists; compute-engine is the engine now. Kept for its reasoning; the current page is [[Computation]].
 
 Prior-art survey for the `provideEngine` model (Async-Calc-Engines, #269) — specifically feeding the **ts-engine**
 (precision story), the future **wasm-engine** (#280), and the **queue-based calc worker** (#279, bounded/cancelable

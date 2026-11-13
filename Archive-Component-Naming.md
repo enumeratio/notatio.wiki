@@ -1,5 +1,7 @@
 # Design: naming the components
 
+> **Archived.** The audit behind the tag-naming rule; the rule is on [[Vdom]] and [[Names]]. Kept for its reasoning; the current page is [[Vdom]].
+
 Status: **landed** (2026-09-15). An audit of the component tags against the symbols they
 represent, the rule that came out of it, and the renames it called for — all executed in
 one pass, once the code was quiet enough: the package is `@enumeratio/frontend`, every

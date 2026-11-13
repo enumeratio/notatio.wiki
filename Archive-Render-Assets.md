@@ -1,10 +1,10 @@
 # Render assets — figures as data, from pg to the page
 
-> **Carried over from the earlier enumeratio**, and never fully built even there. The three-layer split (raw generation → client asset resolution → web-component rendering) was written for a pg-backed client and is superseded as architecture. The open idea inside it — a structured render tree instead of ad hoc SVG strings, augmentable without a recompile — is still not built, and now converges with [[Boxes]] (a renderer as an expression returning a box) and the roadmap item **Collections as pure data** (see [[Roadmap]]).
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. The pg-backed three-layer split is superseded; the idea of a structured render tree lives on in boxes. Kept for its reasoning; the current page is [[Rendering Environments|Rendering-Environments]] and [[Boxes]].
 
 > Status: **living design doc** for the "figures as data" spike (`spikes.md`). The thesis: a
 > representation of an element — text, SVG, image, an interactive scene — is another **cast of the element data into a
-> space** (see [`visual-representations.md`](https://enumeratio.dev/design/visual-representations)), and casts are DATA. If the raw generation
+> space** (see `visual-representations.md`), and casts are DATA. If the raw generation
 > lives in the db, representations become augmentable on the fly — new/custom figures as catalog rows, no recompile —
 > and can be authored by anyone and packaged as an MR. This doc records the layering and gets built out as the spike
 > resolves each piece.
@@ -73,7 +73,7 @@ change, not an ad-hoc `var()`.
 - **Spike (open):** the remaining figures-as-data pieces — the render-SPEC schema (a structured render-tree, not just a
   string), more `glyph_svg` overloads + config, the statefulness/selection protocol, styling-hook consolidation
   (dropping the direct `--p-*` reads), and the extensibility / MR-as-data path — tracked as
-  [#83](https://github.com/enumeratio/enumeratio/issues/83).
+  issue 83 of the Postgres-era repository.
 
-Related: [`visual-representations.md`](https://enumeratio.dev/design/visual-representations) (the casts-into-spaces model), the type-model +
+Related: `visual-representations.md` (the casts-into-spaces model), the type-model +
 routing spike, and the maps/dimensions-measures threads in `roadmap.md`.

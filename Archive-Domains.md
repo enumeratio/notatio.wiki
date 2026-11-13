@@ -1,15 +1,10 @@
 # Design: carrier domains, representations, and the maps between them
 
-> **Retired ([#417](https://github.com/enumeratio/enumeratio/pull/417), 2026-09-29).** `@enumeratio/domains` is gone. The carrier
-> machinery lives in `@enumeratio/structures` ([[Structures]] § Carriers), and each carrier is
-> declared by the package that owns it ([[Packages]] § Carrier ownership). Combinatorics'
-> `domains/` area keeps only `map.ts`, `laws.ts`, `frontier-maps.ts` and `recursion.ts`, which
-> move out in [[the layering plan|Speculative-Combinatorics-Layering-and-Plausible]]'s steps
-> 6–7. The page below is the design as it stood, kept for its reasoning.
+> **Archived.** Carrier domains were a separate package, `@enumeratio/domains`, since merged into combinatorics; the carrier machinery lives in `@enumeratio/structures`. Kept for its reasoning; the current page is [[Structures]].
 
 Status: **built, minus the lattice**. `@enumeratio/domains` mints a nominal type per carrier
-and declares a held constructor for each ([`declare.ts`](https://github.com/enumeratio/enumeratio/blob/main/packages/symbols/combinatorics/combinatorics/domains/src/declare.ts),
-[`types.ts`](https://github.com/enumeratio/enumeratio/blob/main/packages/symbols/combinatorics/combinatorics/domains/src/types.ts)), so a head declared over `permutation`
+and declares a held constructor for each (`declare.ts`,
+`types.ts`), so a head declared over `permutation`
 rejects a bare list, and the maps are declared in both engines -- the CLI session and the
 docs site -- so `CycleType(Permutation([2, 3, 1]))` evaluates in either. The statistics
 stay on bare lists there (no `domainTypes`), because a collection's rows are lists: the
@@ -241,7 +236,7 @@ rank, enumerate, `Element(x, Permutations)`, and the carrier type's own signatur
 `Permutation([2, 1, 3])`, `DyckPath([1, 1, 0, 0])`, `SetPartition([[1, 2], [3]])` builds — and
 that is the ONLY thing the singular names. There is no alias either way: the plural head
 never also builds a value, and the singular head never also stands for the collection.
-`declareConstructor` in [`declare.ts`](https://github.com/enumeratio/enumeratio/blob/main/packages/symbols/combinatorics/combinatorics/domains/src/declare.ts)
+`declareConstructor` in `declare.ts`
 declares the singular constructor only, overloading it onto an existing definition of that
 same singular name (`ContinuedFraction`, `PermutationCycles`) rather than onto the plural
 collection — so `Permutations(list)` keeps compute-engine's own "every permutation of list"

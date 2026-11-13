@@ -1,12 +1,12 @@
 # Rendering / printer config — naming, linking, environments
 
-> **Carried over from the earlier enumeratio**, and never fully built even there. Written for a pg-backed table/Properties UI that no longer exists, but the core idea — presenting a property is printer config (naming, linking, target environment), not one fixed rendering — is still open. It partly overlaps current [[Rendering Environments]] (the environment-capability record); per-column printer config and link/history-as-config are not built.
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. Written for a pg-backed table UI that no longer exists; it partly overlaps the environment record. Kept for its reasoning; the current page is [[Rendering Environments|Rendering-Environments]] and [[Boxes]].
 
 > Design note settling the **printer-config** model behind a property's presentation. Thesis: how a property is
 > *named* and whether it *links* in a table/Properties cell is not a fixed rendering — it is **config for the printer**
 > that renders that property, alongside the visual axes. Ties the render axes (representation × format × medium ×
 > alphabet, see [[Render Assets|Archive-Render-Assets]]) to a broader "printer config" that also covers naming, linking, and the target
-> **environment**. Unblocks the per-column context menu ([#62](https://github.com/enumeratio/enumeratio/issues/62)).
+> **environment**. Unblocks the per-column context menu (issue 62 of the Postgres-era repository).
 
 ## The shift: presenting a property IS printer config
 
@@ -82,7 +82,7 @@ compose. A property's presentation = (visual ⊕ name ⊕ link) config, *resolve
 set, with progressive enhancement filling the gap. Don't build all four environments now — but the config schema must
 let a single property definition target any of them without a rewrite.
 
-## Near-term deliverable — the per-column context menu ([#62](https://github.com/enumeratio/enumeratio/issues/62))
+## Near-term deliverable — the per-column context menu (issue 62 of the Postgres-era repository)
 
 This model exists to unblock #62: a **context menu on a table column header** to configure that column's printer
 config. Most of the plumbing is already there — a property row (`PropRow`) already carries `format`, `name` (header

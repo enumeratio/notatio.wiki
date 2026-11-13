@@ -1,6 +1,6 @@
 # Related systems: MATLAB, and other candidates
 
-> **Carried over from the earlier enumeratio** (the Postgres-era predecessor, archived). The `base_reference` registry and the docs-site Resources page this refers to are gone; the current repo's cross-reference layer is the reference crosswalk in `packages/reference` (see the symbol-crosswalk naming precedence: CE > Wolfram ≈ Sage > self-consistency). MATLAB and the other candidates below have not been re-checked against that crosswalk yet — treat this as a prior-art survey, not current status.
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. Its cross-reference registry is gone; the reference crosswalk in `packages/reference` replaced it. Kept for its reasoning; the current page is [[Examples as Data|Examples-as-Data]].
 
 Companion to the [docs site's Resources page](https://enumeratio.dev/resources/) and its
 [References table](https://enumeratio.dev/resources/references) (the `base_reference` registry). The systems

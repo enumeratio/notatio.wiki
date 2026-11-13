@@ -1,5 +1,7 @@
 # Epsil kernel performance
 
+> **Archived.** Measurements taken on older compute-engine versions; the rule is on [[Computation]]. Kept for its reasoning; the current page is [[Computation]].
+
 Why compiled Epsil kernels run about 10× slower than the hand-written TS kernels, and what closes
 the gap. Measured on compute-engine 0.142, Node 24.21, Apple Silicon (10 cores), load average
 6–8 throughout (other lanes running), each figure the median of 9 timed runs after 3 warmups;

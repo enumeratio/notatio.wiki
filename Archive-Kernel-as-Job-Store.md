@@ -1,6 +1,6 @@
 # Kernel as a job store
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Archived.** A spike that was not adopted; see [[Sessions as Data|Speculative-Sessions-as-Data]]. Kept for its reasoning; the current page is [[Sessions as Data|Speculative-Sessions-as-Data]].
 
 Status: **spiked, not adopted** (2026-10-01), in Chromium, Firefox and Safari. A kernel on the
 web as a store in IndexedDB that several workers claim calls from, with no coordinator. It
@@ -102,7 +102,7 @@ cost. A direct ping to the worker doesn't help: it waits in the same blocked eve
 
 ## 5. Numbers
 
-Measured with the spike (`web/public/spike/` on [#561](https://github.com/enumeratio/enumeratio/pull/561)):
+Measured with the spike (`web/public/spike/` on [#561](https://github.com/enumeratio/notatio/pull/561)):
 4 engine workers, compute-engine 0.142, macOS. Times are median / p95, in ms. Safari and
 Firefox round `performance.now()` to 1 ms on a page that isn't cross-origin isolated, so
 their small numbers are coarse.

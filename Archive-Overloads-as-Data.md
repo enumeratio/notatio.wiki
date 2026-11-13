@@ -1,6 +1,6 @@
 # Overloads as data
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Archived.** Adopted. Kept for its reasoning; the current page is [[Manifest]].
 
 Status: **speculative** (2026-09-30), for review before any migration. Follows
 [[Lazy Engine|Speculative-Lazy-Engine]] §2: the resolver can only stay small, and declare order

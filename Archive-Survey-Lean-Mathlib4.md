@@ -1,6 +1,6 @@
 # Survey — Lean 4 + mathlib4 (structure hierarchy + metaprogramming)
 
-> **Carried over from the earlier enumeratio.** The type-class-hierarchy half of this survey is now load-bearing: `@enumeratio/structures` is explicitly modeled on mathlib4's hierarchy (see [[Structures]]), and current naming policy prefers mathlib's own vocabulary over abbreviations. The metaprogramming (`syntax`/`macro`/`elab`) half fed a per-representation input-grammar idea that hasn't resurfaced in current `design/` docs.
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. The type-class hierarchy half is what structures is modeled on. Kept for its reasoning; the current page is [[Structures]].
 
 > Ecosystem survey (see `../spikes.md` → *Ecosystem surveys*). Two design inputs: **(1)** mathlib4's
 > type-class hierarchy for algebraic + enumeration structure — how capability is *layered* by classes + instances;

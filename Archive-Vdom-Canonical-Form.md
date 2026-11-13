@@ -1,6 +1,6 @@
 # The `<Head>` syntax needs a canonical form
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Archived.** Replaced by the vdom markup. Kept for its reasoning; the current page is [[Vdom]].
 
 Status: **superseded** by [[Speculative Vdom Markup|Speculative-Vdom-Markup]] §2, which folds this in.
 

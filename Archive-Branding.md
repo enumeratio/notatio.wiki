@@ -1,5 +1,7 @@
 # Branding: enumeratio and the names under it
 
+> **Archived.** Replaced by [[Names]]; its candidate names are not in use. Kept for its reasoning; the current page is [[Names]].
+
 Status: **open**, and deliberately so. This note is the one place the candidate subproject
 names are discussed. Until one of them names something that stands on its own — a distinct
 structural piece, a product in its own right — it stays here and out of the site, the

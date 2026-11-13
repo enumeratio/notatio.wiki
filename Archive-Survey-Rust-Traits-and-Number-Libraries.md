@@ -1,6 +1,6 @@
 # Survey — Rust traits + number-theory libraries
 
-> **Carried over from the earlier enumeratio.** The trait-composition half feeds the same ground [[Structures]] now covers; the number-theory library half (the `num` crates, p-adic prior art) is still relevant background for `@enumeratio/number-theory` and the residues package, neither of which existed when this was written.
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. The trait-composition half is covered by structures. Kept for its reasoning; the current page is [[Structures]].
 
 > One of the ecosystem surveys feeding the trait/category model. Prior art for `base_trait` /
 > `base_category` (backlog #8's enumeration-capability traits) and for the p-adic side of the

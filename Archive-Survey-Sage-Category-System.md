@@ -1,6 +1,6 @@
 # Survey — Sage's category system
 
-> **Carried over from the earlier enumeratio.** Sage's `Parent`/category framework is still the closest external analogue to how a collection here declares a floor and gets the rest generated — now via compute-engine symbol declarations rather than SQL codegen. Sage's naming already informs current precedence (CE > Wolfram ≈ Sage > self-consistency); the maps/Hom-set transplant this survey argues for is now built as `CombinatorialMap`, see [[Statistics and Maps|Statistics-and-Maps]].
+> **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. Its registries are gone; the maps it argues for are built as `CombinatorialMap`. Kept for its reasoning; the current page is [[Structures]].
 
 > Ecosystem survey (see `spikes.md` → *Ecosystem surveys → Sage category system*). What to steal, what
 > to avoid, mapped onto enumeratio's `base_category` / `base_trait` / `base_map` and the maps + random-sampling threads.

@@ -1,6 +1,6 @@
 # Symbol metadata as data
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Archived.** Adopted in another form: records are folders, not YAML. Kept for its reasoning; the current page is [[Examples as Data|Examples-as-Data]] and [[Manifest]].
 
 This follows the examples-as-data migration ([[Examples as Data]]). Steps 1-7 below are
 done (#288, #301, #302, #306, #307, and the catalog-dump retirement it inspired, #317/#320),

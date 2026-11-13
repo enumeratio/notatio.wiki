@@ -1,8 +1,6 @@
 # Design: naming the numeral systems
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
-
-Moved whole from design/numeral-naming.md.
+> **Archived.** The audit behind the numeral names; the rule is on [[Symbols]]. Kept for its reasoning; the current page is [[Symbols]].
 
 Status: **decided — option A** (2026-09-25); the renames are being executed. An audit of the numeral-system heads against prior
 art, and a proposal. The renames are not made yet — §4 is the fork.
@@ -26,7 +24,7 @@ guaranteed to go stale. Now "One slot, many systems".
 
 What each system is actually called in the literature and in other systems. This is the
 column that should drive the naming, and it is also what the
-[oracle mappings](https://github.com/enumeratio/enumeratio/blob/main/packages/oracle/src/mappings.ts) will need.
+[oracle mappings](https://github.com/enumeratio/notatio/blob/main/packages/oracle/src/mappings.ts) will need.
 
 | Ours                  | Standard name                    | Elsewhere                                 |
 | --------------------- | -------------------------------- | ----------------------------------------- |

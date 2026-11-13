@@ -1,6 +1,6 @@
 # Design: Plausible — property checks derived from what a space declares
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Archived.** The proposal behind [[Plausible]]. Kept for its reasoning; the current page is [[Plausible]].
 
 Status: **decided** (2026-09-25). The maintainer answered Q2 and approved the small fixes. Coordinator B
 decided the rest while the maintainer was away, and relayed both. Being implemented in phased PRs:
@@ -55,7 +55,7 @@ lift Plausible's typeclasses, and weigh a Sage-style `_test_*` convention (§4.2
 ## 1. Why the lists fail
 
 `FULL_ENUMERATION_FAMILIES`, `SMALL_PARAM_CAP` and `MAX_MATERIALIZED` in
-[quickcheck.ts](https://github.com/enumeratio/enumeratio/blob/main/packages/symbols/combinatorics/collections/scripts/quickcheck.ts) encode
+[quickcheck.ts](https://github.com/enumeratio/notatio/blob/main/packages/symbols/combinatorics/collections/scripts/quickcheck.ts) encode
 facts about families, but they live somewhere else. #219 added `BoxedPlanePartitions` after it
 OOM'd. A census of all 222 families (each in its own capped process, all params equal and
 stepped up, 512 MB and 8 s per family) shows the lists were already wrong in more places:

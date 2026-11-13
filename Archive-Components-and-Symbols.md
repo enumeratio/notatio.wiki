@@ -1,10 +1,12 @@
 # Design: components and symbols
 
+> **Archived.** Written when there were Vue wrappers; they are gone and the elements are the component form. Kept for its reasoning; the current page is [[Vdom]].
+
 Status: **landed** (renames, heads, argument map, `Chart` family head, controls — all
 shipped 2026-09-15; §5–§6a below). The generated Vue and React wrappers (§2, §5 item 4)
 were removed in #439: the elements are the component form, and the markup is FullForm as
 JSX ([[Speculative Vdom Markup|Speculative-Vdom-Markup]]). Open questions moved to
-[[Speculative Components and Symbols]]. The idea: a symbol and its component are
+[[Components and Symbols|Components-and-Symbols]]. The idea: a symbol and its component are
 the same thing seen from two ends. `<Cell>` in a markdown page is the symbol `Cell` as a
 Vue component; `Histogram(data)` in a cell is the same symbol as an expression; the web
 component is how either one gets drawn. Companion to
