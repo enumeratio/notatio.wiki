@@ -1,40 +1,44 @@
-# enumeratio — wiki
+# enumeratio and notatio: the wiki
 
-This wiki holds design thinking, the project roadmap, and how work gets coordinated — the
-material that's useful to have as browsable, linkable pages rather than files scattered
-through the repo. The **public documentation** (guides, reference, the symbol catalogue)
-lives at [enumeratio.dev](https://enumeratio.dev), built from the repo's own `docs`/`web`
-content. The repo itself is [enumeratio/enumeratio](https://github.com/enumeratio/enumeratio).
+Design, direction and how the work is run, for the repository
+[enumeratio/notatio](https://github.com/enumeratio/notatio). The public documentation (guides,
+reference, the catalogue) is at [enumeratio.dev](https://enumeratio.dev) and ships with the
+packages; nothing here is user documentation.
 
-## Where to start
+## The names
 
-- **Project** (sidebar): how the project runs.
-  - **[[Roadmap]]**: open projects and open questions, by area, each with a one-line
-    status. Start here for "what's next."
-  - **[[Contributing]]**: the toolchain, the names, where a change goes, and what it has to
-    pass before it lands.
-  - **[[Lanes]]**: how coordinators and subagents divide up parallel work, land it through
-    pull requests, and keep a shared ledger.
-- **[[Design]]** (sidebar): the index of every design page.
-  - **Settled** pages say how the symbol catalogue, the notatio layer, packaging, naming and
-    the toolchain fit together; each one's own `Status:` line is the authority on how settled
-    it is.
-  - **Speculative** pages are open proposals and thinking-in-progress; nothing in them is
-    committed, and several are split-off "open questions" sections of a settled page.
-  - **Archive** pages were carried over from the project's earlier, Postgres-era incarnation:
-    ecosystem surveys (Sage, Rust, Haskell, Lean mathlib4) and ideas still open here. Each
-    says what's changed since.
+- **compute-engine** computes: the engine and the mathematics.
+- **Epsil** is compute-engine's language, and the only text syntax we read or write.
+- **enumeratio** is the catalogue: a permanent address and a record for every mathematical
+  object, and the checking that keeps the records true.
+- **notatio** is how an expression is written and shown: the presentation heads, their markup,
+  and the notebook built from them.
 
-## What moved here, and what didn't
+[[Names]] is the full rule, with a table of what belongs where.
 
-This wiki mirrors the repository's `design/` directory (settled docs) and
-`design/speculative/` (open proposals) as of **2026-09-29** — see each page for the
-original source path. It also folds in `design/roadmap.md` (an index of generated
-"what's missing" lists) and the earlier project's own wiki (41 pages; ten carried over,
-the rest superseded by this repo's architecture — see [[Roadmap]] for how the still-open
-ideas from both were rolled forward).
+## Start here
 
-The **generated frontier lists** (Wolfram frontier, Fungrim frontier, statistics/maps
-frontiers, and the rest — see [[Roadmap]] § "Where to look for work") are not duplicated
-here: they live in the repo as committed, regenerable data, and that's the actual source
-of truth for what the catalogue is missing.
+| Page | For |
+| --- | --- |
+| [[Names]] | Which of the four a thing belongs to, and how to say so in prose |
+| [[Roadmap]] | What each part is for, where it is going, and what moves into compute-engine |
+| [[Sites]] | The two sites, and the promise the catalogue's URLs make |
+| [[Ideas]] | Ideas with no design and no owner yet |
+| [[Contributing]] | The toolchain, where a change goes, tests, git, and sending work upstream |
+| [[Lanes]] | How parallel work is divided, landed and logged |
+| [[CI-and-Deployment]] | The workflows, the checks and how the site ships |
+| [[Design]] | Every design page, by subject |
+
+## How pages are named
+
+- A plain name (`Boxes`, `Structures`) states what is true now, in the present tense. Its
+  first line gives a status where one helps: current, partly built, agreed and not built.
+- `Speculative-…` is a proposal that is not adopted. When part of one is adopted, that part
+  moves to the plain page and the banner says so. When all of it is, the page is promoted to a
+  plain name or folded into one.
+- `Archive-…` is retired: a design that was replaced, an audit that was acted on, or a survey
+  from the Postgres-era project. It is kept for its reasoning and is not maintained.
+- A page that says only "This page moved" holds a name the repository's source still links.
+
+A rule that binds a change is also in the repository's `AGENTS.md`, in one line, and the two
+change together.

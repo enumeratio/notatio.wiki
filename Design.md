@@ -1,88 +1,105 @@
 # Design
 
-Every design page, by how settled it is. A settled page's own `Status:` line is the authority
-on how far it's built; open questions split off from one live on its **Speculative** page.
+Every design page, by which of the four names it falls under ([[Names]]). How pages are named
+(plain, `Speculative-`, `Archive-`) is on [[Home]]. Each page's first line gives its status.
 
-## Settled
+## compute-engine and evaluation
 
-- [[Boxes]]: the presentation tree between an expression and its rendering, and its serialisers.
-- [[Benchmarking]]: how fast enumeratio is, whether it's getting slower, and against what.
-- [[Branding|Archive-Branding]]: the names, and when one earns a brand of its own.
-- [[Component Naming|Archive-Component-Naming]]: the naming audit, its rule, and the renames it called for.
-- [[Components and Symbols|Archive-Components-and-Symbols]]: a symbol is a component; the tags and the controls.
-- [[Computation]]: how an expression is computed, and what bounds it.
-- [[Compute-Engine-Overrides]]: every place we override compute-engine, why, and which to take upstream.
-- [[Domains|Archive-Domains]]: carriers, collections and their held constructors.
-- [[Epsil Kernel Performance|Archive-Epsil-Kernel-Performance]]: why compiled Epsil kernels trail the TS kernels, cost by cost.
-- [[Examples as Data|Examples-as-Data]]: the reference examples as the home of the math tests.
-- [[Figures]]: layers in shared frames, queries with screen-blended fills, caption and legend as controls (agreed, not built).
+How an expression is computed, what we add to the engine, and what goes back to it.
+
+- [[Computation]]: how an expression is interpreted, evaluated and compiled, and what bounds it.
+- [[Compute-Engine-Overrides]]: every place we override compute-engine, why, and which to send upstream.
+- [[Structures]]: generic heads over compute-engine's protocols, after Mathlib's hierarchy; carriers.
+- [[Namespaces]]: how names are scoped and resolved.
+- [[Symbols]]: which names are ours, which are Wolfram's, and how a head is named.
+- [[Random]]: one source of randomness over collections, intervals and distributions.
+- [[Benchmarking]]: how fast we are, whether that is changing, and against what.
+
+Proposals:
+
+- [[Flat Encodings|Speculative-Flat-Encodings]]: nested values that compile.
+- [[Foreign Names|Speculative-Foreign-Names]]: renaming around each system's globals at a format boundary.
+- [[Lazy Engine|Speculative-Lazy-Engine]]: a small engine resolved per expression, and a registry.
+- [[Lazy Notation|Speculative-Lazy-Notation]]: notation that arrives with its library.
+- [[Nucleus Facade|Speculative-Nucleus-Facade]]: what a library may take from compute-engine.
+- [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]: who owns an expression's code, where it runs, who draws the answer.
+- [[Compute Host|Speculative-Compute-Host]]: a served kernel, and a reference syntax for objects.
+
+## enumeratio
+
+The catalogue, its records and checks, and the libraries that feed it.
+
+- [[Examples as Data|Examples-as-Data]]: the record format, and the examples as the tests.
+- [[Manifest]]: every head's metadata, built from the records.
+- [[Packages]]: what each package is and how they depend.
+- [[Plausible]]: the property sampler over the spaces a library declares.
+- [[Statistics and Maps|Statistics-and-Maps]]: statistics and maps live on their collection.
+- [[Restrictions]]: a restriction as a subset in the induced order.
+- [[Restriction Counts|Restriction-Counts]]: reference algorithms for counting restricted classes.
 - [[Knots]]: knot invariants and `KnotCurve`.
-- [[Legacy Port|Archive-Legacy-Port]]: features from the Postgres-era predecessor not yet brought across.
-- [[Manifest]]: symbol metadata built from the records.
-- [[Namespaces]]: how names are scoped.
+- [[Combinatorica-Audit]]: Combinatorica's names against ours.
+
+Proposals:
+
+- [[Statistics as Fields|Speculative-Statistics-as-Fields]]: statistics and maps as fields of a collection's elements.
+- [[Combinatorics Layering and Plausible|Speculative-Combinatorics-Layering-and-Plausible]]: each area owns its carriers; Plausible as heads.
+- [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]: the vocabulary of carriers, orders and options.
+- [[Posets|Speculative-Posets]]: finite posets as a carrier.
+- [[Algebras, Units and Places|Speculative-Algebras-Units-and-Places]]: a unit as a value of its algebra.
+- [[Units and Dimensions|Speculative-Units-and-Dimensions]]: units installed by libraries, one notion of dimension.
+- [[Package Scopes|Speculative-Package-Scopes]]: libraries installed once, enabled per scope.
+- [[Per-Package Repositories|Speculative-Per-Package-Repos]]: libraries in their own repositories.
+
+## notatio
+
+Writing and showing.
+
+- [[Boxes]]: the presentation tree between an expression and its rendering.
+- [[Vdom]]: the component form of an expression, and its markup.
+- [[Syntax and Formats|Syntax-and-Formats]]: the forms, from FullForm to DisplayForm, and the format registry.
+- [[Figures]]: layers in shared frames.
 - [[Notebooks]]: the notebook and the worksheet.
-- [[Packages]]: what each package is, which side of enumeratio/notatio it sits on, how they depend.
-- [[Plausible]]: the property-based sampler over our value spaces.
-- [[Random]]: random sampling over collections, intervals and distributions.
-- [[Rendering Environments|Rendering-Environments]]: an environment as a capability record, and what it changes.
-- [[Structures]]: generic heads over compute-engine's protocols, after Mathlib's hierarchy.
-- [[Symbols]]: the symbol catalogue.
-- [[Syntax and Formats|Syntax-and-Formats]]: Epsil, the forms (FullForm to DisplayForm) and the format registry.
-- [[Vdom]]: the component form of an expression.
+- [[Rendering Environments|Rendering-Environments]]: an environment as a capability record.
 
-## Speculative (open, not settled)
+Proposals:
 
-- [[Algebras, Units and Places|Speculative-Algebras-Units-and-Places]]
-- [[Combinatorics Layering and Plausible|Speculative-Combinatorics-Layering-and-Plausible]]
-- [[Components and Symbols|Speculative-Components-and-Symbols]]
-- [[Compute Host|Speculative-Compute-Host]]
-- [[Docs in Enumeratio|Speculative-Docs-as-Notebooks]]
-- [[Domains|Speculative-Domains]]
-- [[Evaluation|Speculative-Evaluation]]
-- [[Flat Encodings for Nested Values|Speculative-Flat-Encodings]]
-- [[Foreign Names|Speculative-Foreign-Names]]
-- [[Graphics and Space|Speculative-Graphics-and-Space]]
-- [[Plotting|Speculative-Plotting]]: the gap to Wolfram, ranked; next slice, fields per pixel (`RegionPlot`, implicit curves, GPU `ContourPlot`/`DensityPlot`). Slice approved 2026-11-12; building.
-- [[Knots|Speculative-Knots]]
-- [[Kernel as a Job Store|Archive-Kernel-as-Job-Store]]
-- [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]
-- [[Lazy Engine|Speculative-Lazy-Engine]]
-- [[Lazy Notation|Speculative-Lazy-Notation]]
-- [[Namespaces|Speculative-Namespaces]]
-- [[Numeral Naming|Archive-Numeral-Naming]]
-- [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]
-- [[Restrictions|Restrictions]]
-- [[Restriction counts: reference algorithms|Restriction-Counts]]
-- [[Overloads as Data|Archive-Overloads-as-Data]]
-- [[Posets|Speculative-Posets]]
-- [[Nucleus Facade|Speculative-Nucleus-Facade]]
-- [[Per-Package Repositories|Speculative-Per-Package-Repos]]
-- [[Package Scopes|Speculative-Package-Scopes]]
-- [[Plausible|Archive-Plausible-Design]]
-- [[Prose Pipeline|Speculative-Prose-Pipeline]]
-- [[Rendering Environments|Speculative-Rendering-Environments]]
-- [[Native Rendering|Speculative-Native-Rendering]]
-- [[Box Primitives|Speculative-Box-Primitives]]
-- [[Sessions as Data|Speculative-Sessions-as-Data]]
-- [[Statistics and Maps|Statistics-and-Maps]]
-- [[Symbol Metadata|Archive-Symbol-Metadata]]
-- [[Symbols|Speculative-Symbols]]
-- [[Syntax and Formats|Speculative-Syntax-and-Formats]]
-- [[Units and Dimensions|Speculative-Units-and-Dimensions]]
-- [[Vdom Canonical Form|Archive-Vdom-Canonical-Form]] (superseded by Vdom Markup)
-- [[Vdom Markup|Speculative-Vdom-Markup]]
+- [[Box Primitives|Speculative-Box-Primitives]], [[Lazy Grid|Speculative-Lazy-Grid]], [[Prose Pipeline|Speculative-Prose-Pipeline]]: what is still open after their designs were adopted into [[Boxes]].
+- [[Vdom Markup|Speculative-Vdom-Markup]]: what is still open after its design was adopted into [[Vdom]].
+- [[Plotting|Speculative-Plotting]]: plots drawn from sampled fields.
+- [[Graphics and Space|Speculative-Graphics-and-Space]]: where graphics and space sit.
+- [[Rendering Environments|Speculative-Rendering-Environments]]: the axes along which environments differ.
+- [[Native Rendering|Speculative-Native-Rendering]]: boxes on mobile without web components.
+- [[Sessions as Data|Speculative-Sessions-as-Data]]: how a web kernel carries calls and a session's record.
+- [[Docs as Notebooks|Speculative-Docs-as-Notebooks]]: the documentation written as notebook documents.
 
-## Archive (from the earlier, Postgres-era enumeratio)
+## Archive
 
-Carried over because the idea is still open here; each page says what's changed since.
+Retired pages, kept for their reasoning and not maintained.
 
+Replaced designs and finished audits:
+
+- [[Branding|Archive-Branding]]: candidate names for parts of the project; replaced by [[Names]].
+- [[Component Naming|Archive-Component-Naming]]: the audit that set the tag-naming rule.
+- [[Components and Symbols|Archive-Components-and-Symbols]]: a symbol is a component; now on [[Vdom]].
+- [[Domains|Archive-Domains]]: carrier domains as a separate package; now [[Structures]].
+- [[Epsil Kernel Performance|Archive-Epsil-Kernel-Performance]]: compiled Epsil against the hand kernels, measured.
+- [[Kernel as a Job Store|Archive-Kernel-as-Job-Store]]: a spike that was not adopted.
+- [[Legacy Port|Archive-Legacy-Port]]: what the Postgres-era project did that this one does not.
+- [[Numeral Naming|Archive-Numeral-Naming]]: the audit behind the numeral names.
+- [[Overloads as Data|Archive-Overloads-as-Data]]: the design now on [[Manifest]].
+- [[Plausible Design|Archive-Plausible-Design]]: the proposal behind [[Plausible]].
+- [[Symbol Metadata|Archive-Symbol-Metadata]]: metadata as data, in its first form.
+- [[Vdom Canonical Form|Archive-Vdom-Canonical-Form]]: replaced by the vdom markup.
+
+From the Postgres-era project:
+
+- [[Element Relations|Archive-Element-Relations]]
+- [[Expression Notebook and Compute-Engine Adoption|Archive-Expression-Notebook-and-Compute-Engine-Adoption]]
+- [[Related Systems Candidates|Archive-Related-Systems-Candidates]]
+- [[Render Assets|Archive-Render-Assets]]
+- [[Rendering / Printer Config|Archive-Rendering-Printer-Config]]
 - [[Survey: Browser Math Libraries|Archive-Survey-Browser-Math-Libraries]]
 - [[Survey: Haskell|Archive-Survey-Haskell]]
 - [[Survey: Lean mathlib4|Archive-Survey-Lean-Mathlib4]]
 - [[Survey: Rust Traits and Number Libraries|Archive-Survey-Rust-Traits-and-Number-Libraries]]
 - [[Survey: Sage Category System|Archive-Survey-Sage-Category-System]]
-- [[Related Systems Candidates|Archive-Related-Systems-Candidates]]
-- [[Element Relations|Archive-Element-Relations]]
-- [[Expression Notebook and Compute-Engine Adoption|Archive-Expression-Notebook-and-Compute-Engine-Adoption]]
-- [[Render Assets|Archive-Render-Assets]]
-- [[Rendering / Printer Config|Archive-Rendering-Printer-Config]]
