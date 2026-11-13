@@ -2,7 +2,7 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **awaiting sign-off** (2026-11-12, BL-396). A survey of what notatio draws, the gap to
+Status: **slice approved** (Dean, 2026-11-12, with every lean in §5); building (BL-396). A survey of what notatio draws, the gap to
 Wolfram's visualization functions (and Sage's where it adds something), and one slice to build
 first: **field plots drawn per pixel**, which adds `RegionPlot` and implicit curves and makes
 `DensityPlot` and `ContourPlot` exact at every zoom. Nothing here adds a math head; plots are
@@ -218,14 +218,13 @@ the CPU route, with the records; (b) the shader host, the shared view, slots and
    the field host's `plotFn` in 3-D.
 3. **Dense vector fields** (row 5) on the field host: `StreamDensityPlot`, line integral convolution.
 
-## 5. For Dean
+## 5. Decisions (Dean, 2026-11-12: every lean accepted)
 
-1. The slice: fields per pixel (§3), in two PRs, before curve options and 3-D?
-2. Hard renames `Levels` → `Contours`, `Filled` → `ContourShading`, `N` → `PlotPoints`,
-   `XLabel`/`YLabel` → `FrameLabel`, no aliases?
-3. `ContourShading` default: `False` (today's lines; our booleans default `False`) or Wolfram's
-   shaded default?
-4. `RegionFunction` body over the plot's variables (`RegionFunction -> (x^2 + y^2 < 9)`) as the
-   primary spelling, with a `Function` accepted?
-5. Overlapping regions in `RegionPlot([p, q], …)`: `ColorMixing -> "Normal"` with translucent
-   fills (Wolfram's look) as the default?
+1. Fields per pixel (§3) first, in two PRs, before curve options and 3-D.
+2. Hard renames, no aliases: `Levels` → `Contours`, `Filled` → `ContourShading`, `N` → `PlotPoints`
+   on the field plots; `FrameLabel -> [x, y]` captions their frame.
+3. `ContourShading` defaults to `False` (lines), by the booleans-default-`False` rule.
+4. `RegionFunction -> (x^2 + y^2 < 9)`, a predicate over the plot's variables, is the primary
+   spelling; a `Function` is accepted.
+5. Overlapping regions of `RegionPlot([p, q], …)` are translucent and painted each over the last
+   (`ColorMixing -> "Normal"`) unless `ColorMixing` says otherwise.
