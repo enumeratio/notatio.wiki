@@ -225,7 +225,8 @@ its conflicts by hand.
   always safe: on `main`, on a branch, on a half-rebased tree. It imports only Node's own
   modules and reads the files git tracks, so a copy of it runs from anywhere in the tree. Its
   header comment says what it converts, what it leaves for a hand port, and its after-steps:
-  what to run once it has rewritten the tree (`vp install`, the formatter, a build). The
+  what to run once it has rewritten the tree (`vp install`, `vp fmt` on the files it touched, a
+  build). The
   formatter is always one of them, since it sorts imports and a rewritten import moves. A
   codemod's output is its rewrite plus its after-steps; two runs agree only when both ran them.
   `--check` reports what the rewrite would change and exits non-zero.
@@ -246,7 +247,7 @@ its conflicts by hand.
   git rebase <landing>^                                  # clean: nothing from the codemod yet
   git show <landing>:tools/codemods/<name>.ts > .scratch/<name>.ts
   node .scratch/<name>.ts                                # the rewrite
-  vp install && vp check --fix                           # its after-steps, as its header lists them
+  vp install && vp fmt <touched files>                   # its after-steps, as its header lists them
   git add -u && git commit -m "chore: apply the <name> codemod"
   git rebase origin/main                                 # only real conflicts remain
   ```
