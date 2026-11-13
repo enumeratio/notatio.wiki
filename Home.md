@@ -36,7 +36,8 @@ packages; nothing here is user documentation.
 - `Speculative-…` is a proposal that is not adopted. When part of one is adopted, that part
   moves to the plain page and the banner says so. When all of it is, the page is promoted to a
   plain name or folded into one.
-- `Archive-…` is retired: a design that was replaced, an audit that was acted on, or a survey
+- `Archive-…` is retired: a design that was replaced, an adopted design as first written, an
+  audit that was acted on, or a survey
   from the Postgres-era project. It is kept for its reasoning and is not maintained.
 - A page that says only "This page moved" holds a name the repository's source still links.
 

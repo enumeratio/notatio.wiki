@@ -105,8 +105,8 @@ cacheable identity — the same machinery, addressed rather than posted.
 
 ## 4. Input syntax & output forms
 
-Moved to [syntax-and-formats.md](Syntax-and-Formats): Epsil is the default input
-and Epsil's restricted subset (what notatio reads and writes), `$…$` islands for LaTeX, the `:` pragma model, and the shared
+These are on [[Syntax and Formats|Syntax-and-Formats]]: Epsil as the default input (an attribute or a cell
+holds one expression), `$…$` islands for LaTeX, the `:` pragma model, and the shared
 form/syntax resolver. The host's `/eval` `syntax` and `form` fields use that same
 resolver. Shell escaping (single-quote / heredoc) lives there too.
 
