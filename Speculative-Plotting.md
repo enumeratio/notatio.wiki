@@ -57,9 +57,10 @@ Two candidates named when this lane opened are already built: `VectorPlot` and `
 exist (on the CPU, which is right for arrows and polylines), and `Plot` already samples
 adaptively. What is missing next to them is `RegionPlot`, and `Exclusions`.
 
-Not in this lane: BL-322 (A; plot fixes, among them "2-D Plot ignores range" and "contour
-aspect") and BL-329 (A; the notebook's shared range). Row 2 overlaps BL-322 in
-`plot-box.ts`/`plot-view.ts`, another reason it goes second.
+Not in this lane: BL-329 (the notebook's shared range for `Plot` and `Plot3D`, an open design
+call). BL-322's plot fixes (explicit ranges, square field plots) merged as #1213, so no lane
+holds the plot files. A change to field output may need the cli vector-plot golden regenerated
+(`UPDATE_*`), coordinated with B's cli test lane.
 
 ## 3. Recommended slice: fields per pixel
 
@@ -211,7 +212,7 @@ the CPU route, with the records; (b) the shader host, the shared view, slots and
 1. **Curve options** (row 2): `Exclusions -> Automatic | None | [x == a, …]`, where `Automatic`
    asks the `interval-js` compile of the expression whether a segment's image is bounded, bisects
    to the break, and never joins across it; `MaxRecursion`, `ClippingStyle`, `PlotStyle`,
-   `Filling` in full, labeled `PlotLegends`. After BL-322 lands, in the same files.
+   `Filling` in full, labeled `PlotLegends`.
 2. **A depth-buffered drawer for `Graphics3DBox`** (rows 3 and 4): then `ParametricPlot3D`,
    `RevolutionPlot3D`, `SphericalPlot3D`, `Mesh`/`MeshFunctions`, and `ContourPlot3D` by marching
    the field host's `plotFn` in 3-D.
