@@ -42,6 +42,7 @@ on how far it's built; open questions split off from one live on its **Speculati
 - [[Flat Encodings for Nested Values|Speculative-Flat-Encodings]]
 - [[Foreign Names|Speculative-Foreign-Names]]
 - [[Graphics and Space|Speculative-Graphics-and-Space]]
+- [[Plotting|Speculative-Plotting]]: the gap to Wolfram, ranked; next slice, fields per pixel (`RegionPlot`, implicit curves, GPU `ContourPlot`/`DensityPlot`). Awaiting sign-off.
 - [[Knots|Speculative-Knots]]
 - [[Kernel as a Job Store|Speculative-Kernel-as-Job-Store]]
 - [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]
