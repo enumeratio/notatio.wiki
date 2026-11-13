@@ -15,12 +15,12 @@ _timings_ for the same questions, asked the same way, with no translation cost i
   `history.json` on the orphan `perf-data` branch (last 60 runs). It flags drift against the
   trailing median: at least 5 prior runs, and both ≥1.5× and ≥200 ms. It cpu-profiles the
   three slowest files. This measures _test suites_, not math. It stays as it is.
-- **`@enumeratio/evaluation`**. `evaluateDetailed` returns `ms` per call, but that is wall
+- **`@notatio/evaluation`**. `evaluateDetailed` returns `ms` per call, but that is wall
   time through a worker, including queue wait and messaging. That's fine for deadlines and too
   coarse for timing. `verificationTest` times in process with `performance.now()`, rounded to
   milliseconds.
-- **`@enumeratio/oracle`**. `emit(expr, system)` turns MathJSON into native source for
-  wolfram (through `@enumeratio/wolfram`), sympy, mpmath, sage, oscar, julia, mathlib4 and
+- **`@notatio/oracle`**. `emit(expr, system)` turns MathJSON into native source for
+  wolfram (through `@notatio/wolfram`), sympy, mpmath, sage, oscar, julia, mathlib4 and
   rust, from `MAPPINGS`, or names the heads it is missing. `runIn` runs one process per batch
   of 40 with a per-item cap, under the `runBounded` RSS watchdog. That is the translator and
   the process discipline we need; neither times anything today.
@@ -180,7 +180,7 @@ Pinned-seed benchmarks are the trend line. Date-seeded ones are exploration.
 ## 4. Generators: native scripts, ahead of time
 
 `packages/bench` (tooling, beside `oracle`) has one generator per system. It
-reads the catalogue, emits each case through `@enumeratio/oracle`'s `emit`, and writes one
+reads the catalogue, emits each case through `@notatio/oracle`'s `emit`, and writes one
 self-contained script per system into `packages/bench/generated/`: `bench.wl`, `bench.py`
 (mpmath/sympy), `bench.sage.py`, `bench.jl`, `src/bin/bench.rs` in the oracle's crate,
 `bench.oscar.jl`, and `bench.ts` for our own side.

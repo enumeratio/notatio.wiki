@@ -1,6 +1,6 @@
 # The symbol manifest
 
-Status: **partly built**: `@enumeratio/manifest` is built from the records and a bare
+Status: **partly built**: `@notatio/manifest` is built from the records and a bare
 compute-engine; it carries typed signatures, the resolver, registries and the libraries
 host. Delivery of component wrappers made at runtime is direction.
 
@@ -10,7 +10,7 @@ Every head we know, and everything about it that can be known without loading it
 which package declares it, its overloads and their types, its parameter names, its
 summary, whether it holds its arguments. One table, assembled at build time from the
 records (each head's `reference/<Head>/index.md`, with its `examples.tsv`, read through
-`@enumeratio/entry/node`; [[Symbol Metadata|Archive-Symbol-Metadata]]) and each package's
+`@notatio/entry/node`; [[Symbol Metadata|Archive-Symbol-Metadata]]) and each package's
 `enumeratio` field in its `package.json`, plus a bare compute-engine for the engine's own heads.
 
 Three things follow from having it:
@@ -42,7 +42,7 @@ attributes: [HoldAll]
 ```
 
 The declaring package reads its heads' types and summaries back from the manifest
-(`@enumeratio/manifest/package/<name>`), so a signature is written once, in the record.
+(`@notatio/manifest/package/<name>`), so a signature is written once, in the record.
 census declares every package in order and notes what each one does to each head -- adds
 it, re-signs it, replaces its handler (`src/contributions.ts`); its manifest test requires a
 typed row for every such contribution, with the type the engine ends up printing and
@@ -111,7 +111,7 @@ record says so by leaving it.
 Building from code would mean booting every package's `declare` into an engine at build
 time. The manifest would then depend on every symbol package, and every symbol package
 depends on the manifest (for its own types and summaries): a cycle. Built from the records,
-the manifest depends only on `@enumeratio/entry` (which reads records) and
+the manifest depends only on `@notatio/entry` (which reads records) and
 compute-engine, and sits at the bottom of the build graph.
 
 The price is that the record is the source and the code must agree with it, which the
@@ -147,7 +147,7 @@ the packages its handlers construct heads from (§5.2), and loading it loads the
 ## Components
 
 Generic elements are defined from the manifest's names and parameter names, on demand:
-`@enumeratio/components` defines the ones a page actually uses, as they appear
+`@notatio/components` defines the ones a page actually uses, as they appear
 (`defineOnDemand`), and a structural component defines its children's before reading them. 
 
 ## Cost at scale
@@ -177,7 +177,7 @@ scale is doing something per head eagerly, so:
 
 ## Delivery
 
-`@enumeratio/manifest` builds from the records into `dist/` (`node scripts/build.ts`, then
+`@notatio/manifest` builds from the records into `dist/` (`node scripts/build.ts`, then
 `vp pack`): the whole manifest at the root export (name, package, parameter names, overload
 types, attributes; no prose), and one module per package at `./package/<name>` with that
 package's summaries and types for its `declare`. A library's `build` calls the manifest's bins,
@@ -190,7 +190,7 @@ Built: the manifest package, with `type` and `attributes` in the record schema; 
 for every contribution a package makes (held by census's manifest test); the overload table
 and `overrides`; the resolver and registries (`createResolver`, `createRegistryResolver`),
 which load a package when an expression first needs one; the libraries host
-(`./libraries`); on-demand element definition in `@enumeratio/components`.
+(`./libraries`); on-demand element definition in `@notatio/components`.
 
 Open: retiring the remaining `wrapOperator` chains in favour of rows (they buy
 declare-order independence rather than a smaller engine, and need rows that see operands as

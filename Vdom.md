@@ -121,7 +121,7 @@ Epsil, evaluation and reduction load on first render.
 
 Evaluation by name declares only what an expression names:
 
-- **A registry resolves a name** (`createRegistryResolver` in `@enumeratio/manifest`) to a package or to an Epsil
+- **A registry resolves a name** (`createRegistryResolver` in `@notatio/manifest`) to a package or to an Epsil
   definition as data. `manifestRegistry` serves our packages, `definitionRegistry` a curator's definitions,
   `combineRegistries` composes them. A name nobody resolves stays symbolic and is reported.
 - **`.` is the namespace separator**, which Epsil already parses as field access: a namespace is a constant symbol
@@ -144,7 +144,7 @@ Evaluation by name declares only what an expression names:
 - **Examples are the install check**: a definition whose examples do not evaluate to their `expected` is refused or
   flagged. `pack-library --since <previous>` computes the version bump the change needs; a library's CI runs it as
   `.github/actions/pack-library`.
-- **Notation is data**: `reference/<Name>/notation.json`, compiled by `@enumeratio/boxes`, so a host loads a
+- **Notation is data**: `reference/<Name>/notation.json`, compiled by `@notatio/boxes`, so a host loads a
   library's LaTeX and box templates before it builds an engine. It is not part of the pin.
 - **Hosts read them through the kernel** (`createKernel` in `packages/symbols/evaluation/evaluation/src/kernel.ts`): each definition
   is fetched, checked and declared the first time a call names it, so a page's worker kernel and the build's
@@ -154,7 +154,7 @@ Evaluation by name declares only what an expression names:
 
 ## Where it lives
 
-- `packages/formats/src/markup.ts`: the reader and printer; `optionsOf` and `withOptions` come from `@enumeratio/engine`, re-exported by `formats`.
+- `packages/formats/src/markup.ts`: the reader and printer; `optionsOf` and `withOptions` come from `@notatio/engine`, re-exported by `formats`.
 - `packages/frontend/src/vdom.ts`, `symbols.ts`, `box-tags.ts`: the renaming, the lowering table, the tag map. No
   UI framework, no DOM at import; the CLI draws through it in Node.
 - `packages/components/src/generic.ts`, `box-elements.ts`, `structure.ts`, `scope.ts`: the elements, the box tags,

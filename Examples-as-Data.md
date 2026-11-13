@@ -31,12 +31,12 @@ Front-matter fields that code reads by name (`packages/entry/src/types.ts` defin
   head is, a statistic or map with the carriers it is defined on, a graded collection, or a
   carrier with the glyph that draws its elements.
 
-Read and write records through `@enumeratio/entry/node` (`readHead`, `writeHead`,
+Read and write records through `@notatio/entry/node` (`readHead`, `writeHead`,
 `updateHead`, `readEntries`, `writeEntries`); never hand-parse them. Hand edits are fine, and
 `packages/reference/scripts/format-records.ts` tidies them. A TSV cell holds its text as
 written. A cell that can't sit in a row as written (a tab, a line break, a leading `"`, the
 empty string) holds a JSON string. Everything else reads the records through
-`@enumeratio/reference/node` (`referenceData`). To add a head, add its folder.
+`@notatio/reference/node` (`referenceData`). To add a head, add its folder.
 
 ## The example row
 

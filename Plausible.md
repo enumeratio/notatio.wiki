@@ -1,6 +1,6 @@
 # Plausible: property checks derived from what a space declares
 
-Status: **partly built**: the leaf package `@enumeratio/plausible` (`Gen`, seeding, size ramp, edge-biased draws), the capability-driven runner (`collections/scripts/plausible.ts`, run nightly by `plausible.yml`), the contract test and the carrier laws. Not yet: the ratchet is not empty (`collections/tests/plausible-undeclared.json` lists the undeclared families), so `declared` is not yet required. The rest of §9 is plan.
+Status: **partly built**: the leaf package `@notatio/plausible` (`Gen`, seeding, size ramp, edge-biased draws), the capability-driven runner (`collections/scripts/plausible.ts`, run nightly by `plausible.yml`), the contract test and the carrier laws. Not yet: the ratchet is not empty (`collections/tests/plausible-undeclared.json` lists the undeclared families), so `declared` is not yet required. The rest of §9 is plan.
 
 Plausible is the property-based sampler over our value spaces, named after Lean 4's Plausible (formerly SlimCheck), whose typeclasses it lifts. It is part of the catalogue's checking, beside the oracle lanes. It samples
 each space by **introspecting what the space declares**, and keeps no hand lists of families in
@@ -63,7 +63,7 @@ The same facts matter outside tests. `At` and `RandomChoice` reach a family thro
 
 | Plausible                | Ours                                                                                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `Gen α` reading a size   | `Gen<T> = (rng, size) => T`, seeded, in the leaf package `@enumeratio/plausible`                                    |
+| `Gen α` reading a size   | `Gen<T> = (rng, size) => T`, seeded, in the leaf package `@notatio/plausible`                                       |
 | `Arbitrary`              | Params from `Param` specs (§3.2); elements through the proxy                                                        |
 | `SampleableExt`          | `proxy = address = (params, rank)`, `interp = unrank`, `Repr proxy` = the replay line                               |
 | `Shrinkable`             | On the proxy: params toward `min`, then rank toward 0. Generic, never per family                                    |
@@ -266,7 +266,7 @@ agrees with itself. The oracle run (`oracle-plausible`) tests **external agreeme
 Sage, Wolfram and the rest, at the edges of documented examples.
 
 - **Shared:** `Gen`, date and per-key seeding, and edge-biased draws, all from
-  `@enumeratio/plausible`.
+  `@notatio/plausible`.
 - **The oracle gains param specs.** A family call's params are resampled from its `Param` spec,
   so its hand list of structural heads shrinks to non-family heads.
 - **Findings from either become hidden examples** in the head's `examples.tsv`.

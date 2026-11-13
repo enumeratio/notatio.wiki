@@ -144,9 +144,9 @@ promise we can keep, including for a type declared in a notebook.
 
 ## What moves
 
-- `@enumeratio/structures` holds the protocols, their records and the generic heads' handlers.
+- `@notatio/structures` holds the protocols, their records and the generic heads' handlers.
 - The `FiniteDimensionalAlgebra` protocol carries what a provider registry would (second slice, below).
-- `Random`'s sampler registry (`@enumeratio/engine`'s `random.ts`) is to become `Sampleable`.
+- `Random`'s sampler registry (`@notatio/engine`'s `random.ts`) is to become `Sampleable`.
 - The `Min`/`Round`/`Clamp` widenings in `combinatorics` are to be replaced by conformances.
 
 ## First slice: orders and ticks
@@ -200,11 +200,11 @@ A type whose values _name_ an algebra is a Sage parent more than a Mathlib typec
 Mathlib the algebra is the type of its elements. The element-level structure -- the product as
 a `Ring` -- waits until an algebra's elements have types to dispatch on. Until then the ordered
 product (`NonCommutativeMultiply`, `GeometricProduct`, `CircleTimes`) stays a registry of
-products, each declining what isn't its own, in `@enumeratio/structures`.
+products, each declining what isn't its own, in `@notatio/structures`.
 
 ## Carriers
 
-`@enumeratio/structures` owns the generic carrier machinery:
+`@notatio/structures` owns the generic carrier machinery:
 
 - `declareCarriers(ce, carriers)` mints each carrier's nominal type and held constructor.
 - `declareCarrierPlurals` mints the plural type-space name (`Permutations`, `GaussianIntegers`).

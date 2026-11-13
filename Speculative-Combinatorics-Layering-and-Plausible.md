@@ -6,7 +6,7 @@ Two linked designs: the combinatorial packages are layered so a carrier sits bes
 
 ## In one screen
 
-- **One package, `@enumeratio/combinatorics`, one subpath per area** (permutations, partitions,
+- **One package, `@notatio/combinatorics`, one subpath per area** (permutations, partitions,
   compositions, words, lattice paths, trees, set partitions, tableaux, …). An area module owns
   its carrier types and constructors, its families, its statistics and maps, and its records.
 - **Carriers are declared before families, in the same call**, so typed elements are the
@@ -126,7 +126,7 @@ pieces end up once it is carved.
 
 ## 4. Migration
 
-The steps below are in order. Each ships on its own and keeps the reference run, the site build and the CLI demo goldens green, with only a record's `library` field changing. Steps 1 to 4 are done: families that have a carrier are typed, `collections` and `domains` are one package, `declareCombinatorics` is the one entry point the hosts call, and each carrier lives in its owning package, declared through `@enumeratio/structures`' carrier machinery ([[Packages]] §5). The `carrierTypes` option is gone.
+The steps below are in order. Each ships on its own and keeps the reference run, the site build and the CLI demo goldens green, with only a record's `library` field changing. Steps 1 to 4 are done: families that have a carrier are typed, `collections` and `domains` are one package, `declareCombinatorics` is the one entry point the hosts call, and each carrier lives in its owning package, declared through `@notatio/structures`' carrier machinery ([[Packages]] §5). The `carrierTypes` option is gone.
 
 1. **Every family that has a carrier is typed first.** Typing is a property of the family, not of this move.
 2. **Merge `collections` and `domains`** into `combinatorics` wholesale, both source trees intact. The devDependency between them goes, and with it the code written twice because neither could import the other.

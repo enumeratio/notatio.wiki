@@ -66,7 +66,7 @@ The library-template layout, as one tree:
 - **Its tests**, including the pinned form columns in `examples.tsv`.
 - **Its `package.json`**: the `enumeratio` field (namespace, index, `system` range, mappings, notation) plus `requires` in place of its `hierarchy.ts` row, and `peerDependencies` on compute-engine and the libraries it extends, so an engine holds one copy of each.
 
-**What it needs from core** is a published toolchain, a CLI (working name `@enumeratio/toolchain`) over what now sits in scripts:
+**What it needs from core** is a published toolchain, a CLI (working name `@notatio/toolchain`) over what now sits in scripts:
 
 - `pack` and `--since` ([`pack-library.ts`](https://github.com/enumeratio/notatio/blob/main/packages/manifest/scripts/pack-library.ts)), which are the [`pack-library` action](https://github.com/enumeratio/notatio/blob/main/.github/actions/pack-library/action.yml) today;
 - `check`: the install check, the hierarchy guard against `requires`, notation collisions within the library;
@@ -155,7 +155,7 @@ A change across repos is two lanes with an `after:` link. A compute-engine bump 
 
 ## 6. Decisions and remaining questions
 
-**Decided:** every lean below stands. Libraries version independently against a `system` range; records stay in their library; generated cross-library data is built in census or the distribution, never committed; core bumps compute-engine first and a bot opens the per-library PRs; nightly census feedback is acceptable, with an opt-in downstream run for core PRs; we own the `@enumeratio` scope as an npm org.
+**Decided:** every lean below stands. Libraries version independently against a `system` range; records stay in their library; generated cross-library data is built in census or the distribution, never committed; core bumps compute-engine first and a bot opens the per-library PRs; nightly census feedback is acceptable, with an opt-in downstream run for core PRs; the scope is `@notatio`, an npm org we own.
 
 
 1. **Lockstep or independent versions?** Lean: independent per library, a `system` range, and the census-blessed distribution for anything that ships whole.
@@ -163,7 +163,7 @@ A change across repos is two lanes with an `after:` link. A compute-engine bump 
 3. **Where does generated cross-library data live** (manifest table, crosswalk, forms table, declarers)? Lean: built in the distribution or census from the installed libraries, never committed. External-source snapshots are fetched and cached in census.
 4. **Compute-engine bumps.** Direction: only the core depends on compute-engine (§4), so a bump becomes a core release, classified as patch-safe or library-visible; census reports which libraries pass on the new core and a bot opens each library's range bump. Not adopted yet: bumps stay as they are until the facade exists. Open: which subset the facade exposes, and how components are encapsulated.
 5. **CI cost and feedback latency.** Per-repo CI is smaller, but the nightly census holds all the cross-checking. Is next-morning feedback on a cross-library break acceptable, or do core and `structures` PRs always run the downstream job?
-6. **npm scope and publishing.** Nothing is published yet; the `@enumeratio` scope is ours, an npm org. Public or private, trusted publishing with provenance, WTFPL. Rename before the first publish, or accept the names? (`utils` is the only package not marked `private`.)
+6. **npm scope and publishing.** Nothing is published yet; the scope is `@notatio`, an npm org ([[Names]]). Public or private, trusted publishing with provenance, WTFPL. (`utils` is the only package not marked `private`.)
 7. **Grouped repos.** Is `combinatorics` + `statistics` + `polytope` the only cluster, or do `diagram` + `braid` and `hypercomplex` + `geometric` stay together too?
 8. **Core's edge.** Do `evaluation`, `ce-patches`, `formats` and `bench` stay in core, or become their own repos?
 9. **Code libraries.** Every library of ours is code. Is "trusted origin by scope" the whole policy, and what do third-party code libraries get beyond it?

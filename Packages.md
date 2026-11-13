@@ -16,8 +16,8 @@ not the census.
   cache), `ce-bump` (move the compute-engine pin), `ce-downstream` (a fast slice of our tests
   against a compute-engine build), `split-check` and `tarball-check` (build and test from
   packed tarballs alone), `publish` (prepare the core for GitHub Packages), `perf`
-  (`@enumeratio/perf-tools`, advisory CI perf drift), and `static-imports.ts`.
-- `web/`: `@enumeratio/web`, the docs site.
+  (`@notatio/perf-tools`, advisory CI perf drift), and `static-imports.ts`.
+- `web/`: `@notatio/web`, the docs site.
 
 Package names are independent of paths, and not all of them have caught up with what the
 packages do; renames wait ([[Names]]).
@@ -127,7 +127,7 @@ flowchart BT
 
 ## 5. Carriers
 
-A carrier is declared by the package that owns it, through `@enumeratio/structures`' carrier
+A carrier is declared by the package that owns it, through `@notatio/structures`' carrier
 machinery ([[Structures]] § Carriers); each package declares its own (`git grep declareCarriers`
 lists them).
 

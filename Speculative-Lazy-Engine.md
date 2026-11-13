@@ -6,7 +6,7 @@ Two problems with one cause. `<Head>` tags in prose ([[Speculative Prose Pipelin
 
 ## 1. What is built
 
-- The resolver is in `@enumeratio/manifest` (`createResolver`, `plan`, `packagesFor`): a host lists its libraries by package, and an engine gets only what an expression's names need. It is held to the full engine over the reference examples (`reference`'s `tests/resolver.test.ts`).
+- The resolver is in `@notatio/manifest` (`createResolver`, `plan`, `packagesFor`): a host lists its libraries by package, and an engine gets only what an expression's names need. It is held to the full engine over the reference examples (`reference`'s `tests/resolver.test.ts`).
 - compute-engine is a lazy chunk on the site, and the session worker resolves libraries per notebook.
 - The site builds on VitePress 2 (Rolldown-Vite).
 

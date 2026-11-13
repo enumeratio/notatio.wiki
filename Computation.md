@@ -27,13 +27,13 @@ compute-engine parses, evaluates and compiles. We extend it, head by head:
 
 - **Handlers.** A head we declare carries an `evaluate` handler (symbolic, and `N` where the
   head is numeric), and optionally a `compile` handler. A head compute-engine already has is
-  extended in place (`@enumeratio/engine`'s `wrapOperator`, `widenSignature`), never
+  extended in place (`@notatio/engine`'s `wrapOperator`, `widenSignature`), never
   re-declared, so its other handlers survive. `packages/ce-patches` holds what should move
   into compute-engine itself.
 - **Kernels.** The arithmetic under the handlers: bigint number theory in `residues`,
   big-decimal kernels in `analytic` (`bigzeta.ts`, the Euler–Maclaurin sums, correctly rounded
   `N(x, d)`), exact combinatorics in `combinatorics`.
-- **Bounds.** `@enumeratio/evaluation` (§5): cancellation, deadlines, isolated evaluators,
+- **Bounds.** `@notatio/evaluation` (§5): cancellation, deadlines, isolated evaluators,
   sessions and `VerificationTest`.
 
 ## 2. Interpretation
@@ -103,7 +103,7 @@ through it, and the GPU portraits run it per pixel.
   not exponent. The portraits use their own complex emitter (`emitComplexGLSL`), since the
   GLSL target is real-scalar, and it hoists literals into uniforms so a slider move doesn't
   rebuild the shader.
-- **Translation is not compilation.** `@enumeratio/wolfram` (MathJSON to Wolfram Language) and
+- **Translation is not compilation.** `@notatio/wolfram` (MathJSON to Wolfram Language) and
   the oracle's per-system emitters turn an expression into another system's source to compare
   answers and timings. They produce text to run elsewhere, never a function to call here.
 
@@ -112,7 +112,7 @@ without a kernel) goes through §3.
 
 ## 5. Bounding a computation
 
-`@enumeratio/evaluation` decides **when** a computation runs, **how long** and **how much
+`@notatio/evaluation` decides **when** a computation runs, **how long** and **how much
 memory** it may take, **whether it is cancelled**, and **whether its answer checks out**. It
 applies to evaluation (§3). A compiled function (§4) is plain code with no
 checkpoints, so only an isolated evaluator's hard kill (§5.3) can stop it. It exists so a page,
@@ -137,9 +137,9 @@ discarded.
 - **async** `evaluateAsync` handler: the caller's signal combined with a timeout signal.
 
 A deadline only interrupts code that looks at it. compute-engine's loops do; our bigint kernels
-did not. `@enumeratio/engine` therefore carries a small cooperative checkpoint — a deadline stack
+did not. `@notatio/engine` therefore carries a small cooperative checkpoint — a deadline stack
 set by `TimeConstrained` (and anyone else), and `checkpoint()` that throws when it has passed —
-and the long loops in `@enumeratio/residues` (Pollard–Brent rho, baby-step giant-step, root
+and the long loops in `@notatio/residues` (Pollard–Brent rho, baby-step giant-step, root
 enumeration) call it. It lives in `engine` so the kernels need no dependency on this package.
 
 ### 5.3 Isolation, for memory
@@ -148,12 +148,12 @@ JavaScript cannot cap the memory of a synchronous computation in its own process
 `MemoryConstrained(expr, bytes, failexpr)` is enforced only when evaluation runs in an isolated
 evaluator; in-process it stays unevaluated (said plainly, never silently ignored).
 
-- **Node** (`@enumeratio/evaluation/node`): `evaluateIsolated(json, { memoryBytes, timeMs,
+- **Node** (`@notatio/evaluation/node`): `evaluateIsolated(json, { memoryBytes, timeMs,
 setup })` runs one evaluation in a `worker_threads` Worker with `resourceLimits` sized from
   the constraint — a real heap cap — and `terminate()` as the hard time kill. `setup` names a
   module whose `configure(ce)` declares the libraries the host engine has, so the worker's
   engine means the same things.
-- **Browser** (`@enumeratio/evaluation/browser`): a plain `Worker`, `terminate()` for time,
+- **Browser** (`@notatio/evaluation/browser`): a plain `Worker`, `terminate()` for time,
   best-effort memory only (browsers expose no per-worker cap, so this polls the page's own
   memory instead — see `probeMemoryBytes`).
 
@@ -176,7 +176,7 @@ Reference examples are, in effect, verification tests; they may be expressed thi
 
 ### 5.5 Running our own test suites under evaluation
 
-`runCases` (`@enumeratio/evaluation/node`) batch-evaluates independent `{ id, input }` cases, each on a pooled worker under its own time and memory cap, and returns results in the cases' order. A result's outcome is `"Evaluated"` (the worker answered, including a cooperative `$Aborted` value, which is a normal answer), `"Aborted"` (the worker never answered: the hard kill or a crash) or `"Error"` (an exception from evaluation). Comparison with an expected value is the caller's.
+`runCases` (`@notatio/evaluation/node`) batch-evaluates independent `{ id, input }` cases, each on a pooled worker under its own time and memory cap, and returns results in the cases' order. A result's outcome is `"Evaluated"` (the worker answered, including a cooperative `$Aborted` value, which is a normal answer), `"Aborted"` (the worker never answered: the hard kill or a crash) or `"Error"` (an exception from evaluation). Comparison with an expected value is the caller's.
 
 `packages/reference/tests/entries.test.ts` runs every documented example this way, with a generous cap per example, so a runaway example fails fast as `"Aborted"` instead of hanging the suite. A worker keeps one configured engine for its lifetime and runs each call in its own scope, so no binding leaks from one call to the next; a killed worker is replaced.
 

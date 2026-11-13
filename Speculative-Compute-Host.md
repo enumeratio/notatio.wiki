@@ -27,7 +27,7 @@ structure. This is the piece to nail down first; everything else hangs off it.
 ### Two kinds of thing to name
 
 1. **Operators / heads** — `Binomial`, `Inversions`, `HurwitzZeta`. Finite,
-   curated, already the keys of MathJSON + `@enumeratio/reference`.
+   curated, already the keys of MathJSON + `@notatio/reference`.
 2. **Object instances** — a _specific_ permutation `[3,1,2]`, partition `[5,3,3,1]`,
    the group `SymmetricGroup(4)`, the sequence "Catalan numbers". Infinite, but
    built from heads applied to arguments.
@@ -70,9 +70,9 @@ object is addressable _and_ citable:
 - **OEIS** A-numbers for sequences (Catalan → `A000108`).
 - **DLMF** section ids for special functions.
 - **Wikidata** Q-ids for named objects.
-- **Wolfram** function name (already our MathJSON alignment via `@enumeratio/wolfram`).
+- **Wolfram** function name (already our MathJSON alignment via `@notatio/wolfram`).
 
-These live in `@enumeratio/reference` (already the single source for symbol
+These live in `@notatio/reference` (already the single source for symbol
 examples) as an optional `refs: { oeis?, dlmf?, wikidata?, wolfram? }` block, and
 surface at `GET /symbol/:name`. That makes the reference package the registry of
 record for "what is this object, canonically."
@@ -121,6 +121,6 @@ not the localhost dev tool.
 
 1. Instance path encoding — confirm `(a)` (surface form) as primary, hash as alias.
 2. Where do OEIS/DLMF/Wikidata refs live and who curates them — extend
-   `@enumeratio/reference` with a `refs` block?
+   `@notatio/reference` with a `refs` block?
 3. Remote-terminal mode: is a shared session protocol (host + docs terminal) worth
    building before deployed API functions?

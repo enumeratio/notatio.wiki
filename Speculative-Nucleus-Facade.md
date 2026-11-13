@@ -1,6 +1,6 @@
 # The nucleus facade
 
-> **Speculative.** Partly adopted: the facade's main-entry types (`Engine`, `Expr`, `Json`, `HeadDefinition`, `Type`, `box`) and the opt-in `unstable` entry exist in `@enumeratio/engine` (`packages/engine/src/facade.ts`, `unstable.ts`). What remains here is a proposal: narrowing what libraries import (the lint rule and the migration), folding `ce-patches` in, and the survey below. "Nucleus" is the working name of this facade only; renaming the core package to `nucleus` is not adopted ([[Names]]).
+> **Speculative.** Partly adopted: the facade's main-entry types (`Engine`, `Expr`, `Json`, `HeadDefinition`, `Type`, `box`) and the opt-in `unstable` entry exist in `@notatio/engine` (`packages/engine/src/facade.ts`, `unstable.ts`). What remains here is a proposal: narrowing what libraries import (the lint rule and the migration), folding `ce-patches` in, and the survey below. "Nucleus" is the working name of this facade only; renaming the core package to `nucleus` is not adopted ([[Names]]).
 
 A survey of what libraries take from compute-engine, and what the facade would expose in its place. It backs the "only the nucleus knows compute-engine" direction in [[Speculative-Per-Package-Repos]] §4 and is meant to decide whether to adopt it, not to assume it. Counts are approximate and go stale; the shape of the table is the point.
 
@@ -8,7 +8,7 @@ A survey of what libraries take from compute-engine, and what the facade would e
 
 - **The import surface is tiny.** Libraries import two names almost everywhere: the `ComputeEngine` type and the `BoxedExpression` type. A handful of files import a dozen others (§2). A lint rule against direct imports is cheap, and most of the migration is one codemod.
 - **The real coupling is members, not imports.** Everything a library does with an engine is a method on a `ComputeEngine` or a `BoxedExpression` it already holds: `ce.number`, `ce.function`, `ce.declare`, `.evaluate()`, `.operator`, `.re`. Re-exporting the types keeps all of that reachable. What breaks on a compute-engine minor is a short list of patterns (§3), not the import lines.
-- **Libraries already depend on the layer that would become the nucleus.** Nearly every library imports [`@enumeratio/engine`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/index.ts), and `analytic` imports `ce-patches` from most of its files. The facade is mostly those two packages plus a few helpers from `boxes` and `structures`, put behind one name.
+- **Libraries already depend on the layer that would become the nucleus.** Nearly every library imports [`@notatio/engine`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/index.ts), and `analytic` imports `ce-patches` from most of its files. The facade is mostly those two packages plus a few helpers from `boxes` and `structures`, put behind one name.
 - **"Almost only Epsil" is a different axis, and the facade doesn't deliver it.** Libraries are mostly TypeScript kernels with a thin `declare` on top. Most kernels don't import compute-engine at all, so a CE-free library is soon; an Epsil-only library is not (§5).
 
 The read: the import boundary, the pin, and the lint rule pay for themselves. Narrowing the *members* (§4.3) is a second, optional step, and it costs casts. The Epsil goal rides on kernels, per head, and is orthogonal.
@@ -63,7 +63,7 @@ Not imports, but this is where the surface is. Counts are files in library `src/
 
 ## 3. What the nucleus already wraps
 
-**[`@enumeratio/engine`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/index.ts)** has what libraries need most, as plain functions over a `ComputeEngine`:
+**[`@notatio/engine`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/index.ts)** has what libraries need most, as plain functions over a `ComputeEngine`:
 
 - *Reading values out of expressions:* `operandsOf`, `collectionElements`, `symbolNameOf`, `integerAt`, `bigIntegerAt`, `bigRationalAt`, `stringAt`. Written when compute-engine's `isFunction()` and friends didn't ship; they do now, so the two sets overlap.
 - *Extending a native head in place:* `wrapOperator`, `widenSignature`, `threadOverLists`, `mayBeInteger`, and [`overloads`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/overloads.ts).
@@ -83,7 +83,7 @@ The third group is the de-facto facade `analytic` already programs against. Fold
 
 ## 4. The facade
 
-One package, called here the nucleus: today's `engine`, with `ce-patches` inside. The package is not renamed; the facade grows in `@enumeratio/engine`. Subpaths keep the main entry light: libraries that only declare heads don't load numerics or compile targets.
+One package, called here the nucleus: today's `engine`, with `ce-patches` inside. The package is not renamed; the facade grows in `@notatio/engine`. Subpaths keep the main entry light: libraries that only declare heads don't load numerics or compile targets.
 
 ### 4.1 Named exports
 
@@ -128,7 +128,7 @@ Two steps, in this order.
 
 ### 4.4 The unstable entry
 
-`@enumeratio/engine/unstable` (built, with `unstable/latex-syntax`; `unstable/compile` is the proposal), mirroring compute-engine's own subpaths.
+`@notatio/engine/unstable` (built, with `unstable/latex-syntax`; `unstable/compile` is the proposal), mirroring compute-engine's own subpaths.
 
 - **Shape.** Re-exports compute-engine as the nucleus's pinned copy, so there is exactly one class identity in the process, and adds `raw(x)`: given an `Engine` or `Expr`, the underlying compute-engine value (identity at step 1; the escape from the narrowed types at step 2). Nothing else.
 - **Undocumented.** No wiki page, no API listing, no `d.ts` comments beyond a one-line warning. The semver of the nucleus follows the facade and excludes this entry.
@@ -138,7 +138,7 @@ Two steps, in this order.
 
 - **Imports.** `no-restricted-imports` (oxlint, through `vp check`) for `@cortex-js/*` in every library, static and dynamic, with an override for the nucleus's own tree. Message points at the nucleus.
 - **Manifest.** The toolchain `check`/`pack` rejects a library whose `package.json` lists `@cortex-js/compute-engine` as a dependency or peer; the nucleus is the peer.
-- **Unstable.** Importing `@enumeratio/engine/unstable` is allowed only with the justification comment above (a small script, since oxlint has no rule for it).
+- **Unstable.** Importing `@notatio/engine/unstable` is allowed only with the justification comment above (a small script, since oxlint has no rule for it).
 - **Ratchet.** A committed baseline lists the files that still violate. The count may only go down, so the rule lands in one PR before the migration and tightens as lanes clear files. Tests are exempt until `createEngine` has landed.
 - **Candidates, later.** Restrict `lookupDefinition`, `operatorDefinition` and `as never` the same way; each becomes a one-line facade call once §4.1 has them.
 

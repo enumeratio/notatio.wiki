@@ -62,7 +62,7 @@ A component attribute or a cell takes **an expression** — Epsil restricted to
 no declarations (`type` / `protocol`), no control flow (`if` / `match` / `while`),
 no pragmas (`#…`), no `;` sequences. It is the language of the web-component
 attributes (a `<graphics-box>` plot, `<notatio-manipulate>` slots) and the default
-display form. `parseExpression` / `serializeExpression` (in `@enumeratio/formats`,
+display form. `parseExpression` / `serializeExpression` (in `@notatio/formats`,
 also on the `/expression` subpath for the browser elements) wrap `parseEpsil` /
 `serializeEpsil` and add the single-expression gate — a parse error or a forbidden
 head is a diagnostic, never a throw. Output always round-trips as itself (a result

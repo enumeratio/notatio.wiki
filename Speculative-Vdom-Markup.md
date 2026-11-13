@@ -47,12 +47,12 @@ says what it tracks and publishes it in one shape; all of it is a **mapping**, a
 - **The library names its targets** in its `enumeratio` field (`"mappings": ["wolfram", "mpmath", "dlmf",
   "wikidata"]`). That is what the scans and the forms collector run for it, so a package no one checks against Sage
   has no Sage column, and a catalog knows which oracles a library's claims rest on.
-- **What a target can do is the target's, and grows.** Every target is in `@enumeratio/entry`'s `SOURCES`; one that
-  can check examples has a scan lane in `@enumeratio/oracle`. A source that only documents a symbol today (an id in
+- **What a target can do is the target's, and grows.** Every target is in `@notatio/entry`'s `SOURCES`; one that
+  can check examples has a scan lane in `@notatio/oracle`. A source that only documents a symbol today (an id in
   OEIS, FindStat, Wikidata) may later check values once it has a lane, without any library changing; a pointer to
   another library that implements the same function is a `reference` with a URL before anyone writes the binding
   and the scan.
-- **The published contract is JSON under a JSON Schema**, generated from `@enumeratio/entry`'s types: per symbol,
+- **The published contract is JSON under a JSON Schema**, generated from `@notatio/entry`'s types: per symbol,
   `mappings.json`, holding the declared targets' references, bindings and per-example implementations.
 - **How an author keeps the source is theirs**, but our format is the easy one: the record folder as ours are, with
   tooling that reads, writes and tidies it, and a codemod when the format changes.
@@ -99,8 +99,8 @@ Smallest first:
 - **A catalog viewer**, in its own repo: browse a catalog's libraries, their docs and examples, run a library's
   examples in the reader's browser (the install check, on the page), and optionally contribute the results (browser,
   system, pass or fail) to shared statistics. Needs its own plan: where results go, what is collected, and consent.
-- **`@enumeratio/catalog`** predates this: the combinatorial catalogue's records plus a first resource registry and
-  search path, which `@enumeratio/manifest`'s registry and search path now cover. Fold or retire it, and settle the
+- **`@notatio/catalog`** predates this: the combinatorial catalogue's records plus a first resource registry and
+  search path, which `@notatio/manifest`'s registry and search path now cover. Fold or retire it, and settle the
   name, since "catalog" now means a registry of libraries.
 - **Our packages' notation as data.** Libraries write it as data; some of our packages still write JavaScript
   rules. Porting them makes all of it diffable and portable, leaving JavaScript for parses that rewrite, like

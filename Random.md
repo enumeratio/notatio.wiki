@@ -1,7 +1,7 @@
 # Random
 
 Status: **partly built**: one seeded stream and `Random` over collections, intervals and distributions. compute-engine's own `Random` draws from one seeded stream per
-engine (`@enumeratio/engine`'s `random.ts`) over finite collections, intervals and
+engine (`@notatio/engine`'s `random.ts`) over finite collections, intervals and
 distributions, with a count or shape; `RandomInteger` and `RandomVariate` rewrite to it;
 `Permutations(n)` is a collection it can sample. Still their own heads: `RandomComplex`,
 `RandomGraph` and `RandomFunction`, which build a random object with no domain to draw from yet
@@ -56,7 +56,7 @@ shape (one verb, the capability on the type).
 
 ## How it is built
 
-- **One stream.** `seedRandom` / `uniform01` in `@enumeratio/engine`: `SeedRandom(n)` restarts
+- **One stream.** `seedRandom` / `uniform01` in `@notatio/engine`: `SeedRandom(n)` restarts
   it, and `Random`, `RandomInteger`, `RandomVariate`, `RandomGraph`, `RandomComplex` and the
   process paths all draw from it from a `mulberry32` stream. `RandomInteger(a, b)` and `Random(Range(a, b))` are the same draw.
 - **Samplers.** A finite collection is sampled by `count` and `at`, uniformly; past the

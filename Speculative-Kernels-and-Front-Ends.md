@@ -134,7 +134,7 @@ parses), abort, complete, describe.
 
 **Kernel to front end.** Each result carries:
 - **MathJSON**, the value, to reuse, copy or bind;
-- **boxes** ([[Syntax and Formats]], `@enumeratio/boxes`) in the forms the front end asked
+- **boxes** ([[Syntax and Formats]], `@notatio/boxes`) in the forms the front end asked
   for. Formatting belongs to definitions (a package's `MakeBoxes` rules and forms), so the
   kernel builds boxes. The front end renders them: KaTeX or MathML on a page,
   `toText`/`toAscii` in a terminal, components for graphics heads. TeX is one rendering,
@@ -274,7 +274,7 @@ multipart output writer every file format uses.
 
 1. **Session workers resolve.** A worker kernel starts with no
    libraries, and declares each one from the host's catalogue (`web/.vitepress/theme/worker-catalogue.ts`)
-   when a call first needs it (`createKernel` in `@enumeratio/evaluation`). Its answers
+   when a call first needs it (`createKernel` in `@notatio/evaluation`). Its answers
    report what they declared.
    - Libraries the resolver doesn't know yet (formats' graphics, geometric) are declared with the
      first call that declares anything.
