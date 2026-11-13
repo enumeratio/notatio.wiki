@@ -1,13 +1,10 @@
 # Design: rendering in other environments
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Thinking beyond what [[Rendering Environments|Rendering-Environments]] states (an environment as a capability record, `reduce`, the web, terminal and print). What is here is a proposal, not a plan.
 
-Split from [[Rendering Environments]] (everything but the "Where it is" section,
-which describes what actually landed and stayed there).
-
-Status: **thinking, not a plan**. Companion to [vdom.md](Vdom) (the AST as a
+Companion to [[Vdom]] (the AST as a
 component tree; options as Wolfram rules) and
-[graphics-and-space.md](Speculative-Graphics-and-Space) (graphics as values).
+[[Speculative Graphics and Space|Speculative-Graphics-and-Space]] (graphics as values).
 Those two settle what a rendering _is_ on the web. This note asks what it is anywhere else
 -- a PDF, a printed page, a terminal, a phone -- and, more usefully, what the _axes_ are
 along which those differ, so that the capabilities can be separated even if no second
@@ -27,11 +24,11 @@ that is the finding this note is built on:
 | **evaluate**  | compute-engine                                                                                     | notatio / MathJSON | MathJSON                                  |
 | **structure** | `frontend/src/vdom.ts` `structuralOf`                                                              | MathJSON           | `Rendering` (`tag, attributes, children`) |
 | **lower**     | `symbols.ts` (`renderingOf`, `lowerOptions`) or the element itself (`components/src/structure.ts`) | `Rendering`        | a component's own attributes              |
-| **mount**     | `components`, `frontend/vue`, `frontend/react`, `markupOf`                                         | `Rendering`        | DOM / vnodes / HTML string                |
+| **mount**     | `components`, `markupOf`                                         | `Rendering`        | DOM / markup string                |
 | **draw**      | `plot.ts`, `glyphs.ts`, … (pure), `@enumeratio/raster`                                             | geometry           | SVG, PNG                                  |
 
-Lowering happens in two places by design (vdom.md, "Where the lowering lives"): a
-framework mounts the structural tree and the _element_ lowers when it adopts its
+Lowering happens in two places by design ([[Vdom]]): a
+host mounts the structural tree and the _element_ lowers when it adopts its
 children; a host with no elements -- the CLI, a terminal, a typst serializer -- lowers
 through the base's table. Both read the same `VisualSymbol` map, and options reach both
 as trailing rules (`optionsOf` in `formats`). That is what makes a non-DOM backend
@@ -166,7 +163,7 @@ What it rewrites, by node kind:
 - **Graphics the surface cannot draw** -- `ComplexPlot` (WebGPU) on a vector or raster
   surface becomes `Image(Rasterize(…))` (`Rasterize` exists; the GPU eval has a CPU path
   in `gpu-eval.ts`'s fallback); on a text surface a `Plot` becomes a braille/block chart
-  or an ASCII one. This is the [graphics-and-space §3](Speculative-Graphics-and-Space) "how does
+  or an ASCII one. This is the [[Speculative Graphics and Space|Speculative-Graphics-and-Space]] §3 "how does
   a projection decline" question, answered: it declines by rewriting to a graphic the
   surface has.
 
@@ -232,8 +229,8 @@ Two routes, and they are not exclusive. A **WebView** gets everything the web ha
 the `layout: compact` reductions -- `Row` reflows, the `Manipulate` strip becomes a
 bottom sheet, hover affordances (the knob's flanking arrows, plot hover readouts) become
 tap and long-press. A **native** app is a fifth component set behind the same symbols --
-SwiftUI / RN views named for the heads -- mounted from the same `Rendering` tree the vue
-and react packages mount; the argument for it is feel and battery (WebGPU in a WebView
+SwiftUI / RN views named for the heads -- mounted from the same `Rendering` tree the
+elements mount; the argument for it is feel and battery (WebGPU in a WebView
 is the weak point; `ComplexPlot` would rasterize or go Metal). Either way the reduction
 and realization are shared; only the mount differs.
 
@@ -275,7 +272,7 @@ a sample, and those two operations are all the no-engine world ever needs.
   samples). A policy of "sample the first, pin the rest" is simple and probably right;
   a page budget in figures is the alternative.
 - **Is the reduced expression the document?** If `Cell` becomes a value
-  ([graphics-and-space §4](Speculative-Graphics-and-Space)), a reduced notebook is a notebook
+  ([[Speculative Graphics and Space|Speculative-Graphics-and-Space]] §4), a reduced notebook is a notebook
   with its controls pinned -- storable, diffable, re-renderable. That is attractive and
   is also the point where a document format starts to exist.
 - **Terminal typesetting.** `OutputForm` (2-D layout in cells) is a real piece of work

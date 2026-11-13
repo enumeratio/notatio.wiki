@@ -1,38 +1,29 @@
-# Writing the docs in enumeratio's own terms
+# Writing the docs as notebook documents
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** A proposal, not adopted.
 
-Status: **speculative**. A direction to test, not a plan.
+Much of the site is already data the engine reads:
 
-More of the site is becoming data the engine can read:
-
-- reference examples are MathJSON (`<Head>.examples.yaml`), with their forms derived;
-- component stories are MathJSON over the component's head (`<Name>.stories.yaml`),
-  shown in the `<Head>` syntax;
-- notatio is gaining markdown support, so prose and live cells can share one document.
+- reference examples are rows in `reference/<Head>/examples.tsv`, with their forms derived;
+- component stories are YAML beside the components (`packages/components/reference/<Name>.stories.yaml`);
+- record prose and captions go through the prose boxes (`web/.vitepress/prose.ts`), so `$…$` islands and
+  `[[Symbol]]` references render one way everywhere;
+- a guide page can already cite an example by its address (`#example/<id>`).
 
 ## The idea
 
-Write more of the docs in the same terms instead of markdown with islands:
-
-- **Examples and stories as the only source of demos.** A guide page cites examples by
-  id (`#example/<id>`) instead of inlining its own snippets, so every demo on the site
-  is tested and scanned against the oracles.
-- **Pages as notebook documents.** A guide is a notatio document: markdown cells for the
-  prose, `<Head>` cells for the math, evaluated and pinned at build time like the
-  generated reference data.
-- **One prose renderer.** Captions, record prose and page prose all go through the same
-  `$…$` / `[[Symbol]]` renderer (`web/.vitepress/prose-math.ts`, #353).
+A guide is a notebook document: markdown cells for the prose, expression cells for the mathematics (written as
+[[Vdom]] markup or Epsil), evaluated and pinned at build time like the generated reference data. Demos come from
+examples and stories cited by id rather than inlined snippets, so every demo on the site is tested and scanned
+against the oracles.
 
 ## What it would buy
 
-Every demo becomes a test. A syntax change reaches the whole site through one printer.
-And the docs exercise the notebook the way users will.
+Every demo becomes a test. A change to a printer or to the markup reaches the whole site. The docs exercise the
+notebook the way readers will.
 
-## What it costs, and open questions
+## What it costs
 
-- Build time: evaluating whole pages at build could add to the ~6-minute site build, most
-  of which is Vite bundling today.
-- Authoring: is markdown with `$…$` islands easier to write than a notebook document?
-  Which pages are worth converting first (the guides? the explore rigs)?
-- It needs the `<Head>` canonical form first ([vdom-canonical-form.md](Archive-Vdom-Canonical-Form)).
+- Build time: evaluating whole pages at build adds to a site build that is mostly bundling today.
+- Authoring: whether a notebook document is easier to write than markdown with `$…$` islands, and which pages
+  are worth converting first (the guides, the explore pages).

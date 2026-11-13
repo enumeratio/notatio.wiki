@@ -1,9 +1,8 @@
 # Sessions as data
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: notebook records are built (`packages/components/src/notebook-record.ts`, stated in section 2 and [[Notebooks]]); replay was spiked, not adopted. What remains here is a proposal.
 
-Status: **speculative** (2026-10-01), replay spiked; notebook records built (#630). How a kernel on the web carries calls,
-and how it keeps a session so that any engine can serve it. It replaces the pool in
+How a kernel on the web carries calls, and how it keeps a session so that any engine can serve it. It replaces the pool in
 [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]] §4, and follows the
 [[job-store spike|Archive-Kernel-as-Job-Store]], which showed IndexedDB *can* carry calls
 but not that it should.
@@ -50,7 +49,7 @@ author changes the seed, the reader's edits are kept and Reset brings the new on
 A notebook evaluates on the page, not in the kernel, so each tab works its answers out itself:
 the tabs show the same cells, but a random draw can differ between them.
 
-**A transcript keeps a journal.** A Wolfram-style session (a `<notatio-dynamic-module>`
+**A transcript keeps a journal.** A Wolfram-style session (a `dynamic-module-box`
 without `TrackedSymbols`, the CLI) has `Out[n]` and depends on the order cells ran in. Its
 journal holds one entry per evaluation, in order: the source as written, the parsed input,
 its effects, the answer and its line number. Any engine rebuilds the session by replaying it.
@@ -149,14 +148,14 @@ What it turned up, outside replay:
 
 ## Steps
 
-1. Fix the kernel's record call, with a test that a `:=` function survives the next cell
-   (#577).
-2. Notebook records: kept, reopened, shared between tabs, Reset, `Transient` (#630).
-3. Keep a notebook's answers in its record, typeset, and show them at once on open (#630).
-4. The transcript journal: the kernel appends entries; a session opens by replaying one.
+Built: notebook records (kept, reopened, shared between tabs, Reset, `Transient`), a notebook's answers in its
+record shown at once on open, and a notebook exported as `.ipynb`. Proposed, in order:
+
+1. Fix the kernel's record call, with a test that a `:=` function survives the next cell.
+2. The transcript journal: the kernel appends entries; a session opens by replaying one.
    Behind `KernelSession`, so the transport doesn't change.
-5. Export a notebook as `.ipynb`, for Jupyter or for GitHub (#630); a journal later.
-6. A worker pool, routed by input hash, only once one kernel saturates.
+3. A journal as `.ipynb`.
+4. A worker pool, routed by input hash, only once one kernel saturates.
 
 ## Open
 

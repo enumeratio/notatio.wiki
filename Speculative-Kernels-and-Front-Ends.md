@@ -1,8 +1,8 @@
 # Kernels and front ends
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: session workers resolve their libraries by name, boxes come back in results, and the site build runs as a kernel (steps 1, 2 and 5 below). The base kernel, custom kernels and the rest are a proposal.
 
-Status: **speculative** (2026-09-30). Who owns an expression's code, where it runs, and who
+Who owns an expression's code, where it runs, and who
 draws the answer. Follows [[Lazy Engine|Speculative-Lazy-Engine]] (the resolver) and
 [[Overloads as Data|Archive-Overloads-as-Data]] (which decides when an engine can be
 shared); [[Compute Host|Speculative-Compute-Host]] (`notatio serve`) is one placement of what
@@ -15,7 +15,7 @@ Four engines, and none of them resolves:
 - **The page engine** (`frontend/src/engine.ts`): one per page, on the main thread. The theme
   declares every library into it at startup (`engine-libraries.ts`). It parses LaTeX and
   Epsil, and evaluates every cell outside a worker module.
-- **Session workers**: one dedicated `Worker` per `<notatio-dynamic-module evaluator="Worker">`,
+- **Session workers**: one dedicated `Worker` per `dynamic-module-box` with `evaluator="Worker"`,
   with the same library list. The page parses and sends MathJSON. A `SharedWorker` factory
   exists and nothing uses it.
 - **The CLI's `Session`**: its own hand-picked subset (combinatorics, statistics, formats).
@@ -52,7 +52,7 @@ Four engines, and none of them resolves:
   page isn't, and neither is a build that renders boxes to HTML. A front end needn't be a
   notebook interface.
 - **Document**: a unit inside a front end with its own evaluator (Wolfram's notebook and its
-  `Evaluator` option; our `<notatio-dynamic-module evaluator=…>`). One front end per page; a
+  `Evaluator` option; our `dynamic-module-box` `evaluator=…`). One front end per page; a
   page may still talk to several kernels, one per document that needs its own.
 
 Evaluating needs no front end. A build, a pipe or an API call asks a kernel for values and
@@ -108,16 +108,12 @@ On the web:
   memoising an evaluation can cost more than redoing it.
 - **SharedWorker = the base kernel.** It runs the host's defaults, is available as soon as the
   site is installed, and any front end can use it that doesn't need a kernel of its own.
-- **Sessions as data, not more kernels.** Calls go to the kernel by message. A session is its
-  configuration and a journal in IndexedDB, which any engine replays, so a reload, a second
-  tab or a dead worker needs no kernel of its own. A pool of workers, routed by input hash,
-  waits until one kernel saturates. See [[Sessions as Data|Speculative-Sessions-as-Data]]
-  (and the [[job-store spike|Archive-Kernel-as-Job-Store]] before it).
+- **Sessions as data, not more kernels**, and no pool: see [[Sessions as Data|Speculative-Sessions-as-Data]].
 - **Dedicated worker = a custom kernel** for a document that diverges, with its own pool if it
   needs one.
 - **Main thread**: a fallback kernel, and the place for what can't cross a thread.
 
-Support (MDN's data, 2026-10):
+Support (MDN's data):
 - `SharedWorker`: Chrome, Firefox, Safari 16+; Chrome on Android only from 148, and not
   Samsung Internet. Where there's none, a page has a dedicated base kernel of its own.
 - `Worker` inside a `SharedWorker`: Firefox only (Chromium 40695450, WebKit 265263), hence
@@ -152,7 +148,7 @@ progress, offer a download.
 
 **Compiled code instead of an engine in the front end.** For interaction that must be fast
 (a knob dragged at 60 fps), the kernel ships a compiled function (compute-engine's JavaScript
-and WGSL targets, which Manipulate and the complex-function portraits already use), and the
+and GLSL targets, which Manipulate and the complex-function portraits already use), and the
 front end runs it. Anything that needs definitions stays in the kernel.
 
 **Parsing.** The kernel parses, since notation comes with packages. The front end keeps
@@ -206,7 +202,7 @@ triggers. Three checks:
 ### Formats
 
 Every other syntax an expression is read from or written to (AsciiMath, MathML, Wolfram,
-Python, GLSL, WGSL, JavaScript) is a format, and a format is a package too. Two kinds:
+Python, GLSL, JavaScript) is a format, and a format is a package too. Two kinds:
 - **A fixed syntax** (AsciiMath, MathML, Wolfram): the format package owns the whole
   mapping, a table from head names to spellings (and back), naming the symbols it covers
   without importing them. A symbol package doesn't claim AsciiMath syntax; AsciiMath defines
@@ -276,22 +272,18 @@ multipart output writer every file format uses.
 
 ## 10. Steps
 
-1. **Session workers resolve** (landed with this page). A worker kernel starts with no
+1. **Session workers resolve.** A worker kernel starts with no
    libraries, and declares each one from the host's catalogue (`web/.vitepress/theme/worker-catalogue.ts`)
-   when a call first needs it (`@enumeratio/evaluation`'s `createKernel`). Its answers
+   when a call first needs it (`createKernel` in `@enumeratio/evaluation`). Its answers
    report what they declared.
-   - Libraries the resolver doesn't know yet (formats' graphics, geometric, the frontend's
-     carriers) are declared with the first call that declares anything.
+   - Libraries the resolver doesn't know yet (formats' graphics, geometric) are declared with the
+     first call that declares anything.
    - A library's requirements come from the package hierarchy
      (`packages/manifest/src/hierarchy.ts`), not package.json: structures comes before
      analytic, and analytic loads only where a call needs it. The catalogue plans `frontend`
      itself, which extends structures, not the analytic its plots import.
-   - Load order doesn't change an answer: widening a signature joins it with what's there
-     (#522), so `Floor` and `Ceil` keep structures' widening whichever declares first. The
-     reference examples of `Floor`, `Min`, `Max`, `Clamp`, `Sign`, `Inverse`, `Element`,
-     `Sort` and `Reverse` agree with the full engine under scrambled library orders.
-2. **Boxes in results**, and a page that parses and renders without an engine (#504–#531).
-   Plots sample code their kernel compiled (#545).
+2. **Boxes in results**, and a page that parses and renders without an engine.
+   Plots sample code their kernel compiled.
 3. **The base kernel** in a `SharedWorker`, under a host configuration served by a service
    worker, with the cache.
 4. **Custom kernels** forked for diverging documents.

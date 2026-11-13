@@ -1,10 +1,10 @@
 # Design: native rendering from boxes
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Research, nothing built: a proposal, not adopted.
 
-Status: **research, nothing built**. Idea (the maintainer, 2026-10-06): realize our standard
+Idea: realize our standard
 [[Boxes]] natively, on mobile, with no lit elements. Companion to
-[[Speculative Rendering Environments]] (the axes) and [[Rendering Environments]] (what landed).
+[[Speculative Rendering Environments|Speculative-Rendering-Environments]] (the axes) and [[Rendering Environments|Rendering-Environments]] (what is built).
 
 **This is general layout, not math layout.** Math is one client. Combinatorics produces shapes
 that look nothing like formulas (tableaux, paths, trees, diagrams, tilings); collections want
@@ -76,7 +76,7 @@ tree, boxes are what an element draws inside itself ([[Boxes]] "The link back to
   `COMPACT`. `reduce(expr, env)` (`reduce.ts`) rewrites in the expression what the record
   cannot honour (pin/sample controls, rasterize GPU plots, stack rows).
 - The TUI is a mount over `Rendering`, not boxes: `cli/src/drive.ts` (keyed sliders strip, body
-  pinned per keypress), `present.ts`, `textual.ts` + `frontend/src/textplot.ts` (braille
+  pinned per keypress), `present.ts`, `textual.ts` + `cell-draw.ts` (braille
   plot). Typeset math at a terminal is `toText`/`toAscii` one-liners; images via
   kitty/iTerm (`cli/src/node-graphics.ts`).
 
@@ -223,7 +223,7 @@ boxes (base)                       box tree, makeBoxes, notation, registry
 boxes-layout (base, pure)          layout(box, style, metrics) -> DisplayList; MATH constants JSON
 boxes-ui (presentation, pure)      the interface boxes: layout formatters, controls, graphics, dynamics
   ├ boxes-web      (lit / DOM)     today's notatio-* elements, rebased onto boxes-ui, in time
-  ├ boxes-tui      (Node, cells)   the cli drive/present/textplot code, rebased
+  ├ boxes-tui      (Node, cells)   the cli drive/present/cell-draw code, rebased
   └ boxes-native   (NS or RN)      one library per host framework: boxes-nativescript, boxes-react-native
 ```
 
@@ -303,7 +303,7 @@ A control is specified once, as data, in the vocabulary the reference already ha
 (`Slider(k, (0, 5))`, `PopupMenu(x, {…})`):
 
 - **Required fields**: `name`, `kind`, `initial`, `domain` (range/step or choices), `label`. These
-  determine the **pin** and **sample** readings ([[Speculative Rendering Environments]] §5), so every control
+  determine the **pin** and **sample** readings ([[Speculative Rendering Environments|Speculative-Rendering-Environments]] §5), so every control
   works on paper; nothing else may be required to be meaningful.
 - **Intent, not widget**: a control declares what it chooses (`continuous`, `choice`, `toggle`,
   `point2d`, `text`), the environment picks the widget: slider/stepper/picker on a phone, a key-driven
@@ -350,7 +350,7 @@ on an iOS simulator, with no lit anywhere.
 
 Cost: roughly a week for 1–2, two to three for 3–4; step 1 can end the effort in a day.
 
-## 6. Answers so far (the maintainer, 2026-10-06)
+## 6. Answers so far
 
 - **Feel or reach**: both; one is better than none. Capacitor stays the reach baseline.
 - **NativeScript-Vue or React Native**: the better fit, NativeScript-Vue. React Native pieces get
