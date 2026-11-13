@@ -108,3 +108,5 @@ Smallest first:
 - **Named slots against options** on one head: the signature decides, so a parameter and an option cannot share a
   name. A lint over the records would hold that.
 - **`{…}` values** (JSX expression containers): not needed with tokens and `value`; revisit if data props want them.
+
+The design as first written, with the section numbers that source comments cite, is [[Vdom Markup Design|Archive-Vdom-Markup-Design]].

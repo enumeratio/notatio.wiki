@@ -90,6 +90,9 @@ Replaced designs and finished audits:
 - [[Plausible Design|Archive-Plausible-Design]]: the proposal behind [[Plausible]].
 - [[Symbol Metadata|Archive-Symbol-Metadata]]: metadata as data, in its first form.
 - [[Vdom Canonical Form|Archive-Vdom-Canonical-Form]]: replaced by the vdom markup.
+- [[Box Primitives Design|Archive-Box-Primitives-Design]], [[Lazy Grid Design|Archive-Lazy-Grid-Design]], [[Prose Pipeline Design|Archive-Prose-Pipeline-Design]]: the designs adopted into [[Boxes]], as first written.
+- [[Restrictions Design|Archive-Restrictions-Design]], [[Statistics and Maps Design|Archive-Statistics-and-Maps-Design]]: the designs behind [[Restrictions]] and [[Statistics and Maps|Statistics-and-Maps]], as first written.
+- [[Vdom Markup Design|Archive-Vdom-Markup-Design]]: the design adopted into [[Vdom]], as first written.
 
 From the Postgres-era project:
 

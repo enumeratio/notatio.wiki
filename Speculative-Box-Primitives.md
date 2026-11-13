@@ -41,3 +41,5 @@ A math run's `InterpretationBox` reaches the DOM through KaTeX's `\htmlData`, to
 ## Per-environment libraries
 
 `layout` and the interface boxes live in `boxes` (base, pure) until a second environment library forces a split into separate packages (web, terminal, native).
+
+The design as first written, with the section numbers that source comments cite, is [[Box Primitives Design|Archive-Box-Primitives-Design]].

@@ -12,3 +12,5 @@
 - **Where the row cache lives.** Proposal: rendered boxes cached in the page (evicted far off), elements memoized in the kernel by compute-engine's `elementMemo`, nothing in IndexedDB.
 - **Log-scale scrubber** for an infinite count. Proposal: no; the runway plus the jump field is enough, and nobody can read a log scrubber's position.
 - **Editing.** Wolfram `TableView` allows it. Proposal: no; a cell editor would be a different head over a `List`, not a lazy view.
+
+The design as first written, with the section numbers that source comments cite, is [[Lazy Grid Design|Archive-Lazy-Grid-Design]].

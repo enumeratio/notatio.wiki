@@ -9,3 +9,5 @@
 - **Example cells.** An example's Out is StandardForm in KaTeX when its boxes are formula boxes and DisplayForm otherwise, TraditionalForm only where the example is about notation; the In cell shows the held expression, with a menu switching forms (Epsil, FullForm, TraditionalForm). MathLive loads only when a cell is edited.
 - **Scope of the rollout.** Reference pages first (records' prose and example cells), then guides and component pages, then the Unicode-superscript sweep.
 - **Copy.** `text/plain` gets InputForm (Epsil); `text/html` gets the rendered HTML with the LaTeX in a KaTeX annotation.
+
+The design as first written, with the section numbers that source comments cite, is [[Prose Pipeline Design|Archive-Prose-Pipeline-Design]].
