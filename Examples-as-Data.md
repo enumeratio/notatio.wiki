@@ -17,6 +17,20 @@ own heads live in `packages/reference/entries/`.
   mpmath, julia, rust, oscar, mathlib4). Each holds the system's input, its answer and the
   verdict, written by the scans.
 
+Front-matter fields that code reads by name (`packages/entry/src/types.ts` defines them all):
+
+- `references`: where the head lives in other systems, as its author knows it. The page shows
+  them beside what the crosswalk derives. A signature may carry its own when the head's do not
+  apply to that call form.
+- `names`: the head's spelling in other systems (Fungrim, the DLMF, Wikidata, the catalogue,
+  Wolfram). `names.wolfram` is Wolfram's spelling when it differs; `names.wolframIdentity`
+  marks a head that is Wolfram's under its own name, which is what lets an oracle ask a kernel
+  about it.
+- `formerly`: names the head was declared under before, oldest first.
+- `statOn`, `mapOn`, `grades`, `catalogCarrier`, `glyph`: what kind of catalogue object the
+  head is, a statistic or map with the carriers it is defined on, a graded collection, or a
+  carrier with the glyph that draws its elements.
+
 Read and write records through `@enumeratio/entry/node` (`readHead`, `writeHead`,
 `updateHead`, `readEntries`, `writeEntries`); never hand-parse them. Hand edits are fine, and
 `packages/reference/scripts/format-records.ts` tidies them. A TSV cell holds its text as

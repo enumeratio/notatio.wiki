@@ -71,6 +71,13 @@ Falling through by name is the third option and it is always wrong.
 neither list fails the build. That test needs Wolfram's symbol table without a kernel, which
 is why `packages/wolfram/src/system-names.ts` commits all of them.
 
+A head on the `HEADS` list makes a second claim: that the engine answers it. The map says
+the transpiler may emit the head, and nothing in the map requires the engine to evaluate it;
+`HarmonicNumber` was once mapped, emitted and never answered. `packages/census/scripts/audit-head-map.ts`
+checks every mapped head two ways: that it is declared at all, and that a small sample
+produces an answer of its declared return type. `packages/census/tests/head-map-audit.test.ts`
+refuses a new mapped head that fails either.
+
 The test must run against the complete engine, since most collisions are in collections,
 domains and statistics. A carrier constructor that shares a name with a compute-engine head
 (`ContinuedFraction`) is declared as an overload, disjoint by argument type, never over it.
@@ -98,11 +105,11 @@ the statistics and maps frontiers, which are the same discipline at a smaller sc
 
 The frontier ranks heads; it does not say what they should return. That lives with the
 reference. For a head we document, each of its Wolfram page's examples we can state as an
-input and a verified output is an example on its entry — `aspirational: true` where we do not
+input and a verified output is an example on its record, with `role: aspirational` where we do not
 meet it yet, so the page badges it and the test notices the day we do. For a head we do not
 have, the same examples wait in `packages/reference/src/backlog.json`, with the heads whose
 pages reached for it (`neededBy`); `tests/backlog.test.ts` holds them to the aspirational
-standard, and adding the head means moving its record into an entry file.
+standard, and adding the head means moving its rows into the head's record.
 
 ## 5. Numeral systems
 

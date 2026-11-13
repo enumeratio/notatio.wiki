@@ -65,10 +65,9 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 - **Scenes.** Every display we draw into (a plot, a worksheet, a 3-D view) as a scene with its
   own coordinates and camera, after Wolfram's `GeometricScene`; projective geometry over
   Cl(p,q,1) as one of them ([[Graphics and Space|Speculative-Graphics-and-Space]]).
-- **Boxes read back as expressions.** MathML and AsciiMath input reach an expression through
-  LaTeX today, which loses what LaTeX cannot say. A reader from boxes straight to MathJSON
-  (Wolfram's `MakeExpression`) replaces that seam ([[Boxes]]). AsciiMath read onto boxes
-  follows from it.
+- **AsciiMath read onto boxes.** MathML input is read into boxes and from boxes straight to
+  an expression (`makeExpression`, [[Boxes]]). AsciiMath still reaches an expression through
+  TeX, which loses what TeX cannot say; a reader onto boxes puts it on the same path.
 - **StandardForm in the terminal.** An enriched text rendering of the same boxes (Unicode,
   script characters, colour, a second line where the terminal allows) instead of falling back
   to InputForm ([[Rendering Environments|Rendering-Environments]]).
