@@ -76,7 +76,7 @@ example anchors survive.
 - the notatio app: the component, format and presentation-head routes, the notebook and the
   worksheet.
 
-Both read records through `@enumeratio/reference/node` and package docs through the same
+Both read records through `@notatio/reference/node` and package docs through the same
 loader, each keeping the packages that are its own. Each app builds only what it serves, so a
 change to a notebook page does not rebuild the catalogue.
 
@@ -130,6 +130,5 @@ Each step leaves every published URL working.
   not designed. It is additive to the routes above and comes under the promise when published.
 - **Saved notebooks by link.** A notebook reached by a link is a published URL on the notatio
   side; what it promises is decided with that design.
-- **A domain and a package scope for notatio.** Decided together, later ([[Names]]).
 - **`/playground/inspirations/`** is placed on the notatio site as pages about interfaces. Some
   of them are about mathematics and may sit better in the catalogue's guides.

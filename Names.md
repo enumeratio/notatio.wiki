@@ -96,9 +96,8 @@ libraries'.
 These carry a name for historical or practical reasons and say nothing about what is inside:
 
 - The repository is `enumeratio/notatio` and holds both enumeratio and notatio.
-- The package scope is `@notatio/*` for every package, and packages are published to npm.
-  `@enumeratio/*` is kept for data packages, and there are none yet. **Agreed, not built**:
-  until the rename lands every package is still `@enumeratio/*`.
+- The package scope is `@notatio/*` for every package. The registry is npm, and nothing is
+  published there yet. `@enumeratio/*` is kept for data packages, and there are none yet.
 - Packages are named for what they do ([[Packages]]). A package is renamed only as part of
   work that already touches it, never in passing; the change of scope is one change for all.
 - The repository is named notatio everywhere. The local folder is still `enumeratio.dev` and

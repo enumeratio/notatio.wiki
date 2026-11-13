@@ -28,7 +28,7 @@ vp test
   external snapshot (a kernel's answers, a scrape, an expensive sweep) is committed, by its own
   `collect-*`/`fetch-*` script. A new `src/patches/<slug>.ts` in `ce-patches` registers itself.
 - Don't run a bare `pnpm -r run build`: it also builds the site, which takes more than 2 GB.
-- The site is VitePress in `web/`: `pnpm --filter @enumeratio/web run build`, or
+- The site is VitePress in `web/`: `pnpm --filter @notatio/web run build`, or
   `vitepress dev` for the dev server.
 - If setup or package-manager behaviour looks wrong, `vp env doctor` says why.
 
@@ -52,8 +52,8 @@ In code:
   notebook and app shell.
 - Options are `Rule` (`Over -> R`); `parseExpression` normalizes a `->` in a call's
   arguments to `Rule`, and `KeyValuePair` stays the dictionary entry.
-- Symbol names are spelled out, not abbreviated. Package names haven't all caught up, and the
-  scope stays `@enumeratio/*`; don't rename them in passing ([[Names]]).
+- Symbol names are spelled out, not abbreviated. Package names haven't all caught up;
+  don't rename one in passing ([[Names]]).
 
 ## Where a change goes
 
@@ -76,7 +76,7 @@ In code:
   [[Examples as Data|Examples-as-Data]]. An example with `known` (and its `source`) is held to
   it: never "fix" a failing known check by rewriting `expected`.
 
-  Read and write records through `@enumeratio/entry/node`, never by hand-parsing their files.
+  Read and write records through `@notatio/entry/node`, never by hand-parsing their files.
   After editing, run `node packages/reference/scripts/format-records.ts`. After adding or
   changing an example (or a printer or transpiler), run
   `UPDATE_FORMS=1 node packages/frontend/scripts/collect-forms.ts`; the forms test says when
@@ -113,7 +113,7 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   (gitignored, listed in its `package.json` `"generated"`) and its test checks the built file
   against the records. A library's `build` calls manifest's bins
   (`enumeratio-collect-notation`, `enumeratio-collect-declares`) and declares
-  `@enumeratio/manifest` as a dependency.
+  `@notatio/manifest` as a dependency.
 - **Every route in the same change.** A fix to what a head evaluates to also fixes `.N()`,
   simplification and each compile target (JavaScript, GLSL). A fact that must hold on
   several routes lives in one helper they all call, not a copy per route.
@@ -214,7 +214,8 @@ it lands as sent. Our own code follows the same rules ("Code", above).
 
 ## Codemods
 
-Status: **agreed, not built.** The first one is the change of package scope ([[Names]]).
+Status: **current**. The one codemod so far is `notatio-scope`, the change of package scope
+([[Names]]).
 
 A large mechanical change lands as a codemod: a script that makes the change, committed with
 its own output. A branch that predates it is ported by running the script, never by resolving
@@ -225,8 +226,7 @@ its conflicts by hand.
   always safe: on `main`, on a branch, on a half-rebased tree. It imports only Node's own
   modules and reads the files git tracks, so a copy of it runs from anywhere in the tree. Its
   header comment says what it converts, what it leaves for a hand port, and its after-steps:
-  what to run once it has rewritten the tree (`vp install`, `vp fmt` on the files it touched, a
-  build). The
+  what to run once it has rewritten the tree (an install, the formatter, a build). The
   formatter is always one of them, since it sorts imports and a rewritten import moves. A
   codemod's output is its rewrite plus its after-steps; two runs agree only when both ran them.
   `--check` reports what the rewrite would change and exits non-zero.
@@ -247,7 +247,7 @@ its conflicts by hand.
   git rebase <landing>^                                  # clean: nothing from the codemod yet
   git show <landing>:tools/codemods/<name>.ts > .scratch/<name>.ts
   node .scratch/<name>.ts                                # the rewrite
-  vp install && vp fmt <touched files>                   # its after-steps, as its header lists them
+  # then its after-steps, as its header lists them (an install, the formatter)
   git add -u && git commit -m "chore: apply the <name> codemod"
   git rebase origin/main                                 # only real conflicts remain
   ```
