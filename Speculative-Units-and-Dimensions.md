@@ -1,8 +1,8 @@
 # Units and dimensions
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** A proposal, not adopted.
 
-Status: **speculative** (2026-10-01). Units should be something packages install, not
+Units should be something packages install, not
 something the engine holds globally: which units exist, which notation reads as one, and what
 they convert to all depend on context. Under every kind of unit, physical or algebraic, is a
 _dimension_, and one notion of dimension ties the two together. How packages enable things
@@ -62,7 +62,7 @@ A package can:
 - introduce notation for them (`m`, `\mathrm{N}`, `°C`), and say whether it's enabled by default.
 
 All of these join the kernel's overall set of units as installed. Notation is enabled per
-scope, like any other package notation (Package Scopes §1, §3).
+scope, like any other package notation ([[Package Scopes|Speculative-Package-Scopes]] §1, §3).
 
 **Contradictory notation** is ordinary and only matters when enabled together:
 - `N` is the newton, Wolfram's `N` and the natural numbers;

@@ -1,8 +1,8 @@
 # Foreign names: shadowing at every format boundary
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: the Python lanes (SymPy, mpmath, Sage) have generated reserved-name sets, an outbound rename pass and the inverse map on the answer, and Wolfram's system names are qualified on the way out (`packages/oracle/src/reserved.ts`, `reserved-names-data.ts`, `tests/foreign-names.test.ts`). What remains here is a proposal: the pass for inbound names, other formats and lanes, and moving it into each format package.
 
-Status: **speculative** (2026-10-01). Every system we read from or write to has globals: names
+Every system we read from or write to has globals: names
 that already mean something there. A variable that crosses into a system where its name is a
 global gets captured, and silently means something else. This page is about finding those
 globals per system and renaming around them at the boundary, once, in the format, rather than
@@ -15,8 +15,7 @@ globals is captured by our definition. The case we've hit: Wolfram's documentati
 and `i` as plain variables (a list element, a loop index), and compute-engine reads the
 MathJSON symbols `e` and `i` as Euler's number and the imaginary unit wherever it boxes them.
 About seventy farmed rows read `{a, b, c, d, e}` as a list ending in Euler's number.
-The Wolfram adapter now renames a variable `e` or `i` to a spare letter (#518, applied to the
-farmed rows in #541).
+The Wolfram adapter renames a variable `e` or `i` to a spare letter.
 
 **Outbound** (our expression written for another system). One of our free variables whose name
 is a global there is captured by that system:
@@ -27,7 +26,7 @@ is a global there is captured by that system:
   still can: a `Sum` index, a `Function` parameter, a loop variable in a harness. One scan has
   already collided a harness loop variable with the `i` inside `i_1` (see
   [[Algebras, Units and Places|Speculative-Algebras-Units-and-Places]] §5).
-- **Code lanes** (Python with mpmath, Rust, Julia, WGSL, JavaScript). They emit bare
+- **Code lanes** (Python with mpmath, Rust, Julia, GLSL, JavaScript). They emit bare
   identifiers, so a language's builtins and keywords (`sum`, `max`, `len`, `lambda`), and the
   globals the lane imports (`from mpmath import *` brings in `e`, `pi`, `j`, `inf`, `eps` and
   more), are all candidates. Most aren't audited.
@@ -58,7 +57,7 @@ So a format package gains:
    - Lean: what the opened namespaces export;
    - ours: the names compute-engine has a definition for (`DEFINED_NAMES`, from `lookupDefinition`).
 
-   A generated set is committed with a drift check, as the system names are now.
+   A generated set is committed with a drift check, as the system names and the Python lanes' sets are (`reserved-names-data.ts`).
 2. **A rename pass**, on the way out and on the way in: any free or bound name that collides
    with the other side's reserved set is renamed to a fresh one, which both sides leave free and
    the expression doesn't already use. The choice is deterministic (a fixed spare-letter order,
@@ -71,12 +70,16 @@ has no definition for it) is the inbound reserved set's other face: one table an
 
 ## 3. Today's pieces, and where they go
 
+Built for the Python lanes: a reserved set per lane, a deterministic rename (underscores appended
+until the name is free) and `restoreNames` on the answer; `tests/foreign-names.test.ts` runs the
+round trip of section 5 for them and for Wolfram.
+
 | piece | today | moves to |
 | --- | --- | --- |
 | Wolfram's globals | `wolfram/src/system-names.ts` | the Wolfram format package's reserved set |
 | inbound rename, Wolfram | `renameConstants` in `reference/scripts/wolfram-examples.ts`, `e` and `i` only | the Wolfram format's inbound pass, over our whole reserved set |
-| outbound, SymPy/Sage | `oracle/src/emit.ts` wraps free symbols explicitly | stays, plus the pass for bound names |
-| outbound, Wolfram | passes free names through | the pass, against `system-names` |
+| outbound, Python lanes | `oracle/src/emit.ts` wraps free symbols explicitly and renames against `reserved.ts` | stays; the lane sets move to each lane's format |
+| outbound, Wolfram | qualifies a system name with its context | the pass, renaming against `system-names` |
 | code lanes | bare identifiers | each lane's format: language keywords, builtins, imports |
 | our globals | `oracle/src/defined-names-data.ts` | shared by every format's inbound pass |
 

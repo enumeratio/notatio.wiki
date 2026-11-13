@@ -1,17 +1,17 @@
 # The nucleus facade
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: the facade's main-entry types (`Engine`, `Expr`, `Json`, `HeadDefinition`, `Type`, `box`) and the opt-in `unstable` entry exist in `@enumeratio/engine` (`packages/engine/src/facade.ts`, `unstable.ts`). What remains here is a proposal: narrowing what libraries import (the lint rule and the migration), folding `ce-patches` in, and the survey below. "Nucleus" is the working name of this facade only; renaming the core package to `nucleus` is not adopted ([[Names]]).
 
-Status: **speculative** (2026-10-04). Survey of what libraries take from compute-engine today, and what the nucleus would expose in its place. It backs the "only the nucleus knows compute-engine" direction in [[Speculative-Per-Package-Repos]] §4 and is meant to decide whether to adopt it, not to assume it. Counts are a snapshot of `main` and go stale; the shape of the table is the point.
+A survey of what libraries take from compute-engine, and what the facade would expose in its place. It backs the "only the nucleus knows compute-engine" direction in [[Speculative-Per-Package-Repos]] §4 and is meant to decide whether to adopt it, not to assume it. Counts are approximate and go stale; the shape of the table is the point.
 
 ## 1. What the survey says
 
 - **The import surface is tiny.** Libraries import two names almost everywhere: the `ComputeEngine` type and the `BoxedExpression` type. A handful of files import a dozen others (§2). A lint rule against direct imports is cheap, and most of the migration is one codemod.
 - **The real coupling is members, not imports.** Everything a library does with an engine is a method on a `ComputeEngine` or a `BoxedExpression` it already holds: `ce.number`, `ce.function`, `ce.declare`, `.evaluate()`, `.operator`, `.re`. Re-exporting the types keeps all of that reachable. What breaks on a compute-engine minor is a short list of patterns (§3), not the import lines.
-- **Libraries already depend on the layer that would become the nucleus.** Nearly every library imports [`@enumeratio/engine`](https://github.com/enumeratio/enumeratio/blob/main/packages/engine/src/index.ts), and `analytic` imports `ce-patches` from most of its files. The facade is mostly those two packages plus a few helpers from `boxes` and `structures`, put behind one name.
+- **Libraries already depend on the layer that would become the nucleus.** Nearly every library imports [`@enumeratio/engine`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/index.ts), and `analytic` imports `ce-patches` from most of its files. The facade is mostly those two packages plus a few helpers from `boxes` and `structures`, put behind one name.
 - **"Almost only Epsil" is a different axis, and the facade doesn't deliver it.** Libraries are mostly TypeScript kernels with a thin `declare` on top. Most kernels don't import compute-engine at all, so a CE-free library is soon; an Epsil-only library is not (§5).
 
-My read: the import boundary, the pin, and the lint rule pay for themselves. Narrowing the *members* (§4.3) is a second, optional step, and it costs casts. The Epsil goal rides on kernels, per head, and is orthogonal.
+The read: the import boundary, the pin, and the lint rule pay for themselves. Narrowing the *members* (§4.3) is a second, optional step, and it costs casts. The Epsil goal rides on kernels, per head, and is orthogonal.
 
 ## 2. Inventory: names imported from compute-engine
 
@@ -35,7 +35,7 @@ Nothing else. The nucleus side imports the rest (below), none of it from librari
 | Import | Class | Used by |
 | --- | --- | --- |
 | `parseEpsil`, `serializeEpsil`, `resolveLibraryNames`, `executeEpsil` | b | `formats`, `engine`, `components` |
-| `WGSLTarget`, `GLSLTarget`, `PythonTarget`, `JavaScriptTarget`, `compile` | b | `formats`, `frontend`, `components`, the site |
+| `GLSLTarget`, `PythonTarget`, `JavaScriptTarget`, `compile` | b | `formats`, `frontend`, `components`, the site |
 | `CancellationError`, `isFunction`, `isString`, `isDictionary` | a | `evaluation`, `ce-patches` |
 | `BoxedType`, `Type`, `version`, dynamic `import()` | a/d | `frontend`, `components`, `bench` |
 
@@ -63,27 +63,27 @@ Not imports, but this is where the surface is. Counts are files in library `src/
 
 ## 3. What the nucleus already wraps
 
-**[`@enumeratio/engine`](https://github.com/enumeratio/enumeratio/blob/main/packages/engine/src/index.ts)** has what libraries need most, as plain functions over a `ComputeEngine`:
+**[`@enumeratio/engine`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/index.ts)** has what libraries need most, as plain functions over a `ComputeEngine`:
 
 - *Reading values out of expressions:* `operandsOf`, `collectionElements`, `symbolNameOf`, `integerAt`, `bigIntegerAt`, `bigRationalAt`, `stringAt`. Written when compute-engine's `isFunction()` and friends didn't ship; they do now, so the two sets overlap.
-- *Extending a native head in place:* `wrapOperator`, `widenSignature`, `threadOverLists`, `mayBeInteger`, and [`overloads`](https://github.com/enumeratio/enumeratio/blob/main/packages/engine/src/overloads.ts).
-- *Options, messages, deadlines, randomness, InputForm,* and the [`compiled`](https://github.com/enumeratio/enumeratio/blob/main/packages/engine/src/compiled.ts) entry.
+- *Extending a native head in place:* `wrapOperator`, `widenSignature`, `threadOverLists`, `mayBeInteger`, and [`overloads`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/overloads.ts).
+- *Options, messages, deadlines, randomness, InputForm,* and the [`compiled`](https://github.com/enumeratio/notatio/blob/main/packages/engine/src/compiled.ts) entry.
 
 It does not wrap: constructing an engine, typing `box(json)`, the native-head probe, capturing a native handler, attaching a `collection`, scopes and assumptions, precision, LaTeX hooks, or compile targets.
 
-**[`ce-patches`](https://github.com/enumeratio/enumeratio/blob/main/packages/ce-patches/README.md)** exposes three things at once:
+**[`ce-patches`](https://github.com/enumeratio/notatio/blob/main/packages/ce-patches/README.md)** exposes three things at once:
 
 1. the patch registry (`applyPatch`, `applyPatches`, `declareLibrary`, `patchSymbols`), applied from a library's own `declare`;
 2. numeric kernels re-exported for libraries: complex arithmetic, `BigCx`, balls, `logGamma`, Hurwitz and Lerch, Barnes G, Stieltjes, Dirichlet L, Clausen, polylog;
-3. boxing helpers, `EvalOptions`, `NativeEval`, `wantsNumber`, `isFiniteNum`, `isRealInt`, `numberResult`, `declined`, `BoxInput`, precision helpers, and a `./wgsl-complex` subpath.
+3. boxing helpers, `EvalOptions`, `NativeEval`, `wantsNumber`, `isFiniteNum`, `isRealInt`, `numberResult`, `declined`, `BoxInput`, precision helpers.
 
 The third group is the de-facto facade `analytic` already programs against. Folding `ce-patches` into the nucleus means one package owns the second group (pure numerics) and the third (helpers), and the registry stops being something libraries call.
 
-**Three ways to extend a native head exist now:** `wrapOperator`/`widenSignature` in `engine`, `extendBuiltin` in [`structures`](https://github.com/enumeratio/enumeratio/blob/main/packages/structures/src/extend.ts), and compute-engine's own `declare(name, def, { extend: true })`. The CE API adoption session started moving `engine` onto the third: branch `origin/backup/ce-api-adoption-wip` replaces the hand-written signature join (`joinWide` and its union logic) with `addSignature` plus `extend: true`, and routes `wrapOperator` through the same call. It is unfinished. Two things to settle before building on it: `widenSignature` joined signatures into one union, while `addSignature` adds an overload, so result types now matter (the branch had to change `Partition`'s result from `any` to `list<any>`); and later `evaluate` extensions replace earlier ones, so chaining still works by capture. The facade's `extendHead` should be that call, not a fourth mechanism.
+**Three ways to extend a native head exist now:** `wrapOperator`/`widenSignature` in `engine`, `extendBuiltin` in [`structures`](https://github.com/enumeratio/notatio/blob/main/packages/structures/src/extend.ts), and compute-engine's own `declare(name, def, { extend: true })`. The CE API adoption session started moving `engine` onto the third: branch `origin/backup/ce-api-adoption-wip` replaces the hand-written signature join (`joinWide` and its union logic) with `addSignature` plus `extend: true`, and routes `wrapOperator` through the same call. It is unfinished. Two things to settle before building on it: `widenSignature` joined signatures into one union, while `addSignature` adds an overload, so result types now matter (the branch had to change `Partition`'s result from `any` to `list<any>`); and later `evaluate` extensions replace earlier ones, so chaining still works by capture. The facade's `extendHead` should be that call, not a fourth mechanism.
 
 ## 4. The facade
 
-One package, `@enumeratio/nucleus` (today's `engine`, with `ce-patches` inside). Subpaths keep the main entry light: libraries that only declare heads don't load numerics or compile targets.
+One package, called here the nucleus: today's `engine`, with `ce-patches` inside. The package is not renamed; the facade grows in `@enumeratio/engine`. Subpaths keep the main entry light: libraries that only declare heads don't load numerics or compile targets.
 
 ### 4.1 Named exports
 
@@ -128,7 +128,7 @@ Two steps, in this order.
 
 ### 4.4 The unstable entry
 
-`@enumeratio/nucleus/unstable`, with `unstable/latex-syntax` and `unstable/compile` beside it, mirroring compute-engine's own subpaths.
+`@enumeratio/engine/unstable` (built, with `unstable/latex-syntax`; `unstable/compile` is the proposal), mirroring compute-engine's own subpaths.
 
 - **Shape.** Re-exports compute-engine as the nucleus's pinned copy, so there is exactly one class identity in the process, and adds `raw(x)`: given an `Engine` or `Expr`, the underlying compute-engine value (identity at step 1; the escape from the narrowed types at step 2). Nothing else.
 - **Undocumented.** No wiki page, no API listing, no `d.ts` comments beyond a one-line warning. The semver of the nucleus follows the facade and excludes this entry.
@@ -138,7 +138,7 @@ Two steps, in this order.
 
 - **Imports.** `no-restricted-imports` (oxlint, through `vp check`) for `@cortex-js/*` in every library, static and dynamic, with an override for the nucleus's own tree. Message points at the nucleus.
 - **Manifest.** The toolchain `check`/`pack` rejects a library whose `package.json` lists `@cortex-js/compute-engine` as a dependency or peer; the nucleus is the peer.
-- **Unstable.** Importing `@enumeratio/nucleus/unstable` is allowed only with the justification comment above (a small script, since oxlint has no rule for it).
+- **Unstable.** Importing `@enumeratio/engine/unstable` is allowed only with the justification comment above (a small script, since oxlint has no rule for it).
 - **Ratchet.** A committed baseline lists the files that still violate. The count may only go down, so the rule lands in one PR before the migration and tightens as lanes clear files. Tests are exempt until `createEngine` has landed.
 - **Candidates, later.** Restrict `lookupDefinition`, `operatorDefinition` and `as never` the same way; each becomes a one-line facade call once §4.1 has them.
 
@@ -177,7 +177,7 @@ Seven or eight libraries could be CE-free in one pass, as soon as the main-entry
 | **Symbolic algorithms** | ~30% | `dsolve`, Laplace/Fourier/Mellin/Hankel tables, `optimize-core`, `differential-root`, `difference-root`, `find-instance`, `function-properties`, `signals` | scopes, `lookupDefinition` on `Integrate`/`Sum`/`Apply`, derivative tables | The transform pair tables and the waveform definitions (`signals`) are data. The solvers and reducers are real code. Hard. |
 | **Interval and `Around`** | ~7% | interval arithmetic, tagged propagation, centered intervals | structured values | Medium. |
 | **Alias and delegating heads** | small | `XGCD → ExtendedGCD`, `RisingFactorial → Pochhammer` | none | Trivially Epsil: `XGCD(a, b) := ExtendedGCD(a, b)`. Quick win and a good first test of the definition path. |
-| **Platform** | small | `shader.ts` (a WGSL port of the zeta kernel) | compile hook, `./wgsl-complex` | A component/codegen concern, not a library one. |
+| **Platform** | small | the shader files (`shader-complex.ts`, `shader-prune.ts`; GLSL is the target) | compile hook | A component/codegen concern, not a library one. |
 
 The same split holds in `ce-patches`, which is almost all numerics and patch wiring; its kernels become the `/numerics` subpath, and the patches become the nucleus's own business.
 
@@ -189,7 +189,7 @@ Every head's meaning is data and Epsil: its record, its examples and its Epsil d
 
 Cheapest and most shared first. Each step is one PR (fewer, bigger), and the ratchet keeps the list honest.
 
-0. **Prerequisites.** Finish or abandon the extend-based branch (§3), so `extendHead` has one meaning. Settle the name (`nucleus` vs `engine`); package renames wait ([[Component Naming|Archive-Component-Naming]]), so the facade can ship as `engine` growing new subpaths and be renamed later.
+0. **Prerequisites.** Finish or abandon the extend-based branch (§3), so `extendHead` has one meaning. The facade ships as `engine` growing new subpaths; a rename to `nucleus` is not adopted, and package renames wait ([[Component Naming|Archive-Component-Naming]]).
 1. **Types and the lint ratchet.** Add `Engine`, `Expr`, `Json`, the guards and `/testing`'s `createEngine`; land the lint rule with a baseline. A codemod rewrites the `ComputeEngine`/`BoxedExpression` imports (the majority of all lines), and the same codemod swaps test-file engine construction. The §5 "now" libraries go to zero direct imports here.
 2. **Absorb the §2.1 patterns:** `box(json)` (removes most casts), `isNativeHead`, `nativeEvaluate`, `extendHead` with `collection`, `withAssumptions`. Several dozen probe sites and a few dozen in-place mutations, mostly in `analytic` and `combinatorics`; the mechanical ones by codemod, the rest by hand. This is the step that makes a compute-engine minor invisible.
 3. **Hooks:** `LatexRule` (`residues`, `combinatorics`), the compile hook (`braid`), notation data for the rest. `/numerics` takes `BigDecimal` (`modular`, `analytic`).
@@ -200,7 +200,7 @@ Cheapest and most shared first. Each step is one PR (fewer, bigger), and the rat
 
 Steps 1–3 are the whole of "libraries never import compute-engine". Steps 4–7 are how little code is left.
 
-## 7. Decisions so far (2026-10-04)
+## 7. Decisions so far
 
 - **Types:** start with aliases of compute-engine's own types (lint and pin only); narrow `Engine`/`Expr` per library later, where it pays.
 - **The full compute-engine API** stays reachable only through the non-public, opt-in `unstable` entry. Whether the interface layer (frontend, components) is held to the same rule is still open.
@@ -217,5 +217,5 @@ Steps 1–3 are the whole of "libraries never import compute-engine". Steps 4–
 4. **Tests.** Is `createEngine` from `/testing` the rule for library tests too, or may a library's tests keep compute-engine as a dev dependency?
 5. **Accessors.** `engine`'s `operandsOf` and `symbolNameOf` predate compute-engine's own guards. One set, which?
 6. **Patches.** Applied from a library's `declare` today. In the nucleus, at engine construction for everyone, or declared by the library's records (`requires: [patch]`)? The first changes behavior for libraries that don't ask for it.
-7. **Kernels.** Decided (2026-10-04): the goal is for *libraries*, and the crux of a library is data and Epsil. Compiled Epsil won't match hand-written kernels soon, so a head carries both: its Epsil definition is the meaning and the source of truth, and an optional hand-written kernel is an accelerated implementation that must agree with it, checked by agreement tests and Plausible (the pattern BL-30's conversions already use, with the roles stated this way round). The host prefers the kernel when present; the record says which heads have one.
+7. **Kernels.** Decided: the goal is for *libraries*, and the crux of a library is data and Epsil. Compiled Epsil won't match hand-written kernels soon, so a head carries both: its Epsil definition is the meaning and the source of truth, and an optional hand-written kernel is an accelerated implementation that must agree with it, checked by agreement tests and Plausible (the pattern BL-30's conversions already use, with the roles stated this way round). The host prefers the kernel when present; the record says which heads have one.
 8. **Versioning.** The nucleus's version follows its facade, and a compute-engine bump is patch-safe or library-visible. Who decides, the census run on the new nucleus?

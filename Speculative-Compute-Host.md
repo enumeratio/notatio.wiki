@@ -1,12 +1,8 @@
 # Design: compute host & a universal reference syntax
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: `notatio serve` exists, a local HTTP adapter over the eval core (`packages/cli/README.md`). What remains here is a proposal: a universal reference syntax for naming well-known mathematical objects, and the host's routes and limits built on it.
 
-Moved whole from design/compute-host.md.
-
-Status: **draft / thinking**. Captures direction for `notatio serve` and, more
-importantly, a canonical way to _name_ well-known mathematical objects that the
-host's route structure can be built on.
+The reference syntax is the proposal for the catalogue's addresses for objects: a collection instance, one element of it, one specific structure. [[Sites]] lists them under "Open", and [[Ideas]] carries the idea.
 
 ## 1. Where we are
 
@@ -110,7 +106,7 @@ cacheable identity — the same machinery, addressed rather than posted.
 ## 4. Input syntax & output forms
 
 Moved to [syntax-and-formats.md](Syntax-and-Formats): Epsil is the default input
-and the notatio subset, `$…$` islands for LaTeX, the `:` pragma model, and the shared
+and Epsil's restricted subset (what notatio reads and writes), `$…$` islands for LaTeX, the `:` pragma model, and the shared
 form/syntax resolver. The host's `/eval` `syntax` and `form` fields use that same
 resolver. Shell escaping (single-quote / heredoc) lives there too.
 

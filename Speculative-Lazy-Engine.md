@@ -1,48 +1,16 @@
 # A small engine, and a site that only pays for what it uses
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: the resolver (an expression's heads name the packages to load) and lazy loading on the site are built. The registry (section 3) is still a proposal, as are the open items below.
 
-Status: **speculative** (2026-09-29). Two problems with one cause. `<Head>` tags in prose
-([[Speculative Prose Pipeline|Speculative-Prose-Pipeline]] step 3) should evaluate at build and in the browser alike, which
-today means loading every package. And the site build takes seven minutes, and every page
-ships seven megabytes of script, because every page is built against, and preloads,
-everything. The fix for both is an engine whose core is small and which loads the rest per
-expression, from what the expression actually uses.
+Two problems with one cause. `<Head>` tags in prose ([[Speculative Prose Pipeline|Speculative-Prose-Pipeline]] step 3) should evaluate at build and in the browser alike, and a page should pay only for what it uses. The fix for both is an engine whose core is small and which loads the rest per expression, from what the expression actually uses.
 
-## 1. Where the build goes (measured)
+## 1. What is built
 
-From main's CI run on 2026-09-29 and one local experiment:
+- The resolver is in `@enumeratio/manifest` (`createResolver`, `plan`, `packagesFor`): a host lists its libraries by package, and an engine gets only what an expression's names need. It is held to the full engine over the reference examples (`reference`'s `tests/resolver.test.ts`).
+- compute-engine is a lazy chunk on the site, and the session worker resolves libraries per notebook.
+- The site builds on VitePress 2 (Rolldown-Vite).
 
-| | |
-| --- | --- |
-| Library dists (`pnpm -r run build`) | ~21 s |
-| Site: client + server bundles | 419 s |
-| Site: rendering 2,154 pages | 17 s |
-| Site with 10 symbol pages instead of ~2,000 (local) | bundling still 334 s |
-| Output | 393 MB: 330 MB of it reference HTML, 47 MB assets, 31 MB of JS in 4,494 files |
-| What every page preloads | 45 modules, 7.2 MB (the theme chunk alone 5.6 MB, 1.6 MB gzipped) |
-
-What that says:
-
-- **The page count is not the cost.** With ten symbol pages instead of two thousand, bundling
-  still took five and a half minutes (on a laptop, against seven on CI for all of them).
-  Bundling the shared code is the cost: compute-engine (core 3.3 MB, integration rules
-  6.7 MB, compile 1.7 MB, minified), every symbol package, MathLive, KaTeX, AsciiMath,
-  Mermaid, bundled once for the client, again for SSR, and again for the session worker. All
-  of it through VitePress 1's vanilla Vite 5 and Rollup, not the Rolldown the rest of the repo
-  builds with.
-- **The site bundles package sources, not dists.** `config.mts`'s `srcAliases` point every
-  `@enumeratio/*` import at `src/*.ts`, so dev never reads a stale dist; the price is that
-  the site build re-transforms and re-bundles all 7 MB of package TypeScript that the 21 s
-  dist build already produced.
-- **The theme carries the engine.** The theme chunk, preloaded on every page including the
-  home page, contains compute-engine and its integration rules, AsciiMath, and the
-  preloads for all of Mermaid's diagram types. A page with no live cell pays for all of it.
-- **Every reference page loads the whole reference.** `virtual:reference-entries` is one
-  6.9 MB chunk of every entry, which each symbol page imports to show one.
-- **Every page inlines the page map.** VitePress puts its hash map of all 2,154 pages
-  (116 KB) into every HTML file, about 250 MB of the 393 MB output. `metaChunk: true` moves
-  it to one shared file.
+The rest of this page is how the resolver works, the registry that would extend it, and what is left to cut from the build.
 
 ## 2. The engine: a small core, the rest resolved per expression
 
@@ -83,13 +51,10 @@ What makes this harder than it sounds:
 Build-time evaluation then costs only the closures the pages' tags need, loaded once per
 build in Node, not bundled at all: SSR can import packages from their dists.
 
-### What the first resolver found (2026-09-30)
+### What building the resolver found
 
-The resolver is in `@enumeratio/manifest` (`createResolver`, `plan`, `packagesFor`): a host
-lists its libraries by package, and an engine gets only what an expression's names need. Held
-to the full engine over every reference example (6,249 of them, in `reference`'s
-`tests/resolver.test.ts`, every head nightly), it agrees on all but two heads. What building
-it taught:
+Held to the full engine over every reference example, the resolver agrees on all but two
+heads. What building it taught:
 
 - **The records don't say who declares everything.** A collection family filed under
   `reference/entries` has no package on its signature, so the manifest can't place it. What
@@ -104,8 +69,7 @@ it taught:
   `Floor(x, m)` and number-theory's `Fibonacci(1.5)` apply to plain numbers, and nothing in
   the type says which is which. So every package that redeclares a name counts, and the
   arithmetic heads pull in analytic, hypercomplex, residues, numerals and adeles (and what
-  they require) wherever they appear. The median example needs 3 of the 18 libraries; 39%
-  need one or none; the arithmetic chain is most of the rest.
+  they require) wherever they appear. Most examples need a few libraries; the arithmetic chain is most of the rest.
 - **Some declarations depend on who went last.** `widenSignature` assigns a signature
   rather than adding one, so adeles' `Fibonacci` clobbers number-theory's, which is why the
   full engine declares number-theory last even though adeles depends on it; modular's
@@ -181,17 +145,17 @@ through it.
 The engine is one half. The other is not bundling what a page doesn't use, and not
 re-bundling what's already built. In rough order of payoff over effort:
 
-1. **`metaChunk: true`**: a config line; the output drops by about 250 MB. Doesn't touch
-   build time.
+1. **`metaChunk: true`**: a config line; VitePress's page map moves from every HTML file to
+   one shared file. Doesn't touch build time.
 2. **Engine out of the theme.** Nothing on a static page needs compute-engine; the elements
-   that do (cells, outputs, plots) import it on first use. This is the lazy engine's first
-   consumer and cuts every page's preload to the framework plus KaTeX.
+   that do (cells, outputs, plots) import it on first use. Built: compute-engine is a lazy
+   chunk.
 3. **Per-page reference data.** A symbol page gets its entry through its route's params (or a
-   JSON file per head), not the 6.9 MB chunk of all of them.
+   JSON file per head), not one chunk of all of them.
 4. **Mermaid on demand**: its diagram types load when a page has a diagram, not preloaded on
    every page.
-5. **The site on Rolldown.** VitePress 2 builds with Rolldown-Vite; the repo already does.
-   Likely the largest single cut to bundling time, at the cost of an alpha VitePress.
+5. **The site on Rolldown.** VitePress 2 builds with Rolldown-Vite, as the rest of the repo
+   does.
 6. **Packages as built artifacts, not sources.** Build the site against the packages'
    dists, which are already built and cached (the `vp` task cache knows when a package's
    inputs changed), and keep `srcAliases` for dev only. A change to the analytic package then
@@ -208,11 +172,10 @@ cheaper makes a page load what it shows.
 ## 5. Order
 
 1. `metaChunk`, Mermaid on demand, per-page reference data: small, measurable, no design.
-2. ~~The resolver over the manifest~~ (built, above). Next: the theme drops its static
-   engine import, and elements resolve on first use.
+2. ~~The resolver over the manifest~~ (built, above), and elements resolve on first use.
 3. `<Head>` tags in record prose evaluated at build through the resolver (prose pipeline
    step 3), then in the browser the same way.
-4. The site on VitePress 2 / Rolldown, built against dists; the heavy apps split out.
+4. The site built against dists; the heavy apps split out.
 
 ## Open
 
@@ -230,4 +193,3 @@ cheaper makes a page load what it shows.
   resolve time. The table is cheaper at run time and reviewable.
 - **Async evaluation.** Load-and-resume on an unloaded head needs evaluation to be
   interruptible; compute-engine's evaluate is synchronous. The build can't rely on it.
-- **VitePress 2.** Alpha as of this writing; worth a spike to measure before committing.

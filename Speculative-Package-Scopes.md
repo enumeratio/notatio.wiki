@@ -1,8 +1,8 @@
 # Packages installed, enabled per scope
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** A proposal, not adopted.
 
-Status: **speculative** (2026-10-01). A kernel should know about every package it can reach,
+A kernel should know about every package it can reach,
 its heads, notations and metadata, without all of them being in force everywhere. A scope
 (a notebook, a cell, a page) _enables_ the packages it wants; their names resolve by short
 name and their notations parse and print there, and nowhere else. Number systems become

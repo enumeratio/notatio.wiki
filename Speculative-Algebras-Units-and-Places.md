@@ -1,8 +1,8 @@
 # Design: units belong to algebras
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** A proposal, not adopted.
 
-Speculative. Three claims, then what they cost:
+Three claims, then what they cost:
 
 1. **A unit is a value of an open family**, `Unit(family, k)`, not a symbol. What it squares
    to and what it commutes with are relations of the family, not of any surrounding algebra —
@@ -14,7 +14,7 @@ Speculative. Three claims, then what they cost:
    and completions are maps between values, so "the `i` of ℍ", "Gaussian `i`" and "a square
    root of −1 in ℚ₅" are three different things joined by explicit maps.
 
-All of this is enumeratio (meaning). Which letter prints for a unit is notatio. Mathlib is
+All of this is about what a value is (compute-engine's side, and enumeratio libraries where it adds definitions). Which letter prints for a unit is notatio's. Mathlib is
 the spec for concepts and names, as in [[Structures]]; every departure below is
 marked **extension**.
 
@@ -333,8 +333,8 @@ the quaternion reduced norm its own head (§11).
 ## 10. Relation to structures
 
 [[Structures]] makes a head require structure and a type provide it, through
-compute-engine protocols with `refines` as data. #364 conformed each algebra family's
-_name_ type to `FiniteDimensionalAlgebra` and left the ordered product as a registry
+compute-engine protocols with `refines` as data. each algebra family's
+_name_ type is conformed to `FiniteDimensionalAlgebra` and the ordered product is a registry
 (`registerProduct`) "until elements have types". This design gives them types. Three seams:
 
 **1. Element-level conformance: yes.** `Unit(family, k)`, and every element built from it,
@@ -422,9 +422,8 @@ are `Unit` and `QuaternionAlgebra`'s characteristic-2 restriction. `HilbertSymbo
   protocol.
 - `HilbertSymbol(a, b, v)` and `RamifiedPlaces(B)`, ∞ included.
 - `Ring` with its product member, `CommutativeRing`, `StarRing`, and the registry bridge.
-- `Quaternions` changes type. #364 made it a typed constant of `clifford_algebra`, for `Basis`
-  and `Element` dispatch; that is also why its two examples lost their Wolfram rows, since it is
-  now defined rather than free. As an alias of `QuaternionAlgebra(Reals, -1, -1)` it takes the
+- `Quaternions` changes type. It is a typed constant of `clifford_algebra`, for `Basis`
+  and `Element` dispatch, and so defined rather than free. As an alias of `QuaternionAlgebra(Reals, -1, -1)` it takes the
   quaternion algebra's name type instead. `Basis(Quaternions)` then returns (1, i, j, k) as
   `Unit(Clifford, 1)`, `Unit(Clifford, 2)` and their product `e_{12}` (§3), printed under a
   binding, not the Cl(0, 2) blades `f_1`, `f_2`, `f_1f_2`. Cl(0, 2) keeps its blades and
