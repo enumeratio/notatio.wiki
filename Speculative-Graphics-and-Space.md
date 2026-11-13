@@ -17,7 +17,7 @@ A worksheet is reactive cells plus a screen. The screen composites _layers_, ord
 
 The portrait and the image are elements the worksheet knows about by name; the screen still special-cases them rather than compositing graphics.
 
-`Image(uri)` and `Rasterize(graphic)` exist (`@enumeratio/formats`), and `@enumeratio/raster` turns SVG into PNG where a native renderer is available.
+`Image(uri)` and `Rasterize(graphic)` exist (`@notatio/formats`), and `@notatio/raster` turns SVG into PNG where a native renderer is available.
 
 ## 2. What `Image` is and is not
 
@@ -77,18 +77,18 @@ exist, and document formats are expensive to change later.
 
 Current homes:
 
-- `@enumeratio/frontend` is the base of the interface with no UI framework: the reactive core (`reactive.ts`), the space model (`space.ts`), the control contract, the pure renderers and the lowering to boxes. `@enumeratio/components` holds the web components, views over it. The seam the first draft of this note asked for exists between those two.
-- `@enumeratio/formats` holds `Image` and `Rasterize` because it already owned `ImageValue`. Formats is about import/export; graphics heads are a stretch there.
-- `@enumeratio/raster` is a single function, correctly scoped, Node-only.
+- `@notatio/frontend` is the base of the interface with no UI framework: the reactive core (`reactive.ts`), the space model (`space.ts`), the control contract, the pure renderers and the lowering to boxes. `@notatio/components` holds the web components, views over it. The seam the first draft of this note asked for exists between those two.
+- `@notatio/formats` holds `Image` and `Rasterize` because it already owned `ImageValue`. Formats is about import/export; graphics heads are a stretch there.
+- `@notatio/raster` is a single function, correctly scoped, Node-only.
 
 What is still open is whether graphics objects, frames and projection deserve a package of their own, and whether the worksheet model does. A plausible split, **not a decision**:
 
 | package                | holds                                                      |
 | ---------------------- | ---------------------------------------------------------- |
-| `@enumeratio/graphics` | graphics objects, frames, `Image`, `Rasterize`, projection |
-| `@enumeratio/document` | `Cell`, `In`, `Out`, the reactive core, worksheet model    |
-| `@enumeratio/frontend` | the interface base, over the two above                     |
-| `@enumeratio/raster`   | unchanged: the native rasterizer                           |
+| `@notatio/graphics`    | graphics objects, frames, `Image`, `Rasterize`, projection |
+| `@notatio/document`    | `Cell`, `In`, `Out`, the reactive core, worksheet model    |
+| `@notatio/frontend`    | the interface base, over the two above                     |
+| `@notatio/raster`   | unchanged: the native rasterizer                           |
 
 The test for whether that split is right is whether the CLI can use `graphics` and `document` without pulling in a DOM. If it fails, the seam is in the wrong place.
 

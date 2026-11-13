@@ -25,7 +25,7 @@ that is the finding this note is built on:
 | **structure** | `frontend/src/vdom.ts` `structuralOf`                                                              | MathJSON           | `Rendering` (`tag, attributes, children`) |
 | **lower**     | `symbols.ts` (`renderingOf`, `lowerOptions`) or the element itself (`components/src/structure.ts`) | `Rendering`        | a component's own attributes              |
 | **mount**     | `components`, `markupOf`                                         | `Rendering`        | DOM / markup string                |
-| **draw**      | `plot.ts`, `glyphs.ts`, … (pure), `@enumeratio/raster`                                             | geometry           | SVG, PNG                                  |
+| **draw**      | `plot.ts`, `glyphs.ts`, … (pure), `@notatio/raster`                                                | geometry           | SVG, PNG                                  |
 
 Lowering happens in two places by design ([[Vdom]]): a
 host mounts the structural tree and the _element_ lowers when it adopts its

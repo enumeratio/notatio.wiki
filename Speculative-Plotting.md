@@ -6,7 +6,7 @@ Status: **slice approved** (Dean, 2026-11-12, with every lean in §5); building 
 Wolfram's visualization functions (and Sage's where it adds something), and one slice to build
 first: **field plots drawn per pixel**, which adds `RegionPlot` and implicit curves and makes
 `DensityPlot` and `ContourPlot` exact at every zoom. Nothing here adds a math head; plots are
-held heads in `@enumeratio/formats`, lowered in `frontend`, drawn in `components`.
+held heads in `@notatio/formats`, lowered in `frontend`, drawn in `components`.
 
 ## 1. What we draw today
 

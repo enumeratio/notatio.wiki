@@ -55,7 +55,7 @@ not a dependency per target.
   `Grid`/`Panel`/`Labeled`, the notebook.
 - Plots and glyphs are pure SVG-string functions (`frontend/src/plot.ts`, `glyphs.ts`,
   `primitives.ts`, `complex-plot.ts`); `ComplexPlot` wants WebGPU, with a CPU path
-  (`gpu-eval.ts`) and `@enumeratio/raster` (resvg, Node) for PNG.
+  (`gpu-eval.ts`) and `@notatio/raster` (resvg, Node) for PNG.
 - Controls share one contract (`frontend/src/controls.ts`): `name`, a MathJSON `binding`,
   `notatio-control-change` events. The arithmetic of scrubbing and playback is DOM-free
   (`scrub.ts`, `playback.ts`, `reactive.ts`). Declarations are readable without a DOM
@@ -64,7 +64,7 @@ not a dependency per target.
 ### Vdom and markup
 
 `structuralOf` / `vdomOf` / `toVNode` (`frontend/src/vdom.ts`) turn MathJSON into a
-`{tag, props, children}` tree for any framework's `h`; `@enumeratio/formats/markup` reads and
+`{tag, props, children}` tree for any framework's `h`; `@notatio/formats/markup` reads and
 writes it as JSX. Framework-neutral, but its **tags are `notatio-*` elements**, so a native
 host would mount the same `Rendering` with native views instead — the vdom is the expression
 tree, boxes are what an element draws inside itself ([[Boxes]] "The link back to meaning").
@@ -201,7 +201,7 @@ the covered set; identical across iOS, Android and the web fallback, which is a 
 **Option B: an existing library (SwiftMath/AndroidMath).** Days to a first result, best typography
 for free, but per-platform native code, two separately maintained engines (one per OS), LaTeX as
 the interface, and our `InterpretationBox`, selection and hover cannot reach into it. Fine as an
-`@enumeratio/boxes-native` **fallback leaf** for a `FormBox(tex)` island.
+`@notatio/boxes-native` **fallback leaf** for a `FormBox(tex)` island.
 
 **Option C: SVG.** `toLatex` through MathJax SVG, or our own display list serialised as SVG
 (the same list A produces). Cheapest and portable (react-native-svg, Skia, NS `ImageView`);
@@ -228,7 +228,7 @@ boxes-ui (presentation, pure)      the interface boxes: layout formatters, contr
 ```
 
 Names are placeholders (the rename rules in [[Component Naming|Archive-Component-Naming]] still apply; a library is
-`@enumeratio/…`, and a new package declares `layer` and `extends` per the hierarchy test).
+`@notatio/…`, and a new package declares `layer` and `extends` per the hierarchy test).
 Constraints: the first two import no DOM and no framework; `boxes-ui` imports `boxes` and `frontend`'s
 pure parts (`controls.ts`, `reduce.ts`), no environment; each environment library imports only
 `boxes-ui`, `boxes-layout` and its own framework. A downstream library **never** imports an

@@ -1,6 +1,6 @@
 # Boxes
 
-Status: **current**: `@enumeratio/boxes` and the renderers over it. What is not built is under "Next" and in [[Speculative-Box-Primitives]].
+Status: **current**: `@notatio/boxes` and the renderers over it. What is not built is under "Next" and in [[Speculative-Box-Primitives]].
 
 Boxes are the presentation tree between an expression and its rendering, and the one contract every environment draws. They are general layout, not only math layout: formulas are one client beside tables, diagrams, figures, controls and rich or interactive text, so boxes, the graphics primitives and the vdom ([[Vdom]]) work as a semantic markup for anyone ([[Names]]).
 
@@ -120,7 +120,7 @@ A layer is not a box; it lowers to one. A layer (`StrandDiagram`, `CellDiagram`,
 - **Rules stay data.** `ColorRules`, `ColorMixing` and `BoundaryStyle` ride as options and resolve per mark in every drawer; a selection change restyles without lowering again.
 - **Hit-testing is the drawer's**, against tagged marks; a hit sets the `Selection` binding, as any control's change does.
 
-The 2-D plots, charts, vector fields and graph plots lower the same way. `RasterBox` holds a pixel grid in the frame's coordinates, or names a `Producer` that fills one: contour and density plots draw a raster under their lines, and `ComplexPlot` is a raster whose producer is a GPU shader on the web and a CPU evaluation elsewhere. `Graphics3DBox` and its marks are the contract in space: `Plot3D`, `ListPlot3D` and `BarChart3D` lower to it, and a camera frame is the same box with `ViewPoint` and its kin. `InsetBox` places a box (a formula, a table, a caption) inside graphics. The SVG drawer over the display list serves print, SSR and export, and `@enumeratio/raster` rasterizes that SVG.
+The 2-D plots, charts, vector fields and graph plots lower the same way. `RasterBox` holds a pixel grid in the frame's coordinates, or names a `Producer` that fills one: contour and density plots draw a raster under their lines, and `ComplexPlot` is a raster whose producer is a GPU shader on the web and a CPU evaluation elsewhere. `Graphics3DBox` and its marks are the contract in space: `Plot3D`, `ListPlot3D` and `BarChart3D` lower to it, and a camera frame is the same box with `ViewPoint` and its kin. `InsetBox` places a box (a formula, a table, a caption) inside graphics. The SVG drawer over the display list serves print, SSR and export, and `@notatio/raster` rasterizes that SVG.
 
 ## Controls and dynamic boxes
 
@@ -176,7 +176,7 @@ That is not MathJSON (in MathJSON an array is an application and a bare string a
 
 ## Where it sits
 
-`@enumeratio/boxes` depends on compute-engine's types and nothing else at runtime: no engine, no DOM, so it serves Node and the browser alike. The base entry holds the box tree, `makeBoxes`, the notation registry and `declareBoxes`, which every symbol package's notation builds on; the serializers and readers are at `@enumeratio/boxes/render`. `formats` builds its MathMLForm and AsciiMath on it. The web renderers are in `components` and `frontend`.
+`@notatio/boxes` depends on compute-engine's types and nothing else at runtime: no engine, no DOM, so it serves Node and the browser alike. The base entry holds the box tree, `makeBoxes`, the notation registry and `declareBoxes`, which every symbol package's notation builds on; the serializers and readers are at `@notatio/boxes/render`. `formats` builds its MathMLForm and AsciiMath on it. The web renderers are in `components` and `frontend`.
 
 ## In the engine
 
