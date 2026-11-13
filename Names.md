@@ -100,7 +100,9 @@ These carry a name for historical or practical reasons and say nothing about wha
   are named for what they do ([[Packages]]). A package is renamed only as part of work that
   already touches it, never in passing. Whether notatio's packages take a scope of their
   own is not decided.
-- The GitHub organisation is `enumeratio`, and posts to compute-engine are made as `enumeratio`.
+- The GitHub account is `enumeratio`, a user account that owns the repository, and posts to
+  compute-engine are made as `enumeratio`. notatio has no GitHub account of its own: the name is
+  held by someone else, and the repository already carries it.
 - The domains are enumeratio.dev, where the catalogue is served, and notatio.app, where
   notatio is ([[Sites]]).
 
