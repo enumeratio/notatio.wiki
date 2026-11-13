@@ -1,8 +1,8 @@
 # Flat encodings for nested values
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** A proposal, not adopted.
 
-Status: **speculative** (2026-11-01). Tracks BL-422, BL-283 and BL-290 (rest). The JavaScript compile target (compute-engine's, through `FastTarget` in `packages/engine/src/compiled-target.ts`) declines Epsil bodies over ragged or variable-depth values: `binary_tree`, `ordered_tree`, the `standard_tableau_pair` and RSK output. This page measures what declines, compares three flat encodings the compiler accepts today, sets them against compute-engine recursive types, and recommends one.
+The JavaScript compile target (compute-engine's, through `FastTarget` in `packages/engine/src/compiled-target.ts`) declines Epsil bodies over ragged or variable-depth values: `binary_tree`, `ordered_tree`, the `standard_tableau_pair` and RSK output. This page measures what declines, compares three flat encodings the compiler accepts today, sets them against compute-engine recursive types, and recommends one.
 
 ## What declines today
 

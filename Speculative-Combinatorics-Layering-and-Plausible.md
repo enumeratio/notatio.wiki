@@ -1,11 +1,8 @@
 # Design: each area owns its carriers; Plausible as symbols
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: the layering (§1 to §4) is built: `collections` and `domains` are one package, `combinatorics`, and each area owns its carriers ([[Packages]] §5). Plausible re-expressed as heads (§5 to §8) is a proposal; what remains in §1 to §4 is the carve-out of what does not belong in `combinatorics`.
 
-Status: **speculative** (lane A-80). Two linked proposals: re-layer the combinatorial packages so
-a carrier sits beside its families, statistics and maps (§1–§4), then re-express Plausible as a
-composition of heads over those typed values (§5–§8). Nothing here is built. Sequenced after
-#401 and after A-78 finishes typing the remaining families.
+Two linked designs: the combinatorial packages are layered so a carrier sits beside its families, statistics and maps (§1 to §4), and Plausible is re-expressed as a composition of heads over those typed values (§5 to §8).
 
 ## In one screen
 
@@ -13,10 +10,10 @@ composition of heads over those typed values (§5–§8). Nothing here is built.
   compositions, words, lattice paths, trees, set partitions, tableaux, …). An area module owns
   its carrier types and constructors, its families, its statistics and maps, and its records.
 - **Carriers are declared before families, in the same call**, so typed elements are the
-  default. The `carrierTypes` option and #389's `collectionCarrierOf` wrap retire.
-- **Merge first, carve later.** `collections` and `domains` merge into `combinatorics` as they
-  are; what belongs elsewhere (arithmetic families and carriers, the generic list heads) is
-  pieced out afterwards. No boundary between them is kept just because it exists today.
+  default.
+- **Merge first, carve later.** `collections` and `domains` are one package; what belongs
+  elsewhere (arithmetic families and carriers, the generic list heads) is pieced out
+  afterwards. No boundary is kept just because it exists.
 - **Carrier rule:** a form is a carrier when it is counted and ordered in its own right, and a
   representation when it only prints and parses the same value (§2). Conversions between
   carriers are overloads of the target's constructor, not heads.
@@ -29,27 +26,24 @@ composition of heads over those typed values (§5–§8). Nothing here is built.
   has a small budget, deep runs go nightly, the rolling issue stays, and the oracle
   Plausible stays. The difference is that the checks are the heads a notebook uses.
 
-## 1. Why the current layering is backwards
+## 1. Why carriers come before families
 
-`collections` holds every family and sits below `domains`, which mints the carriers. A family
-can't name its element type, so each host (CLI, site, reference, census) calls
-`declareDomains`, then `declareCollections(ce, { carrierTypes })`, then the plurals and
-`Element`, then statistics and maps, in an order it has to keep straight itself (#385, #396,
-#400). An engine that skips the option gets bare `["List", …]` rows. #389 wraps those rows in
-their carrier where they're used. Maps live in `domains`, statistics in `statistics`, and
-permutation kernels in `collections`. `collections` and `domains` can't depend on each other,
-so the same tree conversion is written twice (#401).
+A family that sits below the package that mints the carriers can't name its element type, and
+a host has to declare carriers, then families, then plurals and `Element`, then statistics and
+maps, in an order it keeps straight itself. An engine that skips a step gets bare
+`["List", …]` rows. Two packages that can't depend on each other write the same tree conversion
+twice.
 
-The inhabitant is more basic than a collection of inhabitants. The dependency should say so.
+The inhabitant is more basic than a collection of inhabitants, and the dependency says so.
 
-Two surveys fed the proposal:
+Two observations shape what is carved out:
 
 - **`collections` is mostly not combinatorics.** Besides the families it holds list and
   Wolfram list operations, graphs, generating functions, infinite products and rounding and
   arithmetic widenings. Its numeric families (primes, recurrences, digit sequences) have
   integer elements and no carrier.
-- **Not every carrier in `domains` is combinatorial.** The data is extracted from the archived
-  enumeratio's SQL composite types. It includes arithmetic values (`GaussianInteger`,
+- **Not every carrier in `domains` is combinatorial.** The data came from the Postgres-era
+  project's SQL composite types. It includes arithmetic values (`GaussianInteger`,
   `ModularResidue`, `RationalNumber`, `Fraction`, the factorizations, `ContinuedFraction`,
   `EgyptianFraction`), tooling records (`FindStatHit`, `DistributionMatchHit`) and a notatio
   type (`GlyphKind`).
@@ -69,27 +63,27 @@ Two surveys fed the proposal:
   an `{inverse}` law, written as the target's constructor on the source's value:
   `SetPartition(RestrictedGrowthString([0, 1, 0, 2]))`, `DyckPath(tree)`. The same conversion
   is reached as `CombinatorialMap(x, DyckPaths)` (by the target collection) or by FindStat id.
-  A named map is for a bijection with an identity of its own, not for every pair (#401).
+  A named map is for a bijection with an identity of its own, not for every pair.
 - **Order is first-class.** A carrier doesn't care about order; a collection is a carrier plus
   a total order, and it can't enumerate consistently without one. Each collection states its
   order. Sibling collections exist for distinct _useful_ orders over one carrier, or over
   sibling carriers (`BinaryTrees` by root split, `DyckPaths` in lex order). Where a conversion
-  happens to match two collections' orders it says so (`orderIsomorphism`), and
-  `domains/tests/equivalence.test.ts` checks it, but that is a claim, not a goal.
-- **A restriction is not a carrier** ([[Domains|Archive-Domains]] §4). `Derangements` holds
+  happens to match two collections' orders it says so (`orderIsomorphism`), and a test checks
+  it, but that is a claim, not a goal.
+- **A restriction is not a carrier** ([[Domains]]). `Derangements` holds
   permutations.
 
 Applied to what exists:
 
 | carriers                                                                             | verdict                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `BinaryTree`, `KAryTree`, `OrderedTree`, `PlaneTree`, `IncreasingBinaryTree`         | **Nested**. #401 makes `BinaryTree` nested and joins it to `DyckPath` by FindStat's Mp00012, a bijection (not order-preserving between `BinaryTrees` and `DyckPaths`). `OrderedTree` and `PlaneTree` are the same object and should fold into one carrier. `IncreasingBinaryTree` ↔ `Permutation` is nontrivial, so both stay, with a converter. |
-| `BinaryTree` and `BinaryTreeParentArray` (#401)                                      | Two carriers: the parent arrays are a collection in `BinaryTrees`' order (#401).                                                                                                                                                                                                                                                                 |
+| `BinaryTree`, `KAryTree`, `OrderedTree`, `PlaneTree`, `IncreasingBinaryTree`         | **Nested**. `BinaryTree` is nested and joined to `DyckPath` by FindStat's Mp00012, a bijection (not order-preserving between `BinaryTrees` and `DyckPaths`). `OrderedTree` and `PlaneTree` are the same object and should fold into one carrier. `IncreasingBinaryTree` ↔ `Permutation` is nontrivial, so both stay, with a converter. |
+| `BinaryTree` and `BinaryTreeParentArray`                                             | Two carriers: the parent arrays are a collection in `BinaryTrees`' order.                                                                                                                                                                                                                                                                 |
 | `DyckPath` with `BinaryTree`, `NonCrossingMatchings`, 321-avoiding `Permutation`s    | Nontrivial. Separate carriers, joined by order isomorphisms where they exist.                                                                                                                                                                                                                                                                    |
-| `SetPartition` (blocks) and `RestrictedGrowthString`                                 | Two carriers (#396): growth strings are counted and ordered in their own right, order-isomorphic to `SetPartitions`.                                                                                                                                                                                                                             |
+| `SetPartition` (blocks) and `RestrictedGrowthString`                                 | Two carriers: growth strings are counted and ordered in their own right, order-isomorphic to `SetPartitions`.                                                                                                                                                                                                                             |
 | `SetComposition` (blocks) and `Surjection`                                           | Two carriers, likewise.                                                                                                                                                                                                                                                                                                                          |
 | `Composition` and its cut word                                                       | Settled. The cut word is a `BinaryWord`, a carrier in its own right (all binary words), reached by `CutWord` / `CompositionOfCutWord`.                                                                                                                                                                                                           |
-| `Permutation` and `PermutationCycles`                                                | Two carriers: Wolfram's `Cycles` replaces the unused `permutation_cycles`, with a sibling collection of the permutations of n in cycle notation, ordered by cycle type (next, after #401).                                                                                                                                                       |
+| `Permutation` and `PermutationCycles`                                                | Two carriers: Wolfram's `Cycles` replaces the unused `permutation_cycles`, with a sibling collection of the permutations of n in cycle notation, ordered by cycle type.                                                                                                                                                       |
 | `Permutation` and `SubexcedantSeq` (Lehmer code)                                     | Nontrivial. Both stay, joined by `ToLehmerCode` and its inverse.                                                                                                                                                                                                                                                                                 |
 | `LabeledTree` and Prüfer sequences                                                   | Nontrivial. Both stay: the tree nested, the sequence as a word.                                                                                                                                                                                                                                                                                  |
 | `IntegerPartition` and its frequency form                                            | Trivial. The frequency form is a representation (built).                                                                                                                                                                                                                                                                                         |
@@ -97,8 +91,7 @@ Applied to what exists:
 | `AlternatingSignMatrix`, `GelfandTsetlinPattern`                                     | Nested rows, for the same reason.                                                                                                                                                                                                                                                                                                                |
 | `PerfectMatching`                                                                    | Pairs are its blocks, so it is a restriction of `SetPartition` rather than a carrier. Open question 1.                                                                                                                                                                                                                                           |
 
-Storage follows the carrier, not the archive's SQL type: carrier-shapes.txt stops being the
-source of truth.
+Storage follows the carrier, not the Postgres-era SQL type.
 
 ## 3. The layout
 
@@ -109,8 +102,8 @@ flowchart BT
   statistics[statistics: distributions, processes] --> combinatorics
 ```
 
-Start by merging `collections` and `domains` into `combinatorics` as they are. The bullets
-below are where the pieces end up once it is carved.
+`collections` and `domains` are merged into `combinatorics`. The bullets below are where the
+pieces end up once it is carved.
 
 - **`combinatorics`** has one subpath export per area. The site imports only the areas a page
   needs; the site build is mostly bundling, so tree-shaking matters. A map between
@@ -119,14 +112,13 @@ below are where the pieces end up once it is carved.
   package only when it gains dependencies of its own.
 - **One declare call:** `declareCombinatorics(ce)`. It mints carriers, declares typed
   families, then plurals and `Element`, then statistics and maps, in the order the hosts
-  repeat by hand today.
+  once repeated by hand.
 - **`collections`** keeps `FamilyKernel`, `declareFamilies` (without `carrierTypes`), the cost
   helpers and the generic heads. Its numeric families can stay: their elements are integers.
   A later move to arithmetic is optional and separate.
-- **`domains`** keeps the machinery and no data. The arithmetic carriers move to the
-  arithmetic packages that use them. `GlyphKind` moves to the notatio side. The FindStat hit
-  records move to `statistics`' FindStat tooling. Renaming `domains` waits, like every rename
-  ([[Component Naming|Archive-Component-Naming]]).
+- **The domains machinery** keeps no data. The arithmetic carriers move to the arithmetic
+  packages that use them. `GlyphKind` moves to the notatio side. The FindStat hit records move
+  to the FindStat tooling.
 - **`structures`** is unchanged. Its registries (`registerCarrier`, `registerOperation`,
   `registerEquivalence`) become the seam areas meet at, not a bridge.
 - The `collections` ↔ `domains` ↔ `statistics` devDependency tangle goes away, and with it
@@ -134,41 +126,16 @@ below are where the pieces end up once it is carved.
 
 ## 4. Migration
 
-> **Progress, 2026-09-29.** [#408](https://github.com/enumeratio/enumeratio/pull/408) merged the packages (step 2), and
-> [#411](https://github.com/enumeratio/enumeratio/pull/411) added `declareCombinatorics` (step 3). [#417](https://github.com/enumeratio/enumeratio/pull/417) retired `domains`:
-> the carrier machinery went to `@enumeratio/structures`, and each carrier moved to its
-> owning package ([[Packages]] § Carrier ownership). That covers step 4 and the carrier half
-> of step 8. `domains/` keeps only `map.ts`, `laws.ts`, `frontier-maps.ts` and `recursion.ts`,
-> which leave in steps 6–7.
+The steps below are in order. Each ships on its own and keeps the reference run, the site build and the CLI demo goldens green, with only a record's `library` field changing. Steps 1 to 4 are done: families that have a carrier are typed, `collections` and `domains` are one package, `declareCombinatorics` is the one entry point the hosts call, and each carrier lives in its owning package, declared through `@enumeratio/structures`' carrier machinery ([[Packages]] §5). The `carrierTypes` option is gone.
 
-Every step ships on its own. Each one must keep the reference run, the site build and the CLI
-demo goldens green, with only a record's `library` field changing.
-
-1. **Wait for #401 and A-78.** Every family that has a carrier is typed first. That makes
-   typing a property of the family, not of this move.
-2. **Merge `collections` and `domains`** into `combinatorics` wholesale (`git mv`, one
-   package, both source trees intact). The devDependency between them goes, and with it the
-   code written twice because neither could import the other (#401's tree conversion).
-3. **One entry point.** Add `declareCombinatorics`, which for now calls the existing packages
-   in the right order. Switch the CLI, site, reference and census engines to it. The hosts
-   stop passing `carrierTypes`. No head moves.
-4. **Carriers move, area by area.** Split `domain-data.ts` by area into `combinatorics` for the
-   last time and retire the extractor. Leave re-exports in `domains` until the step finishes.
-5. **Families move, area by area,** with their record folders (`git mv`, to keep history).
-   Inside `combinatorics` a family's carrier is known when it's declared, so it's typed. Once
-   the last carrier-bearing family has moved, `carrierTypes` is deleted.
-6. **Statistics and maps move** with their generators. `scripts/entries.ts` and
-   `collect-entries.ts` from both `statistics` and `domains` become one generator per area
-   inside `combinatorics`. `writeEntries`' owned-heads mode already shares a folder with
-   hand-written records, and each package's `generated.test.ts` drift test moves with its
-   generator: a clean regeneration after the move proves nothing changed. The frontier stubs
-   and FindStat data go with them. Map laws move from `map.ts` onto the map records (§6).
-   Rerun `collect-forms` and the manifest once, at the end of each area.
-7. **Retire the bridges.** Remove the #389 wrap in the collection table, and remove `laws.ts`'s
-   kernel-to-carrier table. A guard test requires every family on a carrier to yield that
-   carrier's type.
-8. **The leftovers leave:** the arithmetic and notatio carriers move out, and `statistics`
-   keeps only the distributions and processes.
+1. **Every family that has a carrier is typed first.** Typing is a property of the family, not of this move.
+2. **Merge `collections` and `domains`** into `combinatorics` wholesale, both source trees intact. The devDependency between them goes, and with it the code written twice because neither could import the other.
+3. **One entry point.** `declareCombinatorics` calls the packages in the right order; the CLI, site, reference and census engines use it. No head moves.
+4. **Carriers move, area by area,** into the package that owns them, and the extractor retires.
+5. **Families move, area by area,** with their record folders. Inside `combinatorics` a family's carrier is known when it is declared, so it is typed.
+6. **Statistics and maps move** with their generators: one generator per area inside `combinatorics`. `writeEntries`' owned-heads mode already shares a folder with hand-written records, and each package's `generated.test.ts` drift test moves with its generator, so a clean regeneration after the move proves nothing changed. Map laws move onto the map records (§6). Rerun `collect-forms` and the manifest once, at the end of each area.
+7. **Retire the bridges.** The kernel-to-carrier table in `laws.ts` goes. A guard test requires every family on a carrier to yield that carrier's type.
+8. **The leftovers leave:** the arithmetic and notatio carriers move out, and `statistics` keeps only the distributions and processes.
 
 ## 5. Plausible as symbols
 
@@ -180,7 +147,7 @@ retype.
 
 | Lean 4 Plausible                    | Now                                              | As symbols                                                                                                                                                                                             |
 | ----------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Gen`, `Arbitrary`, `SampleableExt` | `Gen`, `sampleable(family)`, address as proxy    | `Random(D)` (#351). A family samples itself by `count` and `at`. A plural (a carrier's type space) samples the union of its families at a size, which is the Sum instance of [[Plausible]] §4.2. |
+| `Gen`, `Arbitrary`, `SampleableExt` | `Gen`, `sampleable(family)`, address as proxy    | `Random(D)`. A family samples itself by `count` and `at`. A plural (a carrier's type space) samples the union of its families at a size, which is the Sum instance of [[Plausible]] §4.2. |
 | size                                | the runner's ramp                                | a size option on `Random` over an unbounded domain (open question 3)                                                                                                                                   |
 | `Shrinkable`                        | generic, on the address                          | `Shrink(x, D)`: the members of `D` smaller than `x`. Params go toward their minimum, then rank toward 0, through `IndexOf` and `At`. A carrier may conform with a member of its own.                   |
 | `Testable`                          | `Property.check`                                 | the statement `ForAll(Element(x, D), P)`. A failed guard in `Implies(G, P)` is a discard (Lean's `gaveUp`).                                                                                            |
@@ -200,8 +167,7 @@ Notes:
   that contract honest.
 - **`Sample` is the `Sampleable` protocol's member**, and `Random` dispatches to it.
   `registerSampler` remains the stand-in until compute-engine releases the `Self` binding and
-  `ce.conformsTo` (the protocol-self-target work). It is a bridge in the same sense as
-  `collectionCarrierOf`.
+  `ce.conformsTo` (the protocol-self-target work). It is a bridge.
 - **A counterexample is a value.** Substituting it back and evaluating reproduces the failure,
   so the replay line is the counterexample written in Epsil. The seed and address remain as
   metadata.
@@ -248,9 +214,8 @@ notebook.
 > call unevaluated, which counts as a discard. The laws also take n = 0.
 >
 > _Migration only:_ until every family on a carrier is typed, a kernel element is wrapped in
-> its carrier by a per-carrier table (today `laws.ts`, and `collectionCarrierOf` in the
-> collection table). That table fails the test for any map with laws on a carrier it doesn't
-> cover. Both bridges are removed in step 7 of the layering migration.
+> its carrier by a per-carrier table in `laws.ts`. That table fails the test for any map with
+> laws on a carrier it doesn't cover. It is removed in step 7 of the layering migration.
 
 ## 7. What carries over, and how
 
@@ -271,7 +236,7 @@ notebook.
 
 ## 8. Names
 
-Checked against compute-engine 0.139 (`ce.lookupDefinition`) and the records:
+Checked against compute-engine (`ce.lookupDefinition`) and the records:
 
 | name                                     | status                                                                                                                             |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,11 +1,8 @@
 # Carriers, collections, orders, restrictions and options
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** Partly adopted: options as `Rule` (`Over -> R`) are built (the repo's `AGENTS.md` "Names" bullets), and restrictions are stated on [[Restrictions]]. What remains here is a proposal.
 
-Status: **exploration.** The vocabulary and the questions to settle before more carriers land,
-worked through on the permutation family. Builds on [[Statistics and Maps|Statistics-and-Maps]]
-(carriers, conversions, transport) and [[Speculative Combinatorics Layering and Plausible]]
-(one package, areas, the carrier rule).
+The vocabulary and the questions to settle before more carriers land, worked through on the permutation family. Builds on [[Statistics and Maps|Statistics-and-Maps]] (carriers, conversions, transport) and [[Speculative-Combinatorics-Layering-and-Plausible]] (one package, areas, the carrier rule).
 
 ## 1. Terms
 
@@ -48,7 +45,7 @@ same value.
   is an interval of it. The order is then the grades in sequence, then within each grade.
 - A **filtration** F₀ ⊆ F₁ ⊆ … (everything of size ≤ n) is compatible when each Fₙ is an
   initial segment. That is what makes a multi-size collection (`Permutations(1..3)`) enumerate
-  with one global rank; the earlier enumeratio's "composite element order = global rank across
+  with one global rank; the Postgres-era project's "composite element order = global rank across
   fibers" was this.
 - Families by filtration: a family of collections indexed by parameters is organized by which
   parameter is the axis (grows) and which select (`SetPartitionsIntoKBlocks(n, k)`: n an axis,
@@ -61,19 +58,18 @@ Two different things restrict a collection:
 1. **Restricting the structures:** a predicate within each grade. `Derangements(n)` is the
    permutations of n with no fixed point, in the order they have in `SymmetricGroup(n)`. The
    elements are still `Permutation`s; the collection is typed by the same carrier. Ranks
-   change (it's a subset), relative order doesn't. This is [[Domains|Archive-Domains]] §4's
+   change (it's a subset), relative order doesn't. This is [[Domains]]'s
    "restrictions are not carriers".
 2. **Restricting the labels:** the objects are built on a smaller or different label set (§5).
    Set partitions of {1,2,3} and set partitions of {a,b,c}.
 
-The proposal for type 1, with an audit of which families keep the induced order today, is
-[[Restrictions|Restrictions]].
+Type 1 is [[Restrictions]]: a restriction head means the induced order, and `Restricted(base, predicate)` is the form.
 
 Questions for the permutation family:
 
 - `Derangements`, `Involutions`, `AlternatingPermutations`, the pattern classes
   (`Avoiding(Permutations, [1,3,2])`), `EvenPermutations`: all restrictions of type 1. Does
-  each want a head, or is `Restrict(SymmetricGroup(n), predicate)` (with named predicates) the
+  each want a head, or is `Restricted(SymmetricGroup(n), predicate)` (with named predicates) the
   form, and the heads aliases?
 - `Arrangements(n, k)` (k-permutations): not a restriction. A different carrier set
   (injections k → n), or a permutation of a k-subset?
@@ -105,7 +101,7 @@ U = {1..n}:
   and our canonical forms work, and is the formal link between species and §2.
 - **Epsil.** Ideally species are values in Epsil: `Species` operations (+, ·, ∘, derivative,
   pointing), evaluation at a label set, generating functions and cycle indices, and each
-  collection's record naming its species. The earlier enumeratio had about sixty readings and
+  collection's record naming its species. The Postgres-era project had about sixty readings and
   the cycle-index/plethysm machinery ([[Legacy Port|Archive-Legacy-Port]] §3). On the [[Roadmap]].
 
 ## 6. Quotients, sections and "equal up to"
@@ -138,13 +134,13 @@ its size and can't convert back to a permutation; our `CycleDecomposition` keeps
 - An option that **changes the result type** has to be visible to overload resolution, which
   compute-engine does by argument types, not option values. Either the option becomes an
   argument type (a marker value), or the head with the option is a different head.
-- **Option keys are never domain names** (the maintainer's ruling). A ring or domain is an
+- **Option keys are never domain names** . A ring or domain is an
   option's value, not its key: `FactorInteger(n, Over -> GaussianIntegers)`, not Wolfram's
   `GaussianIntegers -> True`. A domain name as a key collides with the typed plural of the same
   name. The Wolfram transpiler still writes Wolfram's spelling, so the oracle rows line up.
   `Over` is also the live case of the previous point: the factors come back as Gaussian
   integers.
-  **Built ([#420](https://github.com/enumeratio/enumeratio/pull/420)):** `Over -> R`, with `R` either `Integers` or `GaussianIntegers`,
+  **Built:** `Over -> R`, with `R` either `Integers` or `GaussianIntegers`,
   chooses the ring for `IsPrime`, `FactorInteger`, `Divisors`, `DivisorSigma`, `PrimeNu`,
   `PrimeOmega`, `MoebiusMu` and `IsSquareFree`. The result types needed no new overload,
   since those signatures were already loosely typed. Dispatch is a table of rings for now.
@@ -157,7 +153,7 @@ its size and can't convert back to a permutation; our `CycleDecomposition` keeps
 
 ## Open questions
 
-1. Restriction heads or a `Restrict` form with named predicates (§4)?
+1. The named restriction heads as aliases of `Restricted` (§4, [[Restrictions]])?
 2. How each collection's record states its order, and whether the order is implied or chosen (§2).
 3. The order of a two-parameter family, and when a parameter is a grading vs a selector (§3).
 4. Species as Epsil values: how far, and whether they become the backbone of enumeration (§5).

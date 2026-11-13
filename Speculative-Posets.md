@@ -1,8 +1,8 @@
 # Posets
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+> **Speculative.** A proposal, not adopted.
 
-Status: **speculative** (2026-11-04). Tracks BL-325, for BL-201. Adds finite posets as a combinatorial carrier so FindStat's `Posets` and `Lattices` collections (85 and 34 statistics in the crawl, none adopted) have somewhere to land. Graphs are out of scope; the last section says what carries over.
+Adds finite posets as a combinatorial carrier so FindStat's `Posets` and `Lattices` collections (85 and 34 statistics in the crawl, none adopted) have somewhere to land. Graphs are out of scope; the last section says what carries over.
 
 "Measured" below means I computed it from the crawl (`~/Playground/@enumeratio/findstat-crawl`) or from posets I generated in Python; "assumed" means reasoned, not run. I did not run node, so nothing here has been compiled through compute-engine.
 

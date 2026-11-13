@@ -1,14 +1,14 @@
 # Design: statistics and maps as fields of a collection's elements
 
-> **Speculative design.** Open, not settled. Extends [[Statistics and Maps|Statistics-and-Maps]] (signed off: no head per statistic or map, reached through `CombinatorialStat` / `CombinatorialMap`) and builds on the carrier and order rulings in [[Speculative Combinatorics Layering and Plausible]]. Nothing here is built.
+> **Speculative.** A proposal, not adopted. Extends [[Statistics and Maps|Statistics-and-Maps]] (no head per statistic or map, reached through `CombinatorialStat` / `CombinatorialMap`) and builds on [[Speculative-Combinatorics-Layering-and-Plausible]]. Only the FindStat data snapshot under "Built so far" exists.
 
 ## Why again
 
-That design is built for the ~84 statistics and ~25 maps we implement. It left phase 4 (the unimplemented tail) as "free once dispatch exists". It isn't free, and the symbol reference shows why: **~360 catalogue stubs** (`stub: carrier`, `statOn:`/`mapOn:`) are pages for heads that don't exist. `CombinatorialStat(x, 'Parity')` comes back unevaluated; nothing computes behind the page. A reader can't tell a statistic we compute from one we merely catalogue, a stub can't carry an example (examples are tests, and there is nothing to test), and a statistic's page, its collection's page and its library's page are three unrelated places.
+That design is built for the statistics and maps we implement. It left the unimplemented tail as "free once dispatch exists". It isn't free, and the symbol reference shows why: many catalogue stubs (`stub: carrier`, `statOn:`/`mapOn:`) are pages for heads that don't exist. `CombinatorialStat(x, 'Parity')` comes back unevaluated; nothing computes behind the page. A reader can't tell a statistic we compute from one we merely catalogue, a stub can't carry an example (examples are tests, and there is nothing to test), and a statistic's page, its collection's page and its library's page are three unrelated places.
 
 The proposal: a statistic or map is **a field of the elements of the collection it applies to**, listed and documented *on that collection*, generated lazily when asked, and owned by the library that owns the collection (or by a library that extends it). The stub pages go away; their catalogue rows become field rows.
 
-## What FindStat's data says (crawled 2026-10-03, all of it)
+## What FindStat's data says (one full crawl)
 
 1997 statistics, 336 maps, 24 collections, ~1.7M (object, value) rows, 129 MB of JSON. Each statistic ships a title, description, references, Sage source (1716 of 1997 have one, ~260 chars median), generating functions and a `StatisticData` table (median ~1200 rows; objects as text, e.g. `[2,1]`, `{{1}}`, `[1,0,1,0]`). Each map ships domain, codomain, properties (`Bijection`, `Graded map`, `Involution`…), Sage source and a `MapData` table.
 
@@ -23,7 +23,7 @@ Concentration matters for what to build first:
 | Set partitions | 110 | 19 |
 | Posets, Cartan types, binary words, compositions, … | 20–85 each | |
 
-Four carriers we already have (permutations, Dyck paths, partitions, set partitions) hold ~1050 of the 1997 statistics, over half. We match 58 of them by value today. So the first ~1000 statistics need **no new carrier**, only definitions, and every definition arrives with an oracle: any definition we write is checked against ~1200 rows of FindStat's own values. That inverts the stub problem: instead of "catalogued, nothing to test", a field is *born with its tests*.
+Four carriers we already have (permutations, Dyck paths, partitions, set partitions) hold ~1050 of the 1997 statistics, over half. We match a part of them by value today. So the first ~1000 statistics need **no new carrier**, only definitions, and every definition arrives with an oracle: any definition we write is checked against ~1200 rows of FindStat's own values. That inverts the stub problem: instead of "catalogued, nothing to test", a field is *born with its tests*.
 
 Not covered by our carriers at all: graphs (313), posets/lattices (119), Cartan types (75), perfect matchings, binary trees, ASMs, tableaux…. Those wait on carriers, and on the library split below.
 
@@ -43,10 +43,10 @@ A statistic that FindStat has and we don't is a **declared but unimplemented fie
 
 ### 3. The library split
 
-Collections will split across libraries ([[Speculative Per Package Repos]]); fields follow with three rules:
+Collections will split across libraries ([[Speculative-Per-Package-Repos]]); fields follow with three rules:
 
 1. **A field lives in the library that owns its carrier**, unless it needs something that library doesn't depend on.
-2. **A field that needs another library's carrier or heads lives in a library that extends both** (as `hecke` extends `structures`). A statistic of a permutation that is defined through a poset belongs to neither alone.
+2. **A field that needs another library's carrier or heads lives in a library that extends both** (as an enumeratio library extends `structures`). A statistic of a permutation that is defined through a poset belongs to neither alone.
 3. **Fields are resolved by carrier type, never by name.** The kernel's resolver already maps a type or head to the library that declares it; add `fields` rows ("carrier `permutation` has field `Inversions` in library X, FindStat St000018") so `x.Inversions` loads X on first use and a docs page lists the fields of a collection across every library that contributes, with the contributing library named on each row.
 
 A shared, *data-only* **findstat** library (ids, titles, descriptions, `known` tables, Sage source as `mapped` bindings) is the crosswalk target: it holds no definitions, so it never has to depend on, or ship with, the libraries that implement them. The 129 MB crawl does not ship; only the slice used as examples (a handful of small objects per statistic) is committed, as ordinary example rows in the owning library.
@@ -60,8 +60,8 @@ A shared, *data-only* **findstat** library (ids, titles, descriptions, `known` t
 
 ### 5. What it does to what exists
 
-- The 84 implemented statistics and 25 maps keep working; their records move from `reference/entries` to beside their collection (phase 3 of the existing design), and become fields.
-- The ~360 stub records retire; 18 have a FindStat id today, so most of the rest are arithmetic statistics (`Abundance`, `BigOmega`) that FindStat doesn't cover. Those are arithmetic *functions of integers* and belong as ordinary heads in `number-theory`/`arithmetic` where they are one-argument heads, not combinatorial fields.
+- The implemented statistics and maps keep working; their records move beside their collection, and become fields.
+- The stub records retire; few have a FindStat id, so most are arithmetic statistics (`Abundance`, `BigOmega`) that FindStat doesn't cover. Those are arithmetic *functions of integers* and belong as ordinary heads in `number-theory`/`arithmetic` where they are one-argument heads, not combinatorial fields.
 - Bare heads (`Inversions`) stay on the existing deprecation path.
 
 ## Plan, in order of cost
@@ -73,7 +73,7 @@ A shared, *data-only* **findstat** library (ids, titles, descriptions, `known` t
 5. **Maps**, with `MapData` as the oracle, same way.
 6. New carriers (graphs, posets) as their own libraries, each with its stats.
 
-## Decisions (2026-10-06)
+## Decisions
 
 1. **`Name(x)` / `CombinatorialStat(x, "Name")`, no `x.Name` sugar.**
 2. **A section on the collection page, plus generated per-carrier-per-statistic and per-map pages** keyed to the `CombinatorialStat(x, "Name")` / `CombinatorialMap(x, "Name")` form. The collection page lists all maps from and to it.
@@ -89,5 +89,5 @@ A shared, *data-only* **findstat** library (ids, titles, descriptions, `known` t
 
 ## Built so far
 
-- `findstat/data/{statistics,maps}.json` in the combinatorics package: a committed snapshot (attributed) of FindStat's data, made by `packages/reference/scripts/collect-findstat-data.ts snapshot` from a slow crawl of the site's own per-item JSON.
-- `collect-findstat-data.ts examples`: for each statistic of ours matched to a FindStat id, a few of its rows as `CombinatorialStat(x, "Name")` examples with `known` and `source: FindStat St…`. All 171 rows agree with FindStat. One finding on the way: a bare head such as `Peaks` is typed for a single carrier and errors on a Dyck path, which the `CombinatorialStat` form avoids.
+- `findstat/data/{statistics,maps}.json` in the combinatorics package: a committed snapshot (attributed) of FindStat's data, made by `findstat/scripts/collect-findstat-data.ts snapshot` from a slow crawl of the site's own per-item JSON.
+- `collect-findstat-data.ts examples`: for each statistic of ours matched to a FindStat id, a few of its rows as `CombinatorialStat(x, "Name")` examples with `known` and `source: FindStat St…`. All the rows agree with FindStat. One finding on the way: a bare head such as `Peaks` is typed for a single carrier and errors on a Dyck path, which the `CombinatorialStat` form avoids.

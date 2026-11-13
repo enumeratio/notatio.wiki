@@ -1,13 +1,12 @@
 # Restriction counts: reference algorithms
 
-> **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
+Status: **reference**. The completion counts of the permutation classes that still filter, kept as plain TypeScript until someone ports them to Epsil.
 
-Exact completion counts for the permutation classes that still filter (see
-[[Restrictions|Restrictions]] §5), kept as plain TypeScript until someone ports them to Epsil.
-`completions(n, P)` is the number of members of size n that start with the prefix P. Each was
-checked against brute force over every reachable prefix (a prefix whose parent has a
-completion) for n = 0..9. Run a checker with `node --experimental-strip-types`, the shared
-walker saved as `verify-lib.ts` beside it.
+The classes that have their count in Epsil (`NonCrossingPermutations`, `SeparablePermutations`, `VexillaryPermutations`, and the rest listed on [[Restrictions]]) are not here; the repo has them in `packages/symbols/combinatorics/combinatorics/permutations/src/families/restrictions.ts`. `BaxterPermutations` and `SmoothPermutations` still filter in `permutation-classes.ts`, and `SimplePermutations` has no small state, so no count is known for it.
+
+`completions(n, P)` is the number of members of size n that start with the prefix P. Each was checked against brute force over every reachable prefix (a prefix whose parent has a completion) for n = 0..9. Run a checker with `node --experimental-strip-types`, the shared walker saved as `verify-lib.ts` beside it.
+
+The state of each is too large for a fold in Epsil as it stands: Baxter's is a list, which a fold cannot index; Smooth's keys are not a dense range, so they need building a layer at a time. Baxter's state count is about n⁵ (polynomial unproved) and Smooth's about 2.1ⁿ.
 
 ## Shared brute-force walker (`verify-lib.ts`)
 
@@ -125,94 +124,6 @@ const pred = (perm: number[]): boolean => { const n = perm.length;
 const B = [1, 1, 2, 6, 22, 92, 422, 2074, 10754, 58202, 326988];
 verify("baxter", pred, baxterCompletions, (n) => B[n], Number(process.argv[2] ?? 8));
 console.log(baxterStats);
-```
-
-## Vexillary, Av(2143)
-
-`vexillary-completions.ts`:
-
-```ts
-// Completions of a lex prefix in Av(2143). Exact; memoised over states (m, S, t), S a bitmask of cuts.
-// State = constraints on the m free values (ranks 1..m) left by the prefix:
-//   t: free ranks > t must appear in increasing order (from a prefix inversion; t = m: none)
-//   S: for each cut s in S (a prefix value sits between free ranks s and s+1), after the first
-//      free rank <= s every rank > s appears increasing.
-// Plus: the suffix itself avoids 2143. Reachable states ~ 2^m (measured), so exponential, not poly.
-const has2143 = (w: number[]) => {
-  const n = w.length;
-  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (w[i] > w[j])
-    for (let k = j + 1; k < n; k++) if (w[k] > w[i])
-      for (let l = k + 1; l < n; l++) if (w[l] < w[k] && w[l] > w[i]) return true;
-  return false;
-};
-const memo = new Map<string, number>();
-export const stateCountVex = () => memo.size;
-function rec(m: number, S: number, t: number): number {
-  if (m <= 1) return 1;
-  if (t >= m) t = m;
-  const key = m + "|" + S + "|" + t;
-  const hit = memo.get(key);
-  if (hit !== undefined) return hit;
-  let total = 0;
-  const m2 = m - 1;
-  const top = Math.min(t + 1, m); // x = t+1 is the only allowed top element
-  for (let x = 1; x <= top; x++) {
-    if (x === t + 1) { total += rec(m2, S, t); continue; } // smallest top rank: cuts and t unchanged
-    // x <= t: bottom element. Triggered cuts: s >= x -> threshold s-1.
-    let t2 = Math.min(t, m) - 1;
-    let S2 = 0;
-    for (let s = 1; s <= m - 1; s++) if (S >> s & 1) {
-      if (s >= x) t2 = Math.min(t2, s - 1);
-      else S2 |= 1 << s;
-    }
-    if (x >= 2 && x <= m - 1) S2 |= 1 << (x - 1);
-    if (t2 > m2) t2 = m2;
-    // canonical: cuts must lie in [1, t2-1]
-    S2 &= t2 >= 1 ? (1 << t2) - 2 : 0;
-    total += rec(m2, S2, t2);
-  }
-  memo.set(key, total);
-  return total;
-}
-function derive(n: number, P: number[]) {
-  const free: number[] = [];
-  for (let v = 1; v <= n; v++) if (!P.includes(v)) free.push(v);
-  const m = free.length;
-  if (has2143(P)) return null;
-  const cut = (v: number) => { let c = 0; for (const q of free) if (q < v) c++; return c; };
-  let t = m;
-  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (P[i] > P[j]) {
-    t = Math.min(t, cut(P[i]));
-    for (let k = j + 1; k < P.length; k++) if (P[k] > P[i] && free.some((q) => q > P[i] && q < P[k])) return 0;
-  }
-  let S = 0;
-  for (const v of P) { const c = cut(v); if (c >= 1 && c <= t - 1) S |= 1 << c; }
-  return { m, S, t };
-}
-export function completions(n: number, P: number[]): number {
-  const d = derive(n, P);
-  if (d === null || d === 0) return 0;
-  return rec(d.m, d.S, d.t);
-}
-```
-
-Checker:
-
-```ts
-import { completions, stateCountVex } from "./vexillary-completions.ts";
-const has2143 = (w: number[]) => { const n = w.length; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (w[i] > w[j]) for (let k = j + 1; k < n; k++) if (w[k] > w[i]) for (let l = k + 1; l < n; l++) if (w[l] < w[k] && w[l] > w[i]) return true; return false; };
-const brute = (n: number, P: number[]) => { let c = 0; const used = new Set(P); const cur = [...P];
-  const go = () => { if (cur.length === n) { if (!has2143(cur)) c++; return; } for (let v = 1; v <= n; v++) if (!used.has(v)) { used.add(v); cur.push(v); if (!has2143(cur)) go(); cur.pop(); used.delete(v); } };
-  go(); return c; };
-const N = +(process.argv[2] ?? 8); let checked = 0, bad = 0;
-for (let n = 0; n <= N; n++) {
-  const walk = (P: number[]) => { for (let v = 1; v <= n; v++) if (!P.includes(v)) { const q = [...P, v]; const want = brute(n, q), got = completions(n, q); checked++;
-    if (want !== got) { bad++; if (bad < 10) console.log("MISMATCH", n, q.join(","), want, got); } if (want > 0) walk(q); } };
-  if (completions(n, []) !== brute(n, [])) { bad++; console.log("count", n); }
-  walk([]);
-  console.log("n", n, "count", completions(n, []), "checked", checked, "bad", bad);
-}
-console.log({ checked, bad, states: stateCountVex() });
 ```
 
 ## Smooth, Av(3412, 4231)
