@@ -1,6 +1,6 @@
 # Lanes: the coordinator/lane model
 
-This describes how parallel work gets done on enumeratio without stepping on itself: a
+This describes how parallel work gets done in this repository without stepping on itself: a
 small number of **coordinator** sessions each dispatch bounded, file-scoped **lanes** of
 work to subagents, track them in a shared ledger, and land them through normal pull
 requests. It documents the model and its rules, not any particular session's history.

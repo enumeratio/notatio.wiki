@@ -1,15 +1,18 @@
 # Design: syntax & formats
 
-How notatio — the interface — reads input and renders output, across the notebook, the
-REPL, the command line, and the host. The text syntax is **Epsil**, compute-engine's own;
-enumeratio's symbols are declared into it. Component attributes and cells take an
-**expression** — MathJSON, written in Epsil — never statements or effects; a cell may add
-one `:=` binding on top of that (below). In the reference data the retypeable text form is
-keyed `epsil`, and `notatio` keys the component (vdom) serialisation
-([[Examples as Data]] §2). Split out of the compute-host doc so the surface-syntax
-decisions live in one place. Some of this is **implemented**; the rest is direction.
+Status: **partly built**: the input syntax, expressions, forms and the registry are built; the pragma affordances in the REPL are direction.
 
-## Input syntax — Epsil is the default (implemented)
+How an expression is written and read, across the notebook, the REPL, the command line and the
+host. The text syntax is **Epsil**, compute-engine's own ([[Names]]); what an expression
+means and evaluates to is compute-engine's and the libraries'. notatio is how one is written
+and shown. Component attributes and cells take an **expression**, MathJSON written in Epsil,
+never statements or effects; a cell may add one `:=` binding on top (below). In the reference
+data the retypeable text form is keyed `epsil`, and `notatio` keys the component (vdom)
+serialisation ([[Examples as Data|Examples-as-Data]]). Options are `Rule` (`Over -> R`);
+`parseExpression` normalizes a `->` in a call's arguments to `Rule`, and `KeyValuePair` stays
+the dictionary entry.
+
+## Input syntax: Epsil is the default
 
 The default input syntax is **Epsil** — compute-engine's own surface syntax:
 `(` for calls, `^` / `/` for powers and fractions, capitalized heads (`Binomial`,
@@ -29,8 +32,7 @@ InputForm, see below), so what you type is what you get back.
   Restricting an attribute or cell to one expression is a gate over it, not a new
   grammar.
 
-We do **not** auto-detect syntax from the input shape any more (a leading `[` used to
-mean MathJSON, `Head[…]` Wolfram). Everything is Epsil unless a pragma says otherwise —
+Syntax is never auto-detected from the input shape. Everything is Epsil unless a pragma says otherwise —
 one rule, no surprises when an Epsil list literal starts with `[`.
 
 ### Pragmas, and making selection coherent everywhere
@@ -51,15 +53,15 @@ should hold across environments:
 Names are **spelled out** (`:wolfram`, not `:wl`). Short aliases and unique prefixes
 still resolve for convenience but are not the documented form. One shared resolver
 (`resolveForm` / `resolveSyntax`) backs the CLI flags, the REPL pragmas, and the host,
-so behaviour is identical everywhere. (Implemented.)
+so behaviour is identical everywhere. 
 
-## Expressions: one per attribute or cell (implemented)
+## Expressions: one per attribute or cell
 
 A component attribute or a cell takes **an expression** — Epsil restricted to
 **a single expression with no statements or effects**: no assignment (`:=` / `=`),
 no declarations (`type` / `protocol`), no control flow (`if` / `match` / `while`),
 no pragmas (`#…`), no `;` sequences. It is the language of the web-component
-attributes (`<notatio-plot value>`, `<notatio-manipulate>` slots) and the default
+attributes (a `<graphics-box>` plot, `<notatio-manipulate>` slots) and the default
 display form. `parseExpression` / `serializeExpression` (in `@enumeratio/formats`,
 also on the `/expression` subpath for the browser elements) wrap `parseEpsil` /
 `serializeEpsil` and add the single-expression gate — a parse error or a forbidden
@@ -74,31 +76,28 @@ inert. A product of two symbols needs an explicit `*` in the Epsil text
 A notebook or worksheet **cell** is that same expression plus one binding. Its `seed`
 is read by `parseExpression` with `allow: ["Assign"]`, so `s := 2` is accepted there
 and nowhere else — a cell is where a reader names something, and that is the only
-statement it needs. Everything a cell binds is still evaluated by enumeratio.
+statement it needs. Everything a cell binds is evaluated by compute-engine.
 
-### Where the word stops: enumeratio owns meaning, notatio owns writing
+### Where the word stops
 
-The two names split by what they govern, not by layer. **enumeratio** is what an
-expression _means_ — the heads, their definitions, evaluation — and its language is
-_full_ Epsil, statements included, because a definition needs `:=`, `type`, control
-flow. **notatio** is how a person _writes and sees_ one: InputForm printing it back,
-the `*Form` heads, the components. Rule of thumb for prose: "a head", "defined as" →
-enumeratio; "written as", "typed", "prints as" → notatio.
+What an expression _means_ (the heads, their definitions, evaluation) is compute-engine's and
+the libraries', and its language is _full_ Epsil, statements included, because a definition
+needs `:=`, `type`, control flow. How a person _writes and sees_ one is notatio's: InputForm
+printing it back, the `*Form` heads, the components. Rule of thumb for prose: "a head",
+"defined as" is compute-engine or a library; "written as", "typed", "prints as" is notatio.
 
 ### Slots — named wildcards
 
 Parameterized attributes use compute-engine's **own** pattern notation: a named
 wildcard `_name` is a slot, filled from the control/parameter `name` (via CE's
-`.subs`), then re-serialized. This replaced an earlier `${…}` JS-template syntax,
-which collided with Epsil's `$` islands and `{}` set literals and evaluated as
-JavaScript rather than as an expression. The `_` prefix _is_ the "this attribute is
+`.subs`), then re-serialized. A `${…}` template would collide with Epsil's `$` islands and `{}` set literals. The `_` prefix _is_ the "this attribute is
 a template" marker, so it is uniform across a plot's `value` (`Sin(_a * x)`) and any
 other attribute (`n="_n * 20"`); `<notatio-manipulate>` treats a descendant
 attribute as a template iff it parses as an expression and carries a matching
 wildcard. In a plot, the wildcards are the bound parameters and the remaining bare
 symbol is the plot axis.
 
-## Forms: what each one promises (decided 2026-09-29)
+## Forms: what each one promises
 
 A *form* is a way of writing an expression; each one makes a different promise about reading
 it back. Wolfram's names, with our meaning pinned down:
@@ -129,7 +128,7 @@ in `packages/formats/tests/asciimath.golden.json` (a binomial doesn't: AsciiMath
 
 Every output form is a registered **format** (`:formats` lists them, with MIME type
 and import/export capability). Forms: `inputform`, `tex`, `mathjson`, `wolfram`,
-`epsil`, `asciimath`, `mathml`, `numpy`, `glsl`, `wgsl`, `js`. The code forms are real
+`outputform`, `fullform`, `epsil`, `asciimath`, `mathml`, `numpy`, `glsl`, `js`, `svg`. The code forms are real
 compute-engine compilation targets. `:mime <type>` is Wolfram's `MIMETypeToFormatList`.
 
 The `InputForm` and `Epsil` registry formats share the `serializeEpsil` serializer;
@@ -144,3 +143,7 @@ The default being Epsil means most command-line input needs **no backslashes**:
 `-i latex` or a `$…$` island, and either single-quote the expression or pipe a
 **quoted heredoc** (`<<'EOF'`), which is literal so the backslashes reach `notatio`
 intact. Documented in `/docs/cli/command-line`.
+
+## Open
+
+- Moving off `$…$` LaTeX islands over time.

@@ -97,7 +97,8 @@ These carry a name for historical or practical reasons and say nothing about wha
 
 - The repository is `enumeratio/notatio` and holds both enumeratio and notatio.
 - The package scope is `@enumeratio/*` for every package, presentation ones included. Packages
-  are named for what they do ([[Packages]]). Whether notatio's packages take a scope of their
+  are named for what they do ([[Packages]]). A package is renamed only as part of work that
+  already touches it, never in passing. Whether notatio's packages take a scope of their
   own is decided when notatio has its own domain.
 - The GitHub organisation is `enumeratio`, and posts to compute-engine are made as `enumeratio`.
 - The domain is enumeratio.dev. The catalogue is served there, and notatio at

@@ -1,61 +1,49 @@
-# Design: namespaces, resources, and the shape of a 1500-name catalog
+# Namespaces, resources, and the shape of the catalog
 
-Status: **§1–§5 are the argument, §6 is history plus what stands, §8 is current.** Open
-questions moved to [[Speculative Namespaces]]. Counts in this file are as of the day they
-were written; anything a test pins is cited by the test rather than repeated (see
-[roadmap.md](Roadmap) §1 for the rule).
+Status: **partly built**: the resolver, contexts and lazy resolution (§3–§5) run in
+`packages/catalog`; the definitions-as-data discipline (§6) is in force for the combinatorial
+statistics. Anything a test pins is cited by the test rather than repeated ([[Roadmap]] §1).
 
-This page asks the question that comes before upstreaming any head: **which of our names should be heads at all.**
+This page asks the question that comes before upstreaming any head: **which of our names should
+be heads at all.**
 
-The forcing problem is enumeratio. Subsuming it means bringing across collections, carrier
-domains, stats, maps and aggregates — and the naive reading of that is "declare a symbol for
-each", which is somewhere between implausible and hostile. It is also, on the measurements
-below, the wrong reading.
+The forcing problem is the Postgres-era project's catalogue. Bringing across its collections,
+carrier domains, stats, maps and aggregates by "declaring a symbol for each" is somewhere
+between implausible and hostile, and on the measurements below it is the wrong reading too.
 
 ## 1. What is actually there
 
-Measured against the live catalog (`bootCore('all')`, every pack loaded), not estimated:
-
-|              |   count |                                                                                   |
-| ------------ | ------: | --------------------------------------------------------------------------------- |
-| collections  | **282** | `integer_partitions`, `weak_compositions_into_k_parts`, `carlitz_compositions`, … |
-| carriers     |  **87** | `integer_partition`, `permutation`, `dyck_path`, `set_partition`, …               |
-| stat _rows_  |    1053 | one per (collection, stat)                                                        |
-| stat _names_ | **242** | `major_index`, `big_omega`, `binary_weight`, …                                    |
-| map _rows_   |     115 | 98 carrier-scoped, 17 collection-scoped                                           |
-| map _names_  |  **85** | `to_permutation`, `rsk`, …                                                        |
-
-The gap between rows and names is the whole story, so it is worth making concrete:
+The catalog has these populations: collections, carriers, statistics, maps. What matters is
+the gap between rows and names:
 
 ```
-big_omega       90 collections, but only 2 carriers  (IntegerFactorization, Numeric)
-divisor_count   90 collections
-binary_weight   89 collections
-major_index      3 collections, 3 carriers  — dyck_paths, permutations, standard_tableaux
-                                              (title "Major index" on all three)
+big_omega       many collections, but only two carriers  (IntegerFactorization, Numeric)
+divisor_count   many collections
+major_index     three collections, three carriers  — dyck_paths, permutations, standard_tableaux
+                                                     (title "Major index" on all three)
 ```
 
-**A stat is not 1051 names. It is 242 names.** Two distinct things collapse those rows, and
-they want different mechanisms:
+**A stat is not one name per row.** Many rows collapse into few names, by two different
+mechanisms:
 
-- **Carrier scoping does most of the work.** `big_omega` is one function on a numeric carrier;
-  the ninety rows are ninety _collections over that carrier_ inheriting it, not ninety
-  definitions. 189 of the 242 stat names live on exactly one carrier — for these the row
-  count is pure inheritance, and scoping the definition to the carrier removes it entirely.
-- **Genuine overloading covers the rest.** 53 stat names are defined on more than one carrier
-  (`major_index` on three; the widest on eleven). These are one identity with several
-  implementations resolved by argument type — the Postgres model, and the case that actually
-  needs a domain-keyed signature.
+- **Carrier scoping does most of the work.** `big_omega` is one function on a numeric
+  carrier; the many rows are _collections over that carrier_ inheriting it, not many
+  definitions. Most stat names live on exactly one carrier, and for these the row count is
+  pure inheritance: scoping the definition to the carrier removes it.
+- **Genuine overloading covers the rest.** A minority of stat names are defined on more than
+  one carrier (`major_index` on three). These are one identity with several implementations
+  resolved by argument type, the Postgres model, and the case that needs a domain-keyed
+  signature.
 
-So the pressure is much smaller than 1051, and most of what remains is inheritance rather
-than overload resolution.
+So the pressure is much smaller than the row count, and most of what remains is inheritance
+rather than overload resolution.
 
 ## 2. The decomposition
 
-So the catalog is not one undifferentiated pile of ~1500 names. It is three populations with
+So the catalog is not one undifferentiated pile of names. It is three populations with
 genuinely different shapes, and they want three different mechanisms.
 
-### 2.1 Carriers — declare them, all 86
+### 2.1 Carriers — declare them all
 
 Carriers are the small closed vocabulary that everything else is typed _by_. Collections
 return them; stats and maps are defined on them; restricted collections return
@@ -69,28 +57,25 @@ The point of `SetPartitions` returning an actual set-partition domain value is t
 assumptions fire and a constructed set partition is distinguishable from something merely
 structurally identical to one. A string can't carry that.
 
-86 is comfortable. It is smaller than the ~150 compute-engine heads already tracked in the
-provenance ledger.
+The carrier vocabulary is small enough to declare outright.
 
 ### 2.2 Stats and maps — overloads, not namespace pressure
 
-242 + 84 = 326 heads, defined on carriers rather than on collections. These do not need
-namespacing. They need two things neither of which is a namespace:
+Heads defined on carriers rather than on collections do not need namespacing. They need two
+things, neither of which is a namespace:
 
 1. **Definitions scoped to the carrier**, so a collection over that carrier inherits them.
-   This alone accounts for 189 of the 242 stat names.
-2. **A domain-keyed signature** for the 53 that are genuinely multi-carrier — already on the
-   upstream question pile (§3.5 of upstreaming.md, and the `Equal/2`-is-not-a-signature
-   objection): arity cannot distinguish `major_index(permutation)` from
+   This alone accounts for most stat names.
+2. **A domain-keyed signature** for those that are genuinely multi-carrier, which is on the
+   upstream question list (the `Equal/2`-is-not-a-signature objection): arity cannot distinguish `major_index(permutation)` from
    `major_index(dyck_path)`, and it should not have to.
 
-Note `base_map.scope` already carries `'carrier' | 'collection'` — 96 of the 113 map rows are
-carrier-scoped. enumeratio has been modelling this distinction the whole time; we would be
-importing a model, not inventing one.
+The Postgres-era project's `base_map.scope` already carried `'carrier' | 'collection'`, and most
+map rows are carrier-scoped: this is an imported model, not an invented one.
 
 ### 2.3 Collections — the genuinely open tail
 
-280, growing, individually low-notation, and mechanically derived. This is the population
+The collections are a growing, individually low-notation, and mechanically derived. This is the population
 that wants a resolver rather than a declaration, and it is the _only_ one.
 
 ### 2.4 What actually computes today
@@ -99,17 +84,17 @@ Resolving a name and being able to evaluate it are different things. The numbers
 stale within weeks, so this section says where each one lives rather than restating it;
 a test pins each, and `[[Roadmap]]` §1 is the index of the lists.
 
-- **Carriers**: all 86 declared as domains (`packages/symbols/combinatorics/combinatorics/domains/src/domain-data.ts`).
-- **Statistics**: every catalog statistic on the four covered carriers (Permutation,
-  IntegerPartition, DyckPath, SetPartition) is defined, native, or a cardinality —
-  `packages/symbols/combinatorics/statistics/tests/coverage.test.ts` refuses anything else, and the frontier
-  (`src/frontier.ts`) is **empty** as of September 2026. The other carriers are not claimed.
-- **Maps**: `packages/symbols/combinatorics/combinatorics/domains/src/map.ts` defines them; `src/frontier-maps.ts` lists the two
-  the catalog has that are not built, with the reason.
-- **Collections**: the tail — a few dozen of the catalog's 280 have kernels
-  (`packages/symbols/combinatorics/collections`). This is the number that matters for sequencing.
+- **Carriers**: all declared (`packages/symbols/combinatorics/combinatorics/src/carriers.ts`).
+- **Statistics**: every catalog statistic on the covered carriers (permutations, integer
+  partitions, Dyck paths, set partitions) is defined, native, or a cardinality;
+  `packages/catalog/tests/statistics-coverage.test.ts` refuses anything else. Other carriers
+  are not claimed.
+- **Maps**: `packages/symbols/combinatorics/combinatorics/src/maps.ts` defines them;
+  `src/frontier-maps.ts` lists the ones the catalog has that are not built, with the reason.
+- **Collections**: the tail, where only a fraction have kernels
+  (`packages/symbols/combinatorics/combinatorics/collections`). This is what matters for sequencing.
 
-A resolver that resolves 280 collection names and can evaluate a fraction of them is still
+A resolver that resolves every collection name and can evaluate a fraction of them is still
 worth having, because resolution carries the carrier, the grade axes, the title and the
 overload set — enough to document, search, type-check and cross-link a name whose kernel
 does not exist yet. So **the namespace question and the kernel question are independent**,
@@ -132,7 +117,7 @@ applies. One head covers every arity and kind, because the resolution is data.
 
 ### 3.1 What compute-engine can already do
 
-Verified against 0.128.0, not assumed:
+Measured against compute-engine, not assumed:
 
 ```ts
 ce.box([["Resource", "'Perms'"], 3])
@@ -149,12 +134,9 @@ spelling stays flat: `ƒ("WeakCompositions", 5)`.
 
 ### 3.2 Late declaration, and why the parse tree is repairable
 
-The first version of this document claimed static analysis could not work for LaTeX input,
-because an unknown name is demoted to a multiplication operand at parse time and declaring
-it afterwards cannot repair the tree. **That was wrong, and the way it is wrong is the most
-useful thing in this document.**
-
-Three separate facts, all measured:
+An unknown name is demoted to a multiplication operand when an expression is canonicalised,
+but the parse tree stays repairable, so static analysis works for LaTeX input. Three
+separate facts, all measured:
 
 ```ts
 // 1. A boxed expression DOES pick up a later declaration.
@@ -223,14 +205,12 @@ italic _f_, and so it can squat a namespace marker without ever colliding with a
 symbol. That holds up.
 
 It is also not the only option, and need not be the stored one. The dictionary mechanism
-verified in §3.7 of upstreaming.md means the head can be named honestly in MathJSON —
+means the head can be named honestly in MathJSON —
 `Resource`, say — and carry `ƒ` as its LaTeX trigger. Typed short, stored legible,
 serialised back short.
 
-This is worth noting as the first _load-bearing_ use of library-contributed notation. Until
-now the case for `latex?: LatexDictionaryEntry[]` on `LibraryDefinition` was ζ_H — real but
-cosmetic. Here it gates the ergonomics of an entire namespace strategy. That strengthens the
-ask considerably.
+This is a load-bearing use of library-contributed notation: it gates the ergonomics of an
+entire namespace strategy, not just cosmetics.
 
 The **separator** is harder, and is not settled. Measured: of `~`, `$`, `::`, and the unicode
 lookalikes `ー` and `․`, only `_` is legal in a compute-engine symbol name — everything else
@@ -267,8 +247,7 @@ WeakCompositions                   promoted — on the search path, or global
 ```
 
 (`~` throughout this document stands in for whatever separator is chosen — see §3.3. The
-registry's `SEPARATOR` constant holds a backtick today only because it was implemented
-first; it is one line to change while nothing has been written down.)
+registry's `SEPARATOR` constant (`packages/catalog/src/types.ts`) is one line to change.)
 
 The ladder has three rungs: **namespaced** (exists, addressable, off main), **blessed**
 (curated set, on the default search path), **promoted** (global, earns a real head and
@@ -329,15 +308,14 @@ fine, provided `Carrier` is declared). So the pipeline is complete exactly when:
 Two things make that condition hold rather than hope:
 
 - **Carriers are loaded eagerly.** They are the dominant category of runtime-synthesised
-  head — a collection's elements are carrier values — and §2.1 already declares all 86.
+  head — a collection's elements are carrier values — and §2.1 declares them all.
 - **The rest is lintable.** Handler bodies are ours; a check that our own handlers only
   construct heads from their own library or its declared dependencies is a lint over our
   sources, not a guarantee we need from upstream.
 
 That last point is worth stating plainly because it is easy to assume otherwise:
 **compute-engine does not constrain what a library's symbols reference.** `LibraryDefinition`
-carries a `requires` field, but there is no public API to register one (§3.6 of
-upstreaming.md) and nothing inspects handler bodies — a JavaScript `evaluate` can box any
+carries a `requires` field, but there is no public API to register one and nothing inspects handler bodies — a JavaScript `evaluate` can box any
 head it likes. The discipline is ours to impose and ours to check.
 
 ### 5.3 When resolution fails anyway
@@ -351,221 +329,108 @@ The residual design case is a _curator-supplied_ carrier: a published collection
 domain that is not ours. That is the real dependency edge, and it is manageable because it
 is rare and because holding gives it somewhere to fail safely.
 
-## 6. Definitions as data — the reference implementation
+## 6. Definitions as data
 
-Everything above treats a symbol's _definition_ as opaque: a head either has a handler or it
-does not. The more valuable move is to make the definition itself data.
-
-Almost every head we have added could be defined **in the language itself** — as an Epsil expression
-tree, not as TypeScript. That version would usually be far too slow to evaluate in the
-ordinary course of things; the accelerated TypeScript handler stays the one that actually
-runs. But the slow one is worth having for three separate reasons, and each is independently
-sufficient:
+A symbol's _definition_ is data where it can be: almost every head we add is defined in
+Epsil, as an expression tree, and the accelerated TypeScript handler stays the one that runs
+(see [[Epsil-only definitions|Compute-Engine-Overrides]] for how definitions and kernels
+relate). The Epsil definition is slow, and is kept for three independent reasons:
 
 1. **It is the specification.** A `FullForm` AST that rewrites `MajorIndex` down to bare
-   primitives says what the head _means_, unambiguously and in a form a reader can expand.
-   Prose in a reference page approximates this; the tree is it.
-2. **It is an oracle we own.** The accelerated handler and the reference definition must
-   agree on every value. That is a differential test, and it is exactly the shape enumeratio
-   already runs in `selfcert.mts` — accelerated `fiber_count` against naive enumeration,
-   `element_at` against a sequential walk. That harness catches truncations and off-by-ones
-   the example suite does not, and it does so without a second system to compare against.
-3. **It makes the core explicit.** Reduce every head until nothing reduces further, and what
-   remains is the primitive set — the actual definition of the language. Everything above
-   that line becomes data, and data can be lazily loaded, versioned, fetched, curated and
-   promoted. The whole of §4 and §5 only pays off once most of the catalog is _above_ that
-   line.
+   primitives says what the head means, unambiguously, in a form a reader can expand.
+2. **It is an oracle we own.** The handler and the definition must agree on every value, a
+   differential test that catches truncations and off-by-ones the example suite does not,
+   without a second system to compare against. A definition is worth adding only where that
+   differential runs.
+3. **It makes the core explicit.** Reduce every head until nothing reduces further and what
+   remains is the primitive set. Everything above that line is data, which can be lazily
+   loaded, versioned, fetched, curated and promoted. §4 and §5 pay off in proportion to how
+   much of the catalog is above it.
 
-### 6.1 The frontier is the deliverable
+### 6.1 The frontier
 
-The reduction does not bottom out at zero. Some heads are irreducibly primitive by
-construction, and some are irreducibly _numeric_ — ζ does not rewrite into anything simpler
-in a way that helps, it evaluates. So the honest artefact is a reduction tree with a named
-**frontier**: the set of heads that do not reduce, each labelled with why (primitive,
-numeric kernel, foreign call).
+The reduction does not bottom out at zero. Some heads are primitive by construction and some
+are irreducibly numeric (ζ evaluates; it does not rewrite into anything simpler). So the
+artefact is a reduction tree with a named **frontier**: the heads that do not reduce, each
+labelled with why (primitive, numeric kernel, foreign call). Choosing it too small makes
+definitions unreadably deep; too large and the "core" stops meaning anything. Every head
+either reduces or is on the declared frontier, and a lint holds that closed.
 
-Naming that frontier is a design act, not a discovery. Choosing it too small makes
-definitions unreadably deep; too large and the "core" stops meaning anything. But it is the
-single most clarifying artefact this project could produce, and it is checkable: every head
-either reduces or is on the declared frontier, and a lint can hold that closed.
+Not everything is expressible: the diagram algebras, the Laurent-polynomial Burau kernel and
+Bareiss elimination are algorithms over mutable state, and belong on the frontier with an
+honest label.
 
 ### 6.2 Showing it
 
-The reference pages should be able to show, per head:
-
-- the **accelerated implementation** actually being evaluated — the TypeScript, syntax
-  highlighted, in a `notatio-code` control;
-- the **reference definition** as an Epsil expression, expandable step by step down
-  to the frontier.
-
-`ReferenceEntry` now carries a `bindings` block for exactly this, and it is a LIST
-because there are genuinely several — a head is made of more than one thing:
+A reference page shows, per head, every implementation it has: the `bindings` block of the
+record (`BindingOrigin`, `packages/entry/src/types.ts`), a list because a head is made of
+several things:
 
 | origin      | what it is                                  | stored as               |
 | ----------- | ------------------------------------------- | ----------------------- |
 | `reference` | the defining expression, in Epsil           | the expression itself   |
 | `native`    | the TypeScript that actually runs           | a pointer, checked      |
-| `compiled`  | a compute-engine compile target (wgsl, …)   | a pointer, derivable    |
-| `component` | a web component — the element IS the answer | the element name        |
+| `compiled`  | a compute-engine compile target (glsl, …)   | a pointer, derivable    |
+| `component` | a web component: the element IS the answer  | the element name        |
 | `mapped`    | the equivalent in Wolfram / SymPy / Sage    | a pointer into MAPPINGS |
 
-A `native` row is a POINTER, never a copy, and a test checks the file exists — a copied
-implementation is the thing that rots, and the pointer is what refuses to.
+A `native` row is a pointer, never a copy, and a test checks the file exists: a copied
+implementation rots. Each row carries an **environment** (`engine`, `browser`, `gpu`, `node`,
+`external`), because some heads only mean anything somewhere: a plotted ζ bottoms out in
+`<notatio-complex-plot>`, and the rendered phase portrait is the value. `Zeta` has
+implementations in the engine, on the GPU (compute-engine's `GLSLTarget`), as a custom
+element in the browser, and in external systems it maps to.
 
-Each row also carries an **environment**: `engine`, `browser`, `gpu`, `node`, `external`.
-That axis is not decoration. Some heads only mean anything somewhere: a plotted ζ bottoms
-out in `<notatio-complex-plot>`, and the rendered phase portrait _is_ the value — there is no
-expression it reduces to. A reader deserves to know that, and a `component` row is required
-to say which environment it needs and what it produces.
+A `reference` row shows its expression in **TreeForm** (`<notatio-out form="tree" raw>`):
+the tree of heads opened one level at a time, each head with an entry linked to it. `raw`
+matters: the definition is shown as authored, not canonicalised. In TreeForm a head with a
+`reference` row shows `≝`, and clicking it unfolds the application in place, one reduction
+step, foldable back; a frontier head shows its `primitive` reason. The step stops exactly
+where the frontier says it should.
 
-`Zeta` is the worked example: irreducibly numeric, with four implementations across three
-environments — TypeScript in the engine, GLSL on the GPU (through compute-engine's own
-`GLSLTarget`), a custom element in the browser, and four external systems it maps to.
+### 6.3 The core, derived
 
-The reference page renders the block: one row per implementation, badged by origin and
-environment, with the pointer for a `native` / `component` / `compiled` row and the
-`primitive` reason above them. A `reference` row shows its expression in **TreeForm** — a
-`<notatio-out form="tree" raw>` — the tree of heads opened one level at a time, each
-closed node summarised as a line of InputForm, and each head that has an entry linked to
-it. `raw` matters: the definition is shown as authored, not canonicalised, because its
-spelling is the point.
+The combinatorial statistics are defined as expressions
+(`packages/symbols/combinatorics/combinatorics/src/statistics/`), and `core.ts` computes what
+they rest on by walking every definition and subtracting the heads we define ourselves. The
+core is the list `tests/statistics-core.test.ts` pins: list and arithmetic primitives of
+compute-engine (`At`, `Filter`, `Count`, `Map`, `Fold`, `Range`, `Sum`, comparisons, and a few
+more). It is pinned so that reaching for one more primitive is a visible event; the core grows
+only to close a frontier entry.
 
-The same tree is the stepping control. Every cell on a reference page carries a head
-resolver built from the entries, so in TreeForm a head with a `reference` row shows `≝`,
-and clicking it **unfolds** the application in place — the definition with the arguments
-substituted for its wildcards, one reduction step shown rather than evaluated, foldable
-back. A head on the frontier shows its `primitive` reason instead. Reading an example's
-In cell this way — `MajorIndex([3,1,2])` unfolded into the `If`/`Sum`/`Filter` it is made
-of — is §6.1 made concrete: the step stops exactly where the frontier says it should.
-The symbol index tallies the same three standings per domain, so the population not yet
-placed either way is a number on a page rather than a claim.
+The **tower** falls out of the same walk: a statistic sits one level above the deepest head it
+uses. Most reduce straight to the core; `StandardTableauCount` is `n!` over the `HookProduct`
+head rather than a second walk of the Young diagram. A flat tower means definitions are still
+repeating each other.
 
-### 6.3 The catch
+Rules that hold:
 
-Two, and they are worth being honest about before starting:
+- **A name collision shows up as a cycle.** A partition statistic that is compute-engine's
+  `Length` applied to the parts is not redefined: it is `NATIVE_TO_ENGINE`, a catalog name that
+  needs nothing from us.
+- **Check the engine before declaring a limit.** compute-engine has `Fold`, and a fold
+  accumulator can be a growing list or a list of lists, which expresses patience sorting
+  (`LongestIncreasingSubsequence`) and the other prefix folds.
+- **When a list has to BE a value rather than a promise, fold it.** `Map` over a `Range`
+  stays lazy; rebuilding the list with a fold evaluates eagerly.
+- **Every definition states its own floor.** `Range(1, 0)` counts down rather than yielding
+  the empty list, so a permutation too short to have the feature must be handled explicitly.
+- **Expression definitions are slow.** Triple-loop statistics cost about n³ evaluations and
+  are checked over smaller sizes. A definition is a specification, not a fast path, which is
+  the argument for keeping both and the differential between them.
 
-- **A definition in Epsil is a second implementation, and second implementations rot —
-  unverified ones.** The differential in (2) is what stops that, and it has to actually run:
-  a reference definition is worth adding only where the differential runs, not as
-  documentation garnish. Worth noting that we already HAVE several second implementations —
-  every compile target is one — and they are currently unvalidated piecewise. The move is
-  not "add another implementation"; it is "make the ones we already have mutually
-  certifying".
-- **Not everything we have added is expressible.** The diagram algebras, the Laurent-polynomial
-  Burau kernel and the Bareiss elimination are algorithms over mutable state, and writing
-  them as expression trees would be a translation exercise producing something nobody would
-  read. Those belong on the frontier with an honest label, not forced above it.
+Every catalog statistic on the covered carriers is accounted for (defined, native to
+compute-engine, or a cardinality answered by `Count`) and the frontier is empty;
+`packages/catalog/tests/statistics-coverage.test.ts` holds that closed.
 
-The population where this is cheapest and the payoff highest is the combinatorial
-statistics — 242 names, most a fold over an element's structure, most with an existing
-oracle in enumeratio to check against.
+## 7. What is built
 
-**Started there** (history — the statistics package has since absorbed this and grown past
-it, see §6.4). `packages/symbols/combinatorics/combinatorics/collections/src/definitions.ts` defines eleven permutation
-statistics as expressions over the wildcard `_p`, and `tests/definitions.test.ts` checks each
-against the fast loop over every permutation of 1..6 — roughly 9,600 agreements. All eleven
-reduce to the same small vocabulary: `Count`, `Filter`, `Map`, `Sum`, `Range`, `Length`,
-`At`, `Max`, `Take` and comparisons. That set is the first real sighting of the frontier.
+`packages/catalog` implements §3 and §4 as a working prototype, and its tests fail loudly when
+the catalog moves.
 
-`Cycles` (since renamed `CycleCount`) is the twelfth, and it did not reduce then: orbit traversal with a visited set, marked
-`primitive: "kernel"`. One head out of twelve on the frontier, for a stated reason, is
-roughly the ratio the whole exercise is worth doing to discover.
-
-Writing the definitions also turned up two things prose would have hidden: `Range(1, 0)` does
-not evaluate to the empty list, so every definition has to state its own floor (a permutation
-too short to have the feature has none of it); and `MajorIndex` is visibly the _sum of the
-descent positions_ rather than their count, which is the entire content of the statistic.
-
-## 6.4 The core, derived
-
-The frontier is no longer a claim. `@enumeratio/statistics` defines every catalog statistic
-on its four carriers as an expression (84 definitions at the time of writing), and
-`core.ts` computes what they rest on by walking every definition and subtracting the heads
-we define ourselves.
-
-The core is the list `tests/core.test.ts` pins — thirty-odd compute-engine heads, all of
-them list and arithmetic primitives (`At`, `Filter`, `Count`, `Map`, `Fold`, `Range`, `Sum`
-and comparisons do most of the work). It is pinned so that reaching for one more primitive
-is a visible event rather than a quiet drift; every time it has grown, it has been to
-close a frontier entry (`Fold`, `List`, `Join` for the growing-accumulator statistics,
-`Flatten` for the set-partition arcs), which is the trade worth making.
-
-The **tower** falls out of the same walk, and it is deliberately not a decision: a statistic
-sits one level above the deepest head it uses. Almost all reduce straight to the core; the
-exception is `StandardTableauCount`, defined as `n!` over the `HookProduct` **head** rather
-than by walking the Young diagram a second time. That is the shape to want more of: the
-tower gets deeper as definitions start reusing each other, and a flat tower means we are
-still repeating ourselves.
-
-### What the derivation caught
-
-Three things, none of which prose would have found:
-
-- **A name collision, reported as a cycle.** enumeratio's partition statistic `Length` is
-  compute-engine's `Length` applied to the parts list — the same function under the same
-  name. Defining it again made a self-referential definition, and the cycle check said so.
-  The fix was to delete it, which forced a third category into existence: `NATIVE_TO_ENGINE`,
-  for catalog names that need nothing from us at all. That is the best outcome a name can
-  have, and there will be more of them.
-- **The frontier split by cause, not by difficulty** — while it had entries. Of the 22 it
-  once held, thirteen were _blocked on a map_ rather than primitive (the permutation cycle
-  statistics wanted `CyclePartition`, the set-partition crossing statistics wanted an arc
-  representation), and the rest were folds over prefixes (longest run, longest increasing
-  subsequence, bounce, dinv). All of them are now definitions; the maps got built and the
-  folds turned out to be expressible. The frontier emptied in September 2026.
-
-- **Expression definitions are slow, and that is the finding.** The triple-loop pattern
-  statistics cost roughly n³ expression evaluations and are checked over permutations of
-  1..5 rather than 1..6. A definition is a specification, not a fast path — which is the
-  argument for keeping both, and for the differential between them.
-- **Frontier claims that were simply wrong, twice over.** Five statistics sat on the frontier
-  because "compute-engine has no fold form". It has `Fold`. Then five more sat there because
-  a fold "can only carry a fixed-width accumulator". It cannot be bounded that way either:
-
-  ```
-  Fold(Function(Join(a, List(b)), a, b), List(), [3,1,2])   [3,1,2]   — the accumulator grows
-  ```
-
-  A fold accumulator can be a growing list, and a list of lists. With that,
-  `LongestIncreasingSubsequence` is patience sorting — the pile tops as the accumulator, the
-  answer being how many piles — and its decreasing twin is the same fold with the comparison
-  reversed. Both are now definitions, checked against the piles algorithm over every
-  permutation of 1..6.
-
-  One technique worth keeping: **when a list has to BE a value rather than a promise, fold
-  it.** `Map` over a `Range` stays lazy and does not evaluate to a list on its own, which is
-  right for a collection and wrong for the rebuilt pile list. Rebuilding it with a fold
-  evaluates eagerly.
-
-  Nine statistics have now moved off the frontier on claims that were asserted rather than
-  checked, and `Fold`, `List`, `Join` and `Flatten` joined the core doing it. Every time the core has
-  grown, it has been to close a frontier entry — which is the trade worth making. The lesson
-  is the one this document keeps re-learning: **check the engine before declaring a limit.**
-  Between the `InvisibleOperator` correction in §3.2, the `Fold` correction, and the cycle
-  statistics, three separate "compute-engine cannot do this" claims in this document have
-  turned out to be "I did not try". The engine is consistently more capable than the first
-  guess, and the cost of guessing is real work not done.
-
-### Coverage
-
-Every catalog statistic on the four covered carriers is accounted for — defined, native to
-compute-engine, or a cardinality answered by `Count` — and the frontier is empty.
-`tests/coverage.test.ts` holds that closed; the per-carrier numbers are one `vp node` away
-and are not repeated here, because the last two copies of that table in this file were both
-wrong within a month.
-
-Open questions moved to [[Speculative Namespaces]].
-
-## 8. What is built
-
-`packages/catalog` implements §3 and §4 as a working prototype, and the tests pin the census
-above so it fails loudly when the catalog moves.
-
-- The one-time dump (`scripts/extract.ts` folding an enumeratio database dump into
-  `src/catalog-data.ts`) is retired: what `declareCatalog` needs lives on each head's own
-  record instead (`grades`/`carrier`/`unbounded`, `catalogCarrier`, `statOn`/`mapOn`), and
-  `src/catalog-records-data.ts` (generated by `packages/reference/scripts/collect-catalog-
-records.ts`, pinned by a currency test) is what `resources.ts` reads.
+- What `declareCatalog` needs lives on each head's own record (`grades`/`carrier`/`unbounded`,
+  `catalogCarrier`, `statOn`/`mapOn`); `packages/reference/scripts/collect-catalog-records.ts`
+  writes `src/catalog-records-data.ts`, which `resources.ts` reads, and a currency test pins it.
 - `ResourceRegistry` is the context registry: `add`, `bless`, `unbless`, `resolve`,
   `candidates`. Qualified spellings bypass the search path, which is the property that makes
   promotion a path change.
@@ -573,19 +438,33 @@ records.ts`, pinned by a currency test) is what `resources.ts` reads.
   resource only when a head of its name is already declared — it asks the engine rather than
   recording the answer, so the registry cannot go stale against what is declared.
 - `CATALOG_LATEX` carries the `ƒ` trigger, and cannot be installed by `declareCatalog`. It
-  has to be merged into a `LatexSyntax` at construction. That is §3.7 of upstreaming.md
-  biting for real rather than in the abstract.
+  has to be merged into a `LatexSyntax` at construction. 
 
 - `prepare(ce, source, registry, install, parse?)` is §5.1 running: parse, find candidates,
   resolve, install, box. It takes LaTeX or MathJSON, and `install` may be async — which is
-  the whole point, since evaluation may not be. Since compute-engine 0.131 an unknown name
-  applied to parentheses parses as an application, so the default parse stage is the
-  canonical one. The stage is pluggable: `rawParse` keeps the unresolved
+  the whole point, since evaluation may not be. compute-engine parses an unknown name
+  applied to parentheses as an application, so the default parse stage is the canonical one. The stage is pluggable: `rawParse` keeps the unresolved
   `InvisibleOperator` reading for a front end that wants to decide application versus
   product itself (e.g. keeping `a(b+c)` a product for names nobody claims), and the
   candidate walk reads either tree.
 
-Registering all 280 collections declares nothing and costs one Map insert each — there is a
+Registering every collection declares nothing and costs one Map insert each — there is a
 test asserting exactly that. The lazy loop is tested end to end on a real catalog name:
 nothing declared up front, `["Count", ["Subsets", 4]]` installs `Subsets` on demand and
 evaluates to 16.
+
+## Open
+
+- **String identifier vs context path.** §4 argues for the path on promotion-cost grounds.
+  Not settled, and the cheapest moment to settle it is before anything is written down.
+- **Which separator character.** §3.3: only `_` is legal in a symbol name today and it
+  collides with the subscript convention. `~` is semantically right and currently taken by LaTeX.
+- **Where the frontier sits.** §6.1: the primitive set is a decision, and §6 depends on it.
+- **Does a resolved resource keep identity across sessions?** Wolfram resources have a UUID
+  behind the name. If promotion is a rename, something stable underneath has to survive it.
+- **Where the registry lives.** It is built from the records today; the aspiration is
+  fetched on demand. The shape should not assume either.
+- **Multi-carrier stats need the domain-keyed signature** to exist first. The single-carrier
+  ones need only carrier-scoped definitions, which is ours to build; the multi-carrier ones are
+  a hard dependency on the upstream question list.
+- **Aggregates** are not placed in one of the three populations; they need the same census first.

@@ -1,6 +1,6 @@
 # Contributing
 
-How to work on enumeratio: the toolchain, the names, where things go, and what a change has
+How to work on this repository: the toolchain, the names, where things go, and what a change has
 to pass before it lands. For parallel work across several sessions, see [[Lanes]]; for what
 to work on, see [[Roadmap]].
 
@@ -34,20 +34,26 @@ vp test
 
 ## Names
 
-- **enumeratio** is the mathematics: the symbol definitions (collections, statistics and
-  maps, the special functions, the algebras) and their evaluation, built on
-  `@cortex-js/compute-engine` and written in its language, Epsil.
-- **notatio** is the interface: the notebook, the `<notatio-*>` elements, the plots and
-  glyphs, the CLI and REPL, the format registry, the docs site, and the vdom (the component
-  form of an expression). notatio is not a syntax: the text is Epsil.
-- The line runs by what the word governs. enumeratio owns _meaning_ ("a head", "defined
-  as", "evaluates to"); notatio owns _writing and showing_ ("written as", "prints as",
-  InputForm, the `*Form` heads). See [[Syntax and Formats|Syntax-and-Formats]].
+Four names, each governing something different ([[Names]] is the rule):
+
+- **compute-engine** computes: the engine and the mathematics, written in its language, **Epsil**.
+- **enumeratio** is the catalogue: a record and a permanent address for every mathematical
+  object, and the checking that keeps the records true.
+- **notatio** is how an expression is written and shown: the presentation heads, the vdom
+  markup, the notebook, worksheet, CLI and format registry. notatio is not a syntax: the text is Epsil.
+
+In code:
+
 - In the reference data, an example's retypeable text form is keyed `epsil`, and `notatio`
-  keys its component serialisation, the vdom as Vue/React markup
-  ([[Examples as Data|Examples-as-Data]] §2).
-- Symbol names are spelled out, not abbreviated. Package names haven't all caught up; don't
-  rename them in passing (see [[Component Naming|Archive-Component-Naming]] for how renames wait).
+  keys its component serialisation, the vdom as markup: FullForm written as JSX,
+  framework-free ([[Examples as Data|Examples-as-Data]]).
+- Every box primitive is its own tag, the box head in kebab case (`RowBox` is `row-box`);
+  `packages/frontend/src/box-tags.ts` is the one map. The `notatio-` prefix stays for the
+  notebook and app shell.
+- Options are `Rule` (`Over -> R`); `parseExpression` normalizes a `->` in a call's
+  arguments to `Rule`, and `KeyValuePair` stays the dictionary entry.
+- Symbol names are spelled out, not abbreviated. Package names haven't all caught up, and the
+  scope stays `@enumeratio/*`; don't rename them in passing ([[Names]]).
 
 ## Where a change goes
 
@@ -63,20 +69,12 @@ vp test
   `packages/ce-patches/`, not in a symbol package, even before anything is proposed.
   Its code is laid out as in compute-engine; its reference entries stay in
   `packages/reference/entries/` and never go upstream. See
-  [its README](https://github.com/enumeratio/enumeratio/blob/main/packages/ce-patches/README.md).
+  [its README](https://github.com/enumeratio/notatio/blob/main/packages/ce-patches/README.md).
 - **Reference entries.** Each head's record is a folder, `reference/<Head>/`, in the package
-  that declares it (`packages/reference/entries/` for compute-engine's own heads):
-  - `index.md`: front matter (summary, signatures, bindings, references…), with the details
-    as a markdown list below it.
-  - `examples.tsv`: one hand-written row per example, in page order. Each row has a stable
-    `id` (lowercase words joined by `-`), `expr` and `expected` as MathJSON, and each
-    system's hand classification. An example whose value is known from outside our
-    evaluation also carries `known`, its `source` (`DLMF 25.6.1`, `OEIS A000110`…) and
-    optionally a `tolerance`. Never "fix" a failing known check by rewriting `expected`.
-  - `examples.values.<system>.tsv`: generated, one per kernel system: its `in` and its answers.
-    Our own printed forms are built, not committed; `examples.tsv` pins a few as
-    `<form>.in`/`<form>.out` columns, plus every `<form>.back`/`.backOut`. See
-    [[Examples as Data|Examples-as-Data]].
+  that declares it (`packages/reference/entries/` for compute-engine's own heads): `index.md`,
+  `examples.tsv` and generated `examples.values.<system>.tsv`. The format is
+  [[Examples as Data|Examples-as-Data]]. An example with `known` (and its `source`) is held to
+  it: never "fix" a failing known check by rewriting `expected`.
 
   Read and write records through `@enumeratio/entry/node`, never by hand-parsing their files.
   After editing, run `node packages/reference/scripts/format-records.ts`. After adding or
@@ -108,6 +106,14 @@ vp test
 Much of this is what compute-engine's maintainer adds to the patches we send (see
 [below](#writing-a-compute-engine-pr)); we hold our own code to it too.
 
+- **Import down the hierarchy.** A package imports only what it extends (its
+  `enumeratio.extends`), plus infra; presentation imports any library. manifest's
+  `tests/hierarchy.test.ts` holds that.
+- **Data derived from our own code is built, never committed.** A package's `build` writes it
+  (gitignored, listed in its `package.json` `"generated"`) and its test checks the built file
+  against the records. A library's `build` calls manifest's bins
+  (`enumeratio-collect-notation`, `enumeratio-collect-declares`) and declares
+  `@enumeratio/manifest` as a dependency.
 - **Every route in the same change.** A fix to what a head evaluates to also fixes `.N()`,
   simplification and each compile target (JavaScript, GLSL). A fact that must hold on
   several routes lives in one helper they all call, not a copy per route.
@@ -144,9 +150,8 @@ until it ships is `packages/ce-patches/` (its README has the patch lifecycle).
   Batch related asks: compute-engine's maintainer prefers fewer issues.
 - **The mathematics stays out of compute-engine's types.** A pure-TS kernel that doesn't import
   compute-engine, with `declare.ts` the only file that does, is a port of one adapter file.
-- **Use the Wolfram spelling when one exists.** `PowerModList` replaced a bespoke
-  `SplitUnits` head for exactly this reason, and the result was more flexible as well as
-  more portable.
+- **Use the Wolfram spelling when one exists.** `PowerModList` rather than a bespoke
+  `SplitUnits` head: more flexible and more portable.
 - **Never invent a head where widening an argument slot would do.** Tier 2 is the model.
 - **Every candidate ships with an independent oracle.** Not a regression test — a second
   computation of the same number by different means: Dedekind sums against reciprocity,
@@ -209,11 +214,6 @@ it lands as sent. Our own code follows the same rules ("Code", above).
 
 ## CI and deployment
 
-- **The gate** (`ci.yml`, every push and PR): build the library packages, then `vp check`,
-  the per-package tests and the site build.
-- **Production** (`enumeratio.dev`) ships from Cloudflare Pages on merge to `main`; every build
-  also gets a Cloudflare Pages preview at `<sha7>.enumeratio.pages.dev`.
-- **Advisory sweeps** (Plausible, the nightly and weekly oracle rescans) never block a merge;
-  their failures file rolling `nightly-fixup` issues.
-
-The workflows, secrets and artifacts are on [[CI and Deployment|CI-and-Deployment]].
+`ci.yml` gates every push and PR (`vp check`, the affected packages' tests, the site build).
+Production ships from Cloudflare Pages on merge to `main`, with a preview per build; advisory
+sweeps never block a merge. Details: [[CI and Deployment|CI-and-Deployment]].

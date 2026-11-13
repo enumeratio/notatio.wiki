@@ -1,6 +1,6 @@
 # Examples as data
 
-The reference examples are where enumeratio's mathematics is tested. Every example is a row
+The reference examples are the catalogue's content and where what compute-engine and the libraries evaluate is tested. Every example is a row
 of plain data in the package that declares its head, with a stable id. A test of what a head
 evaluates to asserts against those rows, not against a golden file of its own. Unit tests stay
 for plumbing: parsers, printers, the CLI, the elements.

@@ -1,16 +1,17 @@
-# Design: the symbol manifest
+# The symbol manifest
 
-Status: **first slice** -- `@enumeratio/manifest` built from the records, replacing notatio's
-`heads-data.ts` and the per-package `summaries-data.ts`; typed signatures piloted on
-`boxes`. Dispatch across packages and lazy loading are next.
+Status: **partly built**: `@enumeratio/manifest` is built from the records and a bare
+compute-engine; it carries typed signatures, the resolver, registries and the libraries
+host. Delivery of component wrappers made at runtime is direction.
 
 ## What it is
 
 Every head we know, and everything about it that can be known without loading its code:
 which package declares it, its overloads and their types, its parameter names, its
 summary, whether it holds its arguments. One table, assembled at build time from the
-records (`<Head>.yaml`, [[Symbol Metadata|Archive-Symbol-Metadata]]) plus a bare compute-engine
-for the engine's own heads.
+records (each head's `reference/<Head>/index.md`, with its `examples.tsv`, read through
+`@enumeratio/entry/node`; [[Symbol Metadata|Archive-Symbol-Metadata]]) and each package's
+`enumeratio` field in its `package.json`, plus a bare compute-engine for the engine's own heads.
 
 Three things follow from having it:
 
@@ -21,16 +22,16 @@ Three things follow from having it:
   descriptions, attributes, no handlers) and loads a package's handlers when an expression
   first needs them (below).
 - **Nothing can go stale.** The manifest is a build artifact, never committed, so there is
-  no generated file to forget to regenerate. `heads-data.ts` had drifted by most of the
-  catalogue before this replaced it. Vite Task's cache tracks every record the build reads,
-  so an edit to any package's YAML rebuilds it.
+  no generated file to forget to regenerate. Vite Task's cache tracks every record the build
+  reads, so an edit to any record rebuilds it.
 
 ## The records carry the types
 
-A record's `signatures` rows are its overloads. Each row may now carry the compute-engine
-type of that overload, and the record its Wolfram-style attributes:
+A record's `signatures` rows are its overloads. Each row may carry the compute-engine type of
+that overload, and the record its Wolfram-style attributes, in the front matter of `index.md`:
 
 ```yaml
+# reference/InterpretationBox/index.md, front matter
 name: InterpretationBox
 signatures:
   - call: InterpretationBox(box, expr)
@@ -56,7 +57,7 @@ record's vocabulary is.
 ### What a type can say
 
 The `type` is compute-engine's type language (Epsil's), and it says a great deal
-(probed against 0.134):
+(as measured):
 
 - **The numeric tower** is a chain, `integer <: rational <: real <: complex <: number`,
   with ranges: `integer<1..>` rejects `0`, `real<0..1>`. Collections carry element types
@@ -80,11 +81,11 @@ printing of the record's type with the engine's printing of what was declared, n
 record's text. And a record should say as much as the code actually guarantees: a
 positive-integer argument is `integer<1..>`, not `integer`, and a random one is `random`.
 
-### What tightening taught us
+### What the type check does
 
-Tightening every package's signatures (a type that is too narrow turns an unevaluated call
-into an `incompatible-type` error, so each change was checked against the head's examples)
-turned up how compute-engine 0.139 actually checks:
+Tightening a package's signatures is checked against the head's examples, since a type that is
+too narrow turns an unevaluated call into an `incompatible-type` error. How compute-engine
+checks:
 
 - **A non-lazy head unifies types across the whole call when it is boxed.** A symbol that
   appears free inside an `expression` argument and again as a `symbol` argument gets two
@@ -93,25 +94,23 @@ turned up how compute-engine 0.139 actually checks:
 - **`tuple<…>` never matches a literal list** on a non-lazy head: a literal `[a, b]` types as
   `vector<n>`/`list<…>`. Lazy heads again skip the check.
 - **`expression<Head>` is not a `value`.** The shared algebra accessors (`Basis`,
-  `AlgebraDimension`, `Element`) take `value`, so every algebra constructor has to return
-  plain `value` instead of saying which algebra it built. The fix is a protocol those
-  accessors take and each algebra implements -- the same shape as `Random`'s sampling
-  protocol ([[Random]]), and the next use of protocols after it.
+  `AlgebraDimension`, `Element`) take `value`, so every algebra constructor returns plain
+  `value`. A protocol the accessors take and each algebra implements is the shape that fixes
+  it, like `Random`'s sampling protocol ([[Random]]).
 - **A union may name a type variable in at most one arm**, so "a value or a predicate on
   values" (`T | ((T) any -> boolean)`) can't be said yet.
-- **A native head we widen stays wide.** `Min`, `Round`, `Clamp` are widened to take lists
-  and other shapes the statistics are written against; narrowing them broke the Epsil
-  definitions that call them.
+- **A native head we widen stays wide.** `Min`, `Round`, `Clamp` take lists and other shapes the
+  statistics are written against; narrowing them breaks the Epsil definitions that call them.
 
-Where a head's arguments are genuinely arbitrary -- held expressions, pattern and control
-heads, heads that deliberately pass a non-number on down the chain -- `any` stays, and the
+Where a head's arguments are genuinely arbitrary (held expressions, pattern and control
+heads, heads that deliberately pass a non-number down the chain), `any` stays, and the
 record says so by leaving it.
 
 ## Why build it from records, not from code
 
 Building from code would mean booting every package's `declare` into an engine at build
 time. The manifest would then depend on every symbol package, and every symbol package
-depends on the manifest (for its own types and summaries): a cycle. Built from the YAML,
+depends on the manifest (for its own types and summaries): a cycle. Built from the records,
 the manifest depends only on `@enumeratio/entry` (which reads records) and
 compute-engine, and sits at the bottom of the build graph.
 
@@ -119,43 +118,21 @@ The price is that the record is the source and the code must agree with it, whic
 drift test enforces. The engine's own heads are the exception: their types come from a
 bare engine at build time, since compute-engine is not ours to annotate.
 
-## Overloads across packages
+## Overloads
 
-One head may be declared by several packages -- compute-engine's `Fibonacci`, widened by
-`adeles`, widened again by `number-theory`. Today that is declaration order: whichever
-`widenSignature` runs last wins, and `reference/scripts/engines.ts` carries a comment
-saying which must go last. Nothing checks it.
-
-The manifest makes it a checked fact. For each head, overloads from different packages
-must not overlap: no argument tuple may match two of them. compute-engine has no
-whole-signature overlap test (`couldMatch` on two arrows compares arrows), so the check
-is per position: arities that can coincide, and every parameter position able to hold a
-common value (`couldMatch`). An overlap fails the build, unless the later row says what
-it replaces:
-
-```yaml
-signatures:
-  - call: Fibonacci(n, x)
-    library: enumeratio-number-theory
-    type: (integer, value) -> value
-    overrides: enumeratio-adeles
-```
-
-At runtime a head is declared once, its signature the intersection of its overloads, so
-typing a call already picks an arm. compute-engine keeps that choice to typing: an
-`evaluate` handler is never told which arm won. So dispatch is ours: one handler per head
-that sends a call to the most specific overload whose parameter types admit the operands,
-with compute-engine's native handler as one overload among them. That replaces the
-`wrapOperator` / `widenSignature` chains.
-
-Nothing widens a head in code alone. A test declares every package and requires that
-every head a package adds or re-signs has a typed row for that package, so the manifest
-is complete by construction. At the start: 1,068 heads added or re-signed by our
-packages, 147 of them with no record at all (mostly family members documented on the
-family's page, the `Form*` and `Braid*` heads), and 5 touched by more than one package
-(`CatalanNumber`, `Fibonacci`, `Inverse`, `LucasL`, `PermutationCycles`). census and
-reference declare number-theory and adeles in opposite orders, so `Fibonacci`'s final
-signature already depends on which engine asks.
+A package's extension of another package's head is data. One head may be declared by several
+packages (compute-engine's `Fibonacci`, widened by `number-theory`, widened again by
+`adeles`); each extension is a row in the head's overload table
+(`defineOverload`, `packages/engine/src/overloads.ts`; `extend.ts` for compile behaviour), and
+the head dispatches from the table, never from a chain of captured handlers. Rows are ordered by
+what they are (the carrier they are `on`, then their signature's specificity), never by who
+declared first, and the head's signature is computed from them, not assigned. Where two rows
+could apply, `overrides` in the record says which wins; the manifest checks that overloads
+from different packages do not overlap unless the later row says what it replaces. A row's
+conditions (`on`, `unless`, `symbols`, `types`) are records the resolver reads before loading
+any package, so a package that only adds rows for its own carriers is not loaded for
+unrelated expressions. A row that needs a condition no row can state keeps `wrapOperator`, a
+flagged exception. See [[Overloads as Data|Archive-Overloads-as-Data]] for the design.
 
 ## Lazy loading
 
@@ -171,19 +148,15 @@ the packages its handlers construct heads from (§5.2), and loading it loads the
 
 Generic elements are defined from the manifest's names and parameter names, on demand:
 `@enumeratio/components` defines the ones a page actually uses, as they appear
-(`defineOnDemand`), and a structural component defines its children's before reading them. The Vue and
-React wrappers stay generated from the element sources at build time (they are already a
-build artifact, not committed); a wrapper per manifest head, made at runtime, with the
-build emitting only its types, is where they go once the elements themselves are
-manifest-driven.
+(`defineOnDemand`), and a structural component defines its children's before reading them. 
 
 ## Cost at scale
 
-Measured on an M1 Pro, with the manifest at 1,897 heads and synthetic ones beyond:
+Measured on an M1 Pro, with the manifest at its size at the time and synthetic heads beyond:
 
 | heads  | index, gzip | import | declare every head, no handlers | define every element |
 | ------ | ----------- | ------ | ------------------------------- | -------------------- |
-| 1,897  | 27 KB       | 5 ms   | ~20 ms                          | ~10 ms               |
+| ~1,900 | 27 KB       | 5 ms   | ~20 ms                          | ~10 ms               |
 | 10,000 | ~140 KB     | 24 ms  | ~80 ms                          | 26 ms                |
 | 50,000 | ~700 KB     | 140 ms | ~290 ms, ~1 KB heap each        | 133 ms, 23 MB        |
 
@@ -204,21 +177,21 @@ scale is doing something per head eagerly, so:
 
 ## Delivery
 
-`@enumeratio/manifest` builds from the records into `dist/`: the whole manifest at the
-root export (name, package, parameter names, overload types, attributes -- no prose), and
-one module per package at `./package/<name>` with that package's summaries and types for
-its `declare`. Nothing generated is committed. Editing a record means rebuilding the
-package, as editing any package's source does.
+`@enumeratio/manifest` builds from the records into `dist/` (`node scripts/build.ts`, then
+`vp pack`): the whole manifest at the root export (name, package, parameter names, overload
+types, attributes; no prose), and one module per package at `./package/<name>` with that
+package's summaries and types for its `declare`. A library's `build` calls the manifest's bins,
+`enumeratio-collect-declares` (what declaring it finds, for the resolver) and
+`enumeratio-collect-notation`. Nothing generated is committed.
 
-## Order
+## What exists, and what is open
 
-1. This slice: the manifest package; `type` and `attributes` in the record schema;
-   notatio's `HEADS`/`PARAMS` and every `summaries-data.ts` read from it; `boxes` typed
-   and declared from its records, with the drift test.
-2. Types for the rest of the packages, batched by group, lifted mechanically off the
-   engine in declaration order (each package's contribution is what its `declare`
-   changed), with records for the record-less heads and the completeness test.
-3. The overlap check and `overrides`, then dispatch replacing the wrapping chains.
-4. Lazy loading through the generalised `prepare`.
-5. Component wrappers made from the manifest at runtime; elements defined on demand; the
-   index split into chunks.
+Built: the manifest package, with `type` and `attributes` in the record schema; typed rows
+for every contribution a package makes (held by census's manifest test); the overload table
+and `overrides`; the resolver and registries (`createResolver`, `createRegistryResolver`),
+which load a package when an expression first needs one; the libraries host
+(`./libraries`); on-demand element definition in `@enumeratio/components`.
+
+Open: retiring the remaining `wrapOperator` chains in favour of rows (they buy
+declare-order independence rather than a smaller engine, and need rows that see operands as
+written), and component wrappers made from the manifest at runtime.

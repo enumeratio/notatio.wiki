@@ -1,215 +1,170 @@
-# Design: the workspace packages
+# The workspace packages
 
-Status: **reference**. What each workspace package is for, which side of the
-enumeratio/notatio line it sits on (AGENTS.md, "Names"), and how the packages depend on
-each other. Each `package.json` is the source of truth; this is the map, not the census.
+Status: **current**. What each workspace package is for, where it sits in the hierarchy, and how
+the packages depend on each other. Each `package.json` is the source of truth (its name,
+description and `enumeratio` field: `layer`, `extends`, `group`, `area`); this page is the map,
+not the census.
 
 ## 1. Where packages live
 
-- `packages/symbols/<group>/<package>/` — the symbol packages: heads declared on
-  compute-engine, grouped by subject (`arithmetic`, `analysis`, `combinatorics`,
-  `algebras`, `groups`, `evaluation`). The group is a directory, not a package.
-- `packages/<name>/` — shared plumbing, the reference and oracle tooling, and the
-  interface.
-- `packages/symbols/<group>/components/` — reserved for a group's own renderers
-  (`@enumeratio/<group>-components`, [examples-as-data.md](Examples-as-Data) §7). A
-  group gets one the day it has its first renderer; until then every component lives in
-  `packages/components/`.
-- `tools/perf/` — `@enumeratio/perf-tools`, advisory CI perf drift.
-- `web/` — `@enumeratio/web`, the docs site.
+- `packages/symbols/<group>/<package>/`: the symbol packages, enumeratio libraries ([[Names]])
+  declaring heads on compute-engine, grouped by subject (`arithmetic`, `analysis`,
+  `combinatorics`, `algebras`, `groups`, `evaluation`). The group is a directory, not a package.
+- `packages/<name>/`: the engine plumbing, the record and oracle tooling, and the presentation
+  packages.
+- `tools/`: repository scripts, not packages in the dependency graph: `ci` (affected set, dist
+  cache), `ce-bump` (move the compute-engine pin), `ce-downstream` (a fast slice of our tests
+  against a compute-engine build), `split-check` and `tarball-check` (build and test from
+  packed tarballs alone), `publish` (prepare the core for GitHub Packages), `perf`
+  (`@enumeratio/perf-tools`, advisory CI perf drift), and `static-imports.ts`.
+- `web/`: `@enumeratio/web`, the docs site.
 
-Package names are independent of paths, and not all of them have caught up with the
-naming split; renames wait ([component-naming.md](Archive-Component-Naming)).
+Package names are independent of paths, and not all of them have caught up with what the
+packages do; renames wait ([[Names]]).
 
-## 2. The graph
+## 2. Layers
 
-`boxed` is left out of both pictures: nearly every package that touches the engine uses it.
-Solid edges are `dependencies`; dotted ones are devDependencies (the rest are in §4).
+A package's `enumeratio.layer` (defined in `packages/manifest/src/package-field.ts`) says where it
+sits, and so which name from [[Names]] it belongs to:
 
-The symbol packages among themselves. `statistics`, `polytope` and `evaluation` stand
-alone. `combinatorics` (merged `collections` + `domains`,
-[combinatorics-layering-and-plausible.md](Speculative-Combinatorics-Layering-and-Plausible))
-is one package with a subpath per area: `./collections`, `./domains`.
+| Layer | Meaning | Reads as |
+| --- | --- | --- |
+| `infra` | plumbing under everything: the engine accessors, compute-engine patches, the record format, the manifest, the Plausible generators | the catalogue's machinery |
+| `base` | what every extension builds on: `structures`, `evaluation`, and `boxes` (the box heads) | shared plumbing; `boxes` is notatio, because `structures` builds on it |
+| `extension` | a symbol package, extending base or other extensions | an enumeratio library |
+| `presentation` | writing and showing; may import any library, and is never one's parent | notatio |
+| `tooling` | tests, oracles and data; imports anything, and nothing ships importing it | the catalogue's machinery |
 
-```mermaid
-flowchart BT
-  hypercomplex & diagram & groupalgebra & hecke & hopf & incidence & quiver --> structures
-  geometric --> hypercomplex
-  braid --> diagram
-  modular --> structures & residues
-  numerals --> residues
-  number-theory --> numerals & residues
-  adeles --> number-theory & numerals & residues
-  combinatorics --> residues
-  analytic & number-theory --> fce[ce-patches]
-```
-
-Everything else, with the symbol packages as one box:
-
-```mermaid
-flowchart BT
-  sym[symbol packages] --> fce[ce-patches] & manifest
-  sym -- combinatorics/collections --> formats
-  formats --> wolfram & raster & boxes
-  boxes --> manifest
-  manifest -.-> entry
-  oracle --> wolfram
-  bench --> oracle & entry
-  notatio --> formats & manifest & sym
-  cli --> notatio & formats & raster & sym
-  components --> notatio & cli & formats & wolfram & sym
-  web --> components & sym
-  reference -.-> sym & entry & oracle & plausible
-  census -.-> sym & reference
-```
+`ce-patches` is infra and compute-engine-bound: heads and fixes compute-engine would take,
+carried until it ships them.
 
 ## 3. The packages
 
-Side: **e** = enumeratio (meaning: declaring and evaluating, and checking that evaluation);
-**n** = notatio (writing and showing); **—** = repo tooling, neither.
+### Infra and base
 
-### Foundation
+| Package | Purpose |
+| --- | --- |
+| `engine` | Plumbing over compute-engine: checked accessors for `BoxedExpression`s (operands, integers, strings) instead of casts. |
+| `entry` | The shape of a reference entry and its implementations block. A leaf, so head owners can type entries. |
+| `plausible` | Seeded, size-aware generators for the Plausible property sampler. A leaf. |
+| `ce-patches` | Heads and fixes compute-engine would plausibly take, applied as patches until it ships them (its [README](https://github.com/enumeratio/notatio/blob/main/packages/ce-patches/README.md)). |
+| `manifest` | Every head's metadata (packages, overloads and types, parameters, summary), built from the records ([[Manifest]]). |
+| `structures` | Structure as compute-engine protocols (orders, lattices, algebras, after Mathlib) and the generic heads over it ([[Structures]]). |
+| `boxes` | Wolfram-style `*Box` presentation primitives, `makeBoxes`, and their MathML, LaTeX and text serialisers ([[Boxes]]). |
+| `evaluation` | Controlling evaluation: cancellation, `TimeConstrained`, `MemoryConstrained`, isolated evaluators (`packages/symbols/evaluation/`). |
 
-| Package              | Purpose                                                                                                                                           | Side | Depends on   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------ |
-| `boxed`              | Checked accessors for compute-engine `BoxedExpression`s (operands, integers, strings) instead of casts.                                           | e    | —            |
-| `entry`              | The shape of a reference entry and its implementations block. A leaf, so head owners can type entries.                                            | e    | —            |
-| `plausible`          | Seeded, size-aware generators for the Plausible property sampler. A leaf.                                                                         | e    | —            |
-| `wolfram`            | MathJSON → Wolfram Language transpiler, a compute-engine compile target, used to cross-check.                                                     | e    | —            |
-| `raster`             | SVG → PNG via resvg, no DOM (Wolfram's `Rasterize`) for Node.                                                                                     | n    | —            |
-| `ce-patches`         | Heads and fixes compute-engine would plausibly take, applied as patches until it ships them (its [README](https://github.com/enumeratio/enumeratio/blob/main/packages/ce-patches/README.md)).                    | e    | —            |
-| `manifest`           | Every head's metadata (packages, overloads and types, parameters, summary), built from the records. ([manifest.md](Manifest))                | e    | dev: `entry` |
-| `structures`         | Structure as compute-engine protocols (orders, floors, algebras, after Mathlib) and the generic heads over it. ([structures.md](Structures)) | e    | `boxed`      |
+### Symbol packages (extension layer)
 
-### Symbol packages
+| Package | Group | Purpose |
+| --- | --- | --- |
+| `residues` | arithmetic | ℤ/m: residues, CRT, factoring, roots, discrete logs. |
+| `numerals` | arithmetic | Numeral systems: `IntegerDigits`/`FromDigits` over radix, mixed-radix, factoradic, Zeckendorf, and the rest. |
+| `complex-numerals` | arithmetic | Numbers written in a complex base over the Gaussian and Eisenstein integers. |
+| `number-theory` | arithmetic | Past ℤ/m: Gaussian integers, rational reconstruction, Hermite normal form, valuations. |
+| `adeles` | arithmetic | Profinite numbers, adèles and idèles over ℚ. |
+| `analytic` | analysis | Special functions: Hurwitz zeta and friends. |
+| `combinatorics` | combinatorics | Collections and carriers by area, with subpath exports `./collections`, `./findstat`, `./collections/sampleable`, `./notation`. |
+| `statistics` | combinatorics | Probability distributions and random processes, defined in Epsil. |
+| `polytope` | combinatorics | Polytopes as face posets. |
+| `hypercomplex` | algebras | Multicomplex, split, dual and Clifford units as subscripted symbols. |
+| `geometric` | algebras | Geometric algebra over `hypercomplex`: grades, products, contractions, duals. |
+| `diagram` | algebras | Partition algebra and its subalgebras (Brauer, Temperley–Lieb, Motzkin, rook). |
+| `groupalgebra` | algebras | Cyclic, dihedral and product groups; their group algebras. |
+| `hecke` | algebras | Iwahori–Hecke algebra over ℤ[q]. |
+| `hopf` | algebras | NSym and QSym with product, coproduct, antipode. |
+| `incidence` | algebras | Finite posets, zeta and Möbius functions. |
+| `quiver` | algebras | Quivers, paths, the path algebra kQ. |
+| `braid` | groups | Braid groups, Burau, Alexander polynomials, torus knots. |
+| `modular` | groups | PSL(2,ℤ): S/T and L/R words, continued fractions, Stern–Brocot. |
 
-| Package         | Group         | Purpose                                                                                                                                                                                                                 | Depends on                                   |
-| --------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `residues`      | arithmetic    | ℤ/m: residues, CRT, factoring, roots, discrete logs, `IntegerMod`.                                                                                                                                                      | —                                            |
-| `numerals`      | arithmetic    | Numeral systems: `IntegerDigits`/`FromDigits` over radix, mixed-radix, factoradic, Zeckendorf, …                                                                                                                        | `residues`                                   |
-| `number-theory` | arithmetic    | Past ℤ/m: Gaussian integers, rational reconstruction, Hermite normal form, valuations.                                                                                                                                  | `residues`, `numerals`, `ce-patches`         |
-| `adeles`        | arithmetic    | Profinite numbers, adèles and idèles over ℚ (port of Hertogh's Sage `adeles`).                                                                                                                                          | `residues`, `numerals`, `number-theory`      |
-| `analytic`      | analysis      | Special functions: Hurwitz zeta and friends.                                                                                                                                                                            | `ce-patches`                                 |
-| `combinatorics` | combinatorics | Collections and their carriers by area: lazy indexed collections (`Combinations`, `Subsets`, `Tuples`, …), the combinatorial carriers, and a `domains/` area left with the maps and their laws. | `residues`, `formats`, `structures`          |
-| `statistics`    | combinatorics | Combinatorial statistics and maps, defined in Epsil over their carriers.                                                                                                                                                | —                                            |
-| `polytope`      | combinatorics | Polytopes as face posets, with a projection into scene space.                                                                                                                                                           | —                                            |
-| `hypercomplex`  | algebras      | Multicomplex, split, dual and Clifford units as subscripted symbols.                                                                                                                                                    | `structures`                                 |
-| `geometric`     | algebras      | Geometric algebra over `hypercomplex`: grades, outer/regressive products, contractions, duals.                                                                                                                          | `hypercomplex`                               |
-| `diagram`       | algebras      | Partition algebra and its subalgebras (Brauer, Temperley–Lieb, Motzkin, rook).                                                                                                                                          | `structures`                                 |
-| `groupalgebra`  | algebras      | Cyclic, dihedral and product groups; their group algebras, classes, centres.                                                                                                                                            | `structures`                                 |
-| `hecke`         | algebras      | Iwahori–Hecke algebra over ℤ[q].                                                                                                                                                                                        | `structures`                                 |
-| `hopf`          | algebras      | NSym and QSym with product, coproduct, antipode.                                                                                                                                                                        | `structures`                                 |
-| `incidence`     | algebras      | Finite posets, zeta and Möbius functions, Möbius inversion.                                                                                                                                                             | `structures`                                 |
-| `quiver`        | algebras      | Quivers, paths, the path algebra kQ.                                                                                                                                                                                    | `structures`                                 |
-| `braid`         | groups        | Braid groups, Burau, Alexander polynomials, torus knots, Lorenz braids.                                                                                                                                                 | `algebra`, `diagram`                         |
-| `modular`       | groups        | PSL(2,ℤ): S/T and L/R words, continued fractions, Stern–Brocot, Rademacher symbol.                                                                                                                                      | `algebra`, `residues`                        |
-| `evaluation`    | evaluation    | Controlling evaluation: cancellation, `TimeConstrained`, `MemoryConstrained`, isolated evaluators.                                                                                                                      | —                                            |
+### Presentation (notatio)
 
-All are enumeratio. `combinatorics` (its `collections` area) → `formats` is the one edge
-from a symbol package into the interface side.
-
-### Carrier ownership
-
-A carrier is declared by the package that owns it, through `@enumeratio/structures`' carrier
-machinery ([[Structures]] § Carriers). Since [#417](https://github.com/enumeratio/enumeratio/pull/417):
-
-| Package         | Carriers                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `combinatorics` | the combinatorial carriers, by area; FindStat's `FindStatHit` and `DistributionMatchHit` in its `findstat/` area                      |
-| `number-theory` | the Gaussian carriers, `Factorization`/`IntegerFactorization`, `PythagoreanTriple`, `GoldbachPartition`, `CollatzTrajectory`, `ContinuedFraction`, `EgyptianFraction` |
-| `residues`      | `ModularResidue`                                                                                                                      |
-| `numerals`      | `Fraction`, `FractionalNumber`, `RationalNumber`                                                                                      |
-| `hypercomplex`  | `Multicomplex`                                                                                                                        |
-| `frontend`      | `GlyphKind`, for now                                                                                                                  |
-
-- `ContinuedFraction` sits in `number-theory`, not `numerals`, because its constructor
-  overload has to follow `modular`'s widening, and `number-theory` runs after `modular` in
-  every host.
-- `GlyphKind` isn't wired into the reference engine, since that would make a
-  reference ↔ frontend cycle. The roadmap's "Collections as pure data" replaces it.
-- `declareCarriers` declares each carrier's plural too. Only `combinatorics` splits that
-  step out, so a plural can't collide with a collection of the same name (see [[Structures]] §
-  Carriers).
+| Package | Purpose |
+| --- | --- |
+| `formats` | Wolfram-style format registry: `Import`/`Export` over MathJSON, Wolfram, TeX, code, images. Declares the graphics heads. |
+| `wolfram` | MathJSON to Wolfram Language transpiler, a compute-engine compile target, used to cross-check. |
+| `raster` | SVG to PNG via resvg, no DOM (Wolfram's `Rasterize`) for Node. |
+| `frontend` | The base of the interface: the symbol-to-component map and its lowering, the vdom, the control contract, pure SVG renderers. No UI framework of its own. |
+| `components` | The custom elements, built with Lit: everything that draws or controls, the notebook, the worksheet, the editors. |
+| `cli` | The REPL and one-shot evaluator, with terminal show mode. |
 
 ### Tooling
 
-| Package      | Purpose                                                                                                                                   | Side | Depends on                                                                     |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------ |
-| `reference`  | Loads every head's records (`referenceData`) and runs every example against the full engine; home of compute-engine's own heads' entries. | e    | dev: the symbol packages, `entry`, `oracle`, `plausible`, `wolfram`, `catalog` |
-| `oracle`     | Cross-checks the reference against external systems: mappings, emitters, batch runners, accepted values.                                  | e    | `wolfram`                                                                      |
-| `bench`      | Cross-system benchmarks: cases as data, scripts emitted per system through the oracle.                                                    | e    | `oracle`, `entry`                                                              |
-| `catalog`    | The catalogue as resolvable resources: lazy context namespaces, a search path, the promotion ladder.                                      | e    | —                                                                              |
-| `census`     | Every package in one engine: what we declare, what collides, what Wolfram has that we don't.                                              | e    | dev: the symbol packages and most tooling                                      |
-| `utils`      | Repo-wide guard tests (e.g. no snapshots).                                                                                                | —    | —                                                                              |
-| `perf-tools` | Advisory perf drift for CI.                                                                                                               | —    | —                                                                              |
+| Package | Purpose |
+| --- | --- |
+| `reference` | Loads every head's records (`referenceData`) and runs every example against the full engine; home of compute-engine's own heads' entries. |
+| `oracle` | Cross-checks the reference against external systems: mappings, emitters, batch runners, accepted values. |
+| `bench` | Cross-system benchmarks: cases as data, scripts emitted per system through the oracle. |
+| `catalog` | The catalogue as resolvable resources: lazy context namespaces, a search path, the promotion ladder. |
+| `census` | Every package in one engine: what we declare, what collides, what Wolfram has that we don't. |
+| `config` | The formatter and linter settings every package checks against. |
+| `utils` | Repo-wide guard tests (no snapshots, no cycles) and small Node helpers the tooling shares. |
 
-### Interface
+## 4. The `extends` graph
 
-| Package      | Purpose                                                                                                                                                    | Side | Depends on                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------- |
-| `boxes`      | Wolfram-style `*Box` presentation primitives, `makeBoxes`, and their MathML / LaTeX / text serialisers ([boxes.md](Boxes)).                           | n    | `manifest`                                                                                    |
-| `formats`    | Wolfram-style format registry: `Import`/`Export` over MathJSON, Wolfram, TeX, code, images.                                                                | n    | `wolfram`, `raster`, `boxes`                                                                  |
-| `notatio`    | The base: symbol → component map and lowering, the vdom, the control contract, pure SVG renderers; `./vue` and `./react` glue. No UI framework of its own. | n    | `formats`, `manifest`, `analytic`, `polytope`                                                 |
-| `components` | The `<notatio-*>` custom elements, built with Lit: everything that draws or controls, the notebook, the editors.                                           | n    | `notatio`, `cli`, `formats`, `wolfram`, `analytic`, `polytope`, `combinatorics`, `evaluation` |
-| `cli`        | The REPL and one-shot evaluator, with terminal show mode.                                                                                                  | n    | `notatio`, `formats`, `raster`, `combinatorics`, `statistics`                                 |
-| `web`        | The docs site (VitePress): guide, reference, explore, playground.                                                                                          | n    | the interface and symbol packages                                                             |
+Edges are `enumeratio.extends`: a package imports only what it extends, plus infra.
+`statistics` and `polytope` extend nothing (`statistics` `requires` `combinatorics`).
 
-## 4. Dev-only edges and `vp run -r`
+```mermaid
+flowchart BT
+  boxes
+  structures --> boxes
+  formats --> boxes
+  frontend --> structures
+  residues --> structures
+  numerals --> residues
+  complex-numerals --> numerals
+  number-theory --> numerals
+  adeles --> number-theory
+  analytic --> structures
+  hypercomplex --> structures
+  geometric --> hypercomplex
+  diagram & groupalgebra & hecke & hopf & incidence & quiver --> structures
+  braid --> structures & diagram
+  modular --> structures & residues
+  combinatorics --> structures & residues & groupalgebra
+```
 
-`vp run -r <task>` orders packages by the `package.json` graph **including
-devDependencies**, and fails outright on a cycle, even when one side has no such task.
-There is no escape hatch: `ignoreWorkspaceCycles` was dropped from CI once the last cycle
-was broken, so a new cycle breaks every recursive run.
+## 5. Carriers
 
-The dev-only edges that matter:
+A carrier is declared by the package that owns it, through `@enumeratio/structures`' carrier
+machinery ([[Structures]] § Carriers); each package declares its own (`git grep declareCarriers`
+lists them).
 
-- `reference` and `census` devDepend on the symbol packages to aggregate them, so a symbol
-  package must never depend on either, not even for a type. Entry types come from `entry`;
-  anything that needs every entry at once lives in `reference`.
-- `statistics` devDepends on `combinatorics`, `entry` and `plausible` for its record and
-  sampling tests, plus `entry` and `plausible` on their own for `combinatorics`' record and
-  sampling tests. Merging `collections` and `domains` into `combinatorics` would otherwise
-  have folded prior non-cyclic edges into cycles (`combinatorics` ↔ `catalog`, `catalog` ↔
-  `combinatorics` ↔ `statistics`, and `combinatorics` ↔ `statistics` again through their
-  reference-entry generators each needing the other's `declare*`), so every reverse edge
-  moved to the side that already depends one-way: the catalog-dependent tests (a carrier
-  fallback check, a catalog-coverage drift check) moved into `catalog`'s own suite, and
-  combinatorics' domains-area map entries generator (needs `declareStatistics`) moved into
-  `statistics/scripts/` and `statistics/tests/` (`domains-entries.ts` and friends), writing
-  back into combinatorics' `reference/`. `combinatorics` now has no devDependency on
-  `catalog` or `statistics`; `catalog` and `statistics` each devDepend on `combinatorics`,
-  never the reverse — no cycle.
-- The algebra providers devDepend on `hypercomplex` for tests; several symbol packages
-  devDepend on `oracle` for their goldens.
-- `notatio` devDepends on `reference`, `oracle`, `entry`, `wolfram` and `braid` for its
-  form collection and tests.
+## 6. Dev-only edges and `vp run -r`
 
-Before adding a devDependency, check whether the target already (transitively) depends on
-you. If it does, move the shared piece into a leaf — the way `entry` and `plausible` were
-split out.
+`vp run -r <task>` orders packages by the `package.json` graph **including devDependencies**,
+and fails outright on a cycle, even when one side has no such task. A new cycle breaks every
+recursive run.
 
-## 5. Names that are easy to confuse
+- `reference` and `census` depend on the symbol packages to aggregate them, so a symbol package
+  must never depend on either, not even for a type. Entry types come from `entry`; anything that
+  needs every entry at once lives in `reference`.
+- `statistics` devDepends on `combinatorics`, `entry` and `plausible` for its record and sampling
+  tests; `combinatorics` has no devDependency on `catalog` or `statistics`, and the tests that
+  need both live on the `catalog` or `statistics` side.
+- `frontend` devDepends on `reference`, `oracle`, `entry` and `wolfram` for its form collection
+  and tests.
 
-- **`boxed` vs `boxes`.** `boxed` is plumbing for compute-engine's `BoxedExpression` — the
-  engine's word for a canonicalised expression object. It has nothing to do with
-  presentation. `boxes` is Wolfram-style `*Box` presentation primitives (`RowBox`,
-  `FractionBox`, …): notatio, the showing side.
-- **`notatio` vs `components`.** `notatio` is the framework-free base (vdom, lowering,
-  control contract, Vue and React glue as subpaths); `components` is the Lit elements
-  built on it. The Vue and React wrappers are not separate packages.
-- **`reference` vs `entry`.** `entry` is only the record shape, a leaf; `reference` is the
-  loaded data and the runner, and depends on everything.
+Before adding a devDependency, check whether the target already (transitively) depends on you.
+If it does, move the shared piece into a leaf, the way `entry` and `plausible` are leaves.
+
+## 7. Names that are easy to confuse
+
+- **`engine` vs `boxes`.** `engine` is plumbing for compute-engine's `BoxedExpression`, the
+  engine's word for a canonicalised expression object; it has nothing to do with presentation.
+  `boxes` is Wolfram-style `*Box` presentation primitives (`RowBox`, `FractionBox`).
+- **`frontend` vs `components`.** `frontend` is the framework-free base (vdom, lowering, control
+  contract); `components` is the Lit elements built on it. There are no Vue or React wrappers.
+- **`reference` vs `entry`.** `entry` is only the record shape, a leaf; `reference` is the loaded
+  data and the runner, and depends on everything.
 - **`catalog` vs `census` vs `reference`.** `catalog` resolves names at runtime (namespaces,
-  search path); `census` audits the whole namespace for collisions and gaps; `reference`
-  holds documentation and examples.
-- **`wolfram` vs `formats`.** `wolfram` transpiles MathJSON to Wolfram Language; `formats`
-  is the `Import`/`Export` registry that uses it as one format among several.
-- **`residues` / `numerals` / `number-theory`.** ℤ/m kernels live in `residues`, digit
-  systems in `numerals`, everything past ℤ/m in `number-theory`, in that dependency order.
-- **`combinatorics`' `domains` vs `collections` subpaths.** A domain is a carrier type
-  whose values know their domain; a collection is a lazy indexed enumeration of values.
-  One package, two areas, merged wholesale ahead of carving by area.
-- **`evaluation`** is evaluation control (deadlines, cancellation, isolation), not
-  estimation.
+  search path); `census` audits the whole namespace for collisions and gaps; `reference` holds
+  documentation and examples.
+- **`wolfram` vs `formats`.** `wolfram` transpiles MathJSON to Wolfram Language; `formats` is
+  the `Import`/`Export` registry that uses it as one format among several.
+- **`residues` / `numerals` / `number-theory`.** ℤ/m kernels live in `residues`, digit systems in
+  `numerals`, everything past ℤ/m in `number-theory`, in that dependency order.
+- **`evaluation`** is evaluation control (deadlines, cancellation, isolation), not estimation.
 - **`plausible`** is our property sampler (after Lean 4's Plausible), not web analytics.
 - **`ce-patches`** is ours, not a fork of compute-engine.

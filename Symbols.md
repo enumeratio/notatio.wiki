@@ -1,49 +1,34 @@
-# Design: which names are ours, and which are Wolfram's
+# Which names are ours, and which are Wolfram's
 
-Status: **landed**. The rule in §2 is enforced by `packages/census`; the backlog §4 produces
-is indexed from [roadmap.md](Roadmap).
+Status: **current**. The rule in §2 is enforced by `packages/census`; the backlog §4 produces
+is indexed from [[Roadmap]].
 
-Companion to [namespaces.md](Namespaces). That document asks which of our names should
-be heads at all. This one takes the heads we actually declare and asks a narrower question:
-**when a name is already Wolfram's, what do we do about it.**
-
-The answer turns out to be "usually nothing", and the interesting part is why.
+Companion to [[Namespaces]], which asks which of our names should be heads at all. This page
+takes the heads we declare and asks a narrower question: **when a name is already Wolfram's,
+what do we do about it.** The answer is usually nothing.
 
 ## 1. What we declare
 
-Measured, not estimated — diff the binding table of a bare `ComputeEngine` against one with
-every `declare*` installed:
+Diff the binding table of a bare `ComputeEngine` against one with every `declare*` installed
+and what we add is two kinds of entry: carrier _types_ (`permutation`, `dyck_path`) and heads.
 
-|                                                      |          |
-| ---------------------------------------------------- | -------: |
-| bare compute-engine                                  |      687 |
-| with every library of ours                           |    ~1150 |
-| **added by us**                                      | **~460** |
-| of which: carrier TYPES (`permutation`, `dyck_path`) |       86 |
-| **heads**                                            | **~375** |
+The lowercase entries are minted types, not functions. compute-engine keeps types and symbols
+in one table, and the three-name convention (`permutation` / `Permutation` / `Permutations`)
+in `packages/symbols/combinatorics/combinatorics/src/statistics/types.ts` keeps them apart. They
+are not namespace pressure. The heads divide as the packages do: carriers and their
+constructors, the statistics, the collection families, and one package per subject area.
 
-The 86 lowercase entries are minted types, not functions — compute-engine keeps types and
-symbols in one table, and the three-name convention in `domains/types.ts` is what keeps
-`permutation` / `Permutation` / `Permutations` apart. They are not namespace pressure.
-
-The rest divides as the packages do: carriers and their constructors, the statistics, the
-collection families, and one package per subject area (modular, braid, hopf, hecke, quiver,
-incidence, groupalgebra, hypercomplex, diagram, numerals, analytic).
-
-`packages/census` is where the whole-namespace questions live, because they are only
-answerable against a COMPLETE engine and no other package can depend on everything —
-`reference` is a dependency of `collections`, so it cannot depend back. Its
-`namespace.test.ts` holds the crudest rule down: declaring a library may add heads and
-nothing else. It exists because three libraries used to leak `x`, `y` and `q` into the
-session — boxing a probe expression declares the free symbols in it, and capturing a
-built-in's native definition means boxing a probe.
+`packages/census` is where the whole-namespace questions live, because they are only answerable
+against a complete engine and no package below it can depend on everything. Its
+`namespace.test.ts` holds the crudest rule down: declaring a library may add heads and nothing
+else. A library must not leak free symbols such as `x` into the session; boxing a probe
+expression declares the free symbols in it.
 
 ## 2. A shared name is an overload, not a clash
 
-About thirty of our heads are also Wolfram `System`` symbols. The first instinct is to read
-that as a collision to be renamed away. It is usually the opposite.
+Several of our heads are also Wolfram `System`` symbols. That is not a collision to rename away.
 
-A statistic is scoped to its carrier ([namespaces.md §2.2](Namespaces)), so `Area` on a
+A statistic is scoped to its carrier ([[Namespaces]]), so `Area` on a
 Dyck path and `Area[region]` are one name resolved by argument — which is what Wolfram does
 too, and what the reference already renders as an overload set. Renaming to `DyckPathArea`
 would buy nothing, cost the reader the one entry they look for, and contradict the whole
@@ -55,11 +40,10 @@ So the rule is:
 > A name Wolfram also uses is not a reason to rename. What is a reason is a name that
 > misdescribes its own result.
 
-`Cycles` was the one head that failed that test — it returned the _number_ of cycles, while
-its own siblings are spelled `TwoCycleCount`, and Wolfram's `Cycles` holds the
-decomposition itself. It is now `CycleCount`, recorded with the reason in
-`statistics/src/naming.ts`, which is also where the rule lives so the next rename has to
-argue against it.
+A count of cycles is `CycleCount`, not `Cycles`: its siblings are spelled `TwoCycleCount`, and
+Wolfram's `Cycles` holds the decomposition itself. The rule lives in
+`packages/symbols/combinatorics/combinatorics/src/statistics/naming.ts`, so the next rename has
+to argue against it.
 
 Two conventions we do **not** take from Wolfram, because compute-engine's come first:
 
@@ -85,14 +69,11 @@ So every head of ours that shares a Wolfram name is sorted into one of two lists
 Falling through by name is the third option and it is always wrong.
 `packages/census/tests/alignment.test.ts` is what says so — a head that collides and is in
 neither list fails the build. That test needs Wolfram's symbol table without a kernel, which
-is why `packages/wolfram/src/system-names.ts` commits all ~7700 of them.
+is why `packages/wolfram/src/system-names.ts` commits all of them.
 
-It works twice over. It caught nine analytic heads within a day of them landing — and the
-first version passed vacuously, because the engine it ran against was missing collections,
-domains and statistics, which is where most of the collisions are. Booting the complete
-engine also turned up `ContinuedFraction`: the carrier constructor had been declared
-straight over compute-engine's own, so `ContinuedFraction(355, 113)` had stopped working.
-The two are overloads now (`domains/src/declare.ts`), disjoint by argument type.
+The test must run against the complete engine, since most collisions are in collections,
+domains and statistics. A carrier constructor that shares a name with a compute-engine head
+(`ContinuedFraction`) is declared as an overload, disjoint by argument type, never over it.
 
 ## 4. Wolfram's examples as a backlog
 
@@ -106,14 +87,13 @@ every Wolfram symbol our head map claims, and records two things in
   already do internally and do not expose.
 - **`FRONTIER`** — every head those examples call that we cannot answer, ranked by how often
   Wolfram reaches for it. Heads we have under another spelling are excluded (`ArcTan` is our
-  `Arctan`), so every line is real work rather than a naming difference. What tops it:
-  `FullSimplify`, the whole `Function*` property family (`FunctionDomain`, `FunctionRange`,
-  `FunctionInjective`, …), `HarmonicNumber` — which the head map claims and the engine does
-  not actually evaluate — and the plotting heads.
+  `Arctan`), so every line is real work rather than a naming difference. What tops it is
+  `FullSimplify`, the `Function*` property family (`FunctionDomain`, `FunctionRange`, …) and
+  the plotting heads.
 
 The premise is that Wolfram's examples are a better feature backlog than our imagination:
 they are what the people who built the function thought worth showing, and there are enough
-of them to rank. [roadmap.md](Roadmap) is where that lands as work to pick up, next to
+of them to rank. [[Roadmap]] is where that lands as work to pick up, next to
 the statistics and maps frontiers, which are the same discipline at a smaller scale.
 
 The frontier ranks heads; it does not say what they should return. That lives with the
@@ -124,4 +104,11 @@ have, the same examples wait in `packages/reference/src/backlog.json`, with the 
 pages reached for it (`neededBy`); `tests/backlog.test.ts` holds them to the aspirational
 standard, and adding the head means moving its record into an entry file.
 
-Open questions moved to [[Speculative Symbols]].
+## 5. Numeral systems
+
+Numeral systems are named `…Numerals` (`FactorialNumerals`, `ZeckendorfNumerals`,
+`BalancedNumerals(3)`, `AdicNumerals(b)`, `PositionalNumerals(b)`), and a system is a value in
+the base slot of `IntegerDigits(n, system)`, not a head that does the extraction. The value
+built in a system is the singular (`AdicNumeral(b, x)`). "Radix" survives only where it is
+the standard name (`MixedRadixNumerals`). The heads are declared in
+`packages/symbols/arithmetic/numerals`.
