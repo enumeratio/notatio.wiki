@@ -1,13 +1,12 @@
 # Computation
 
-How enumeratio computes an expression, and what bounds it. A computation goes through up to
+How an expression is interpreted, evaluated and compiled, and what bounds it. compute-engine computes; we extend it head by head and bound it. A computation goes through up to
 three stages:
 
 - **Interpretation**: reading what the input means. Text (Epsil, or LaTeX) is parsed into
   MathJSON, then boxed and canonicalised by compute-engine. The result is an expression, not
   yet an answer.
-- **Evaluation**: pushing that expression down to compute-engine and our handlers and kernels
-  for a result. Either _symbolic_, which is exact (`Binomial(5, 2)` is `10`, `Zeta(2)` is
+- **Evaluation**: pushing that expression down to compute-engine's handlers and ours, and the kernels under them, for a result. Either _symbolic_, which is exact (`Binomial(5, 2)` is `10`, `Zeta(2)` is
   `Pi^2/6`, and a head with no closed form stays as written), or _numeric_, an approximation
   at a stated precision (`N(Zeta(3), 30)`).
 - **Compilation**: instead of evaluating, lowering the expression once to code (JavaScript,
@@ -20,8 +19,7 @@ text ──interpretation──▶ boxed expression ──evaluation──▶ re
 
 Symbolic results only come from evaluation. Numeric ones come from either: `N` is the general
 path, and compilation is the fast one for what it covers. This matches the code's own words:
-`.evaluate()` and `N` are both evaluation, and "evaluates to" is the symbolic result. Candidate
-Latin names for the stages live in `[[Branding|Archive-Branding]]`.
+`.evaluate()` and `N` are both evaluation, and "evaluates to" is the symbolic result.
 
 ## 1. Where the code is
 
@@ -34,7 +32,7 @@ compute-engine parses, evaluates and compiles. We extend it, head by head:
   into compute-engine itself.
 - **Kernels.** The arithmetic under the handlers: bigint number theory in `residues`,
   big-decimal kernels in `analytic` (`bigzeta.ts`, the Euler–Maclaurin sums, correctly rounded
-  `N(x, d)`), exact combinatorics in `collections`.
+  `N(x, d)`), exact combinatorics in `combinatorics`.
 - **Bounds.** `@enumeratio/evaluation` (§5): cancellation, deadlines, isolated evaluators,
   sessions and `VerificationTest`.
 
@@ -54,7 +52,7 @@ and leaving held heads alone. Nothing is computed yet.
 
 ## 3. Evaluation
 
-Pushing the boxed expression down to compute-engine and our handlers and kernels.
+Pushing the boxed expression down to compute-engine's handlers and ours.
 
 ### 3.1 Symbolic
 
@@ -142,7 +140,7 @@ A deadline only interrupts code that looks at it. compute-engine's loops do; our
 did not. `@enumeratio/engine` therefore carries a small cooperative checkpoint — a deadline stack
 set by `TimeConstrained` (and anyone else), and `checkpoint()` that throws when it has passed —
 and the long loops in `@enumeratio/residues` (Pollard–Brent rho, baby-step giant-step, root
-enumeration) call it. It lives in `boxed` so the kernels need no dependency on this package.
+enumeration) call it. It lives in `engine` so the kernels need no dependency on this package.
 
 ### 5.3 Isolation, for memory
 
@@ -159,34 +157,13 @@ setup })` runs one evaluation in a `worker_threads` Worker with `resourceLimits`
   best-effort memory only (browsers expose no per-worker cap, so this polls the page's own
   memory instead — see `probeMemoryBytes`).
 
-Both hosts evaluate through a worker pool (`createEvaluatorPool`): a worker that finished
-cleanly is reused; one killed for time or memory, or errored, is replaced. Node keys idle
-workers by memory limit, since `resourceLimits` are fixed at spawn. `evaluateIsolated` and
-`evaluateInWorker` use a default pool.
+Both hosts evaluate through a worker pool: a worker that finished cleanly is reused, and one killed for time or memory, or errored, is replaced.
 
-`timeMs` is tried cooperatively INSIDE the worker first (`ce.withTimeLimit` plus
-`@enumeratio/engine`'s `withDeadline`/`checkpoint()` — the same machinery `TimeConstrained`
-uses), so a call built from compute-engine's own loops or a `checkpoint()`-ing kernel answers
-`Aborted` as an ordinary value well before anything is killed: the worker is reused, and a
-session keeps its bindings (`reset: false`). Only a tight, uncooperative loop the deadline
-never reaches still needs the host's own hard kill, fired a short grace period later. That
-grace timer only starts once the worker itself reports `"started"` (engine/`setup` ready,
-about to run this call) — a cold spawn plus `@cortex-js/compute-engine` import never counts
-against `timeMs`. A worker that never reports `"started"` at all is caught by a separate,
-much larger spawn-timeout guard instead, folded into the same `Aborted`/`reset: true`
-outcome as an ordinary hard kill.
+`timeMs` is tried cooperatively inside the worker first (`ce.withTimeLimit` plus the `engine` checkpoint, as `TimeConstrained` does), so a call built from compute-engine's own loops or a checkpointing kernel answers `Aborted` as an ordinary value and the worker is reused. Only a tight, uncooperative loop needs the host's hard kill, fired after a short grace period that starts once the worker reports it is running, so engine start-up never counts against `timeMs`.
 
-A **session** (`openSession`) keeps one worker and one engine across calls, so `:=` bindings
-survive from one evaluation to the next. A hard-killed `timeMs` still terminates the worker;
-the bindings are gone and that call's result says `reset: true`. In the browser a session
-prefers a `SharedWorker` (tabs with the same `name` share it), falling back to a dedicated
-`Worker`. A `SharedWorker` call that needs the hard kill can't safely terminate a context
-other tabs may depend on, so instead THIS tab's handle to it is poisoned (dropped) and
-replaced with a private dedicated worker running the same `setup` — that call still reports
-`reset: true`, but the shared session and its other tabs are untouched.
+A **session** (`openSession`) keeps one worker and one engine across calls, so `:=` bindings survive from one evaluation to the next; a hard kill drops them and that call's result says `reset: true`. In the browser a session prefers a `SharedWorker` shared by tabs; a call that needs the hard kill drops only this tab's handle and continues on a private worker, so other tabs keep the shared session.
 
-Lessons carried from the archived async-engines design: `AbortSignal` from day one, and
-`terminate()` is the only cancel that always works against a tight loop.
+The package's README (`packages/symbols/evaluation/evaluation/README.md`) describes the entry points and the worker plumbing.
 
 ### 5.4 Verification
 
@@ -199,44 +176,24 @@ Reference examples are, in effect, verification tests; they may be expressed thi
 
 ### 5.5 Running our own test suites under evaluation
 
-`runCases(cases, { setup, timeMs, memoryBytes, concurrency, pool? })` (`@enumeratio/evaluation/node`)
-batch-evaluates independent `{ id, input }` cases (MathJSON), each on a pooled worker (§5.3's
-pool and worker.ts) under its own time/memory cap — a per-case `timeMs`/`memoryBytes`
-overrides the batch default. Each result is `{ id, outcome: "Evaluated" | "Aborted" |
-"Error", value?, ms, reason? }`: `"Evaluated"` covers a worker that answered at all,
-including a cooperative deadline's own `"Aborted"` VALUE (§5.2 — TimeConstrained returning
-`$Aborted` is a normal answer, not a failure); `"Aborted"` as an OUTCOME means the worker
-never answered — the host's hard kill or a crash (e.g. `ERR_WORKER_OUT_OF_MEMORY`); `"Error"`
-is a genuine exception from evaluation. Comparison against an expected value is left to the
-caller. Concurrency is the pool's own cap; results come back in `cases`' order regardless of
-completion order.
+`runCases` (`@enumeratio/evaluation/node`) batch-evaluates independent `{ id, input }` cases, each on a pooled worker under its own time and memory cap, and returns results in the cases' order. A result's outcome is `"Evaluated"` (the worker answered, including a cooperative `$Aborted` value, which is a normal answer), `"Aborted"` (the worker never answered: the hard kill or a crash) or `"Error"` (an exception from evaluation). Comparison with an expected value is the caller's.
 
-`packages/reference/tests/entries.test.ts` runs every documented example this way: one
-`runCases` batch up front (10s / 512MB per example, concurrency 3 — generous for a real
-example, tight enough that a runaway one fails fast as `"Aborted"` instead of hanging the
-suite or growing without bound), then one `vitest` `test` per example asserting the masked
-`toEqual` against the batched result, same as before. The `setup` module is
-`packages/reference/scripts/engines.ts`'s `configure(ce)`, which declares every library the
-reference engine declares EXCEPT `@enumeratio/evaluation` itself — the worker's own engine
-already has it (worker.ts), and redeclaring throws.
+`packages/reference/tests/entries.test.ts` runs every documented example this way, with a generous cap per example, so a runaway example fails fast as `"Aborted"` instead of hanging the suite. A worker keeps one configured engine for its lifetime and runs each call in its own scope, so no binding leaks from one call to the next; a killed worker is replaced.
 
-`worker.ts` keeps ONE configured `ComputeEngine` per `setup` URL for a worker's whole
-lifetime (declaring a whole library set on every single message, for every case, was the
-dominant cost of running many small cases through the pool) — only the declarations survive
-across calls. Each call still runs inside its own `ce.pushScope()`/`ce.popScope()` (mirroring
-`Transcript.run`), so a `:=` or other binding one call makes is gone before the next call on
-that same (reused) worker ever sees it. A worker that gets hard-killed is destroyed outright
-and replaced, so there's never a stale engine to worry about. Sessions are unaffected — they
-already keep one engine (and its bindings) on purpose.
+## Compiled Epsil and the hand kernels
+
+A family's Epsil definition is its meaning. A hand-written TypeScript kernel is only an optional `fast` path, answering while the fiber has at most `FAST_LIMIT` members; `tests/fast-kernels.test.ts` holds it to the definition, and a kernel that orders differently gets no `fast`. Compiled Epsil still trails the hand kernels by a large factor on the families that fold a state per element. Most of the gap is compute-engine's code generation (ranges built through `Array.from`, per-call scalar guards, a `let` compiled to a closure), not the state each step rebuilds; the rest is definitions of ours that do avoidable work and can be rewritten. Compiled code also answers only while a count is a safe integer. [[Epsil Kernel Performance|Archive-Epsil-Kernel-Performance]] has the measurements.
 
 ## 6. Benchmarking
 
 `[[Benchmarking]]` times these paths against the same questions in other systems. Today
 the benchmarks time evaluation, symbolic (exact cases) and numeric (machine and digit
 precision), with each case boxed once so that interpretation stays out of the timing.
-Compiled cases are the natural next addition: the same expression timed as a compiled
+Compiled cases are an addition not yet made: the same expression timed as a compiled
 function against `N`, and against the other systems' compiled paths (Julia, Rust), for the
 functions the plotters and portraits compile.
 
-Future work (`AbsoluteTiming`, `CheckAbort`, evaluation history) is in
-[[Speculative Evaluation]].
+## Open
+
+- `CheckAbort` and evaluation history (`In`/`Out`) where a notebook needs it are not built. (`AbsoluteTiming` is built, in `combinatorics`' control heads.)
+- A `SharedWorker` session that holds a notebook's engine across tabs is built for sessions; the one-shot browser evaluator is still one worker per call.

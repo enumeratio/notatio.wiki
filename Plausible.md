@@ -1,21 +1,17 @@
 # Plausible: property checks derived from what a space declares
 
-Status: **decided** (2026-09-25), being built in phases (§9).
+Status: **partly built**: the leaf package `@enumeratio/plausible` (`Gen`, seeding, size ramp, edge-biased draws), the capability-driven runner (`collections/scripts/plausible.ts`, run nightly by `plausible.yml`), the contract test and the carrier laws. Not yet: the ratchet is not empty (`collections/tests/plausible-undeclared.json` lists the undeclared families), so `declared` is not yet required. The rest of §9 is plan.
 
-Plausible is the property-based sampler over our value spaces. It was called quickcheck, and it
-is named after Lean 4's Plausible (formerly SlimCheck), whose typeclasses it lifts. It samples
+Plausible is the property-based sampler over our value spaces, named after Lean 4's Plausible (formerly SlimCheck), whose typeclasses it lifts. It is part of the catalogue's checking, beside the oracle lanes. It samples
 each space by **introspecting what the space declares**, and keeps no hand lists of families in
 the runner. A unit test refuses a collection that doesn't meet the contract.
 
 ## 1. Why
 
-The old runner decided how to sample a family from lists in the script
-(`FULL_ENUMERATION_FAMILIES`, `SMALL_PARAM_CAP`, `MAX_MATERIALIZED`). Those were facts about
-families, kept somewhere else, and they drifted. `BoxedPlanePartitions` was missing (#219). Its
-count is closed-form, but its unrank enumerates the whole box, and sampling `(7,7,7)` tried to
-build 3.9e16 elements.
-
-A census taken while designing this found worse drift:
+A runner that decides how to sample a family from hand lists in a script keeps facts about
+families somewhere else, and they drift. `BoxedPlanePartitions` has a closed-form count, but its
+unrank enumerates the whole box, and sampling `(7,7,7)` tries to build 3.9e16 elements. Hand
+lists also miss:
 
 - enumerative families that weren't on the list;
 - infinite and unknown-count families (every numeric set) that were skipped outright;
@@ -85,7 +81,7 @@ the hook for `RandomChoice` if CE takes a random handler.
 
 ### 3.2 Parameters
 
-These extend the catalogue's grades (`axis | param`, from enumeratio):
+These extend the catalogue's grades (`axis | param`, from the Postgres-era project):
 
 ```ts
 interface Param {
@@ -127,7 +123,7 @@ Feasibility:
 
 ### 3.4 Counts and positions
 
-We keep the archived enumeratio's vocabulary:
+We keep the Postgres-era project's vocabulary:
 
 | Notion               | Meaning                                                                      | Here                                                                  |
 | -------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -220,23 +216,16 @@ The vocabulary is `involution`, `idempotent`, `{inverse: g}`, and an always-on *
 FindStat work. A law is a `Testable` over the carrier, and its instance is the **Sum** of the
 instances of every family on that carrier.
 
-As built (`domains/src/laws.ts`, `domains/tests/laws.test.ts`):
+Built (`packages/symbols/combinatorics/combinatorics/src/laws.ts`, `packages/catalog/tests/domain-map-laws.test.ts`):
 
 - `checkLaws` is pure and CE-based. The laws test draws a family on the carrier, then an address
   from that family's derived instance, seeded per map.
 - A family's carrier is its declared one, falling back to the catalogue's while the ratchet
   exists.
-- A family increasingly yields its carrier's own typed value directly (`carrier` on the family
-  kernel, the type minted through `carrierTypes`) rather than a bare list — Permutation,
-  Composition, IntegerPartition, DyckPath, SetPartition and others so far. `collectionCarrierOf`'s
-  per-carrier wrap-at-use table (#389) is the migration bridge for families not yet converted,
-  the same way `registerProduct` is being retired elsewhere: it shrinks as families convert and
-  goes away once the last one does. A map with declared laws on a carrier still untyped and
-  without a wrap-table entry fails the test.
+- A family yields its carrier's own typed value directly (`carrier` on the family kernel) rather than a bare list, for the carriers converted so far; a map with declared laws on a carrier still untyped and without a wrap-table entry fails the test.
 - A guarded map that declines a subject (KrewerasComplement off the non-crossing permutations)
   counts as a decline, not a failure.
-- The laws take n = 0 too. They first turned up compute-engine's `Range(1, 0)`, which counts
-  down to `[1, 0]` (Wolfram's is empty), so the map bodies state their step.
+- The laws take n = 0 too, which is why map bodies state their `Range` step: compute-engine's `Range(1, 0)` counts down to `[1, 0]` (Wolfram's is empty).
 
 ## 5. The runner
 
@@ -280,30 +269,24 @@ Sage, Wolfram and the rest, at the edges of documented examples.
   `@enumeratio/plausible`.
 - **The oracle gains param specs.** A family call's params are resampled from its `Param` spec,
   so its hand list of structural heads shrinks to non-family heads.
-- **Findings from either become hidden examples** in the head's YAML.
+- **Findings from either become hidden examples** in the head's `examples.tsv`.
 
 ## 8. Deferred
 
-- A CE upstream issue for `random` and `indexOf` collection handlers, drafted for sign-off once
-  ours works.
+- A compute-engine issue for `random` and `indexOf` collection handlers, once ours works.
 - The chi-squared uniformity check, until direct samplers exist.
 - `equidistributed` laws.
 - Direct samplers (plane partitions, SSYT via RSK) and Boltzmann sampling.
 
-## 9. Phases
+## 9. What is built, and what is left
 
-1. Small fixes (replay seeds, `SmoothNumbers(k<2)`, `isFinite` from count). Landed #229.
-2. Rename: quickcheck becomes Plausible across scripts, workflows, actions, issue titles and
-   docs. Landed #233.
-3. Bigint count and rank, through `numberKernel`.
-4. `@enumeratio/plausible` (leaf) with `Gen` and seeding, plus the contract (optional fields),
-   the helpers self-declaring, and the guard with a ratchet.
-5. The capability-driven runner, with the lists deleted. Once it sampled the infinite families,
-   it found degenerate-parameter hangs (`KFreeIntegers(k<2)`, `KAlmostPrimes(0)`, odd-gap
-   `PrimePairs`) and the repeating sequences.
-6. Carrier laws on the permutation maps: typed, involutions, inverse pairs, idempotent
-   representatives.
-7. Families declare, file by file, and the ratchet shrinks.
-8. CE handlers honour cost (`At`/`RandomChoice` decline past the budget).
-9. The oracle uses param specs.
-10. Fields become required, and the ratchet goes.
+Built: small fixes to replay seeds and `isFinite`; bigint count and rank through `numberKernel`; the leaf package with `Gen` and seeding, the contract with self-declaring helpers, and the guard with a ratchet; the capability-driven runner with the hand lists deleted; carrier laws on the permutation maps; many families declared.
+
+Left, as a plan, in order:
+
+1. Families declare, file by file, until the ratchet is empty.
+2. CE handlers honour cost (`At` and `RandomChoice` decline past the budget).
+3. The oracle resamples from param specs (§7).
+4. Fields become required, and the ratchet goes.
+
+The runner's defaults are `points` 8, `maxSize` 7, `budget` 200 000, `retries` 10, a per-family time cap and a worker memory cap, each overridable by a `PLAUSIBLE_*` environment variable in `scripts/plausible.ts`.

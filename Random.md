@@ -1,6 +1,6 @@
-# Design: one `Random`
+# Random
 
-Status: **first slice landed**. compute-engine's own `Random` draws from one seeded stream per
+Status: **partly built**: one seeded stream and `Random` over collections, intervals and distributions. compute-engine's own `Random` draws from one seeded stream per
 engine (`@enumeratio/engine`'s `random.ts`) over finite collections, intervals and
 distributions, with a count or shape; `RandomInteger` and `RandomVariate` rewrite to it;
 `Permutations(n)` is a collection it can sample. Still their own heads: `RandomComplex`,
@@ -16,9 +16,9 @@ its type system can't say "a random element of this". Ours can. What varies is n
 but the domain, and the domain already knows how to be sampled:
 
 - **A finite collection samples itself.** Anything with a count and an unrank draws an index
-  uniformly and unranks it. That is exact, needs no registration, and already works:
+  uniformly and unranks it. That is exact and needs no registration:
   compute-engine's `Random` takes a `collection`, and `Random(Subsets(5))`,
-  `Random(DyckPaths(4))`, `Random(Range(1, 10))` answer today, typed as the element.
+  `Random(DyckPaths(4))`, `Random(Range(1, 10))` answer, typed as the element.
 - **Everything else says how.** A distribution samples by its own method; an unbounded family
   needs a size (or a distribution over sizes); a graph family draws by its model. Each
   implements a sampling protocol for its type (`declareProtocolImplementation`), so `Random`
@@ -44,7 +44,7 @@ it when the restriction is thin). One head carries the `random` effect; `SeedRan
 `RandomVariate(dist)` is `Random(dist)`, `RandomChoice(list, k)` and `RandomSample(list, k)`
 are `Random(list, k)` with and without replacement, `RandomPrime(n)` is
 `Random(Primes ∩ Range(2, n))`, `RandomGraph(n, m)` is `Random(Graphs(n, m))`. Each is a
-data alias that rewrites to `Random`, the way the numerals' old names do, so Epsil and the
+data alias that rewrites to `Random`, so Epsil and the
 Wolfram transpiler and oracle keep their spelling.
 
 ## What the manifest learns
@@ -58,20 +58,19 @@ shape (one verb, the capability on the type).
 
 - **One stream.** `seedRandom` / `uniform01` in `@enumeratio/engine`: `SeedRandom(n)` restarts
   it, and `Random`, `RandomInteger`, `RandomVariate`, `RandomGraph`, `RandomComplex` and the
-  process paths all draw from it -- two `mulberry32` streams (collections', statistics') were
-  one too many. `RandomInteger(a, b)` and `Random(Range(a, b))` are the same draw.
+  process paths all draw from it from a `mulberry32` stream. `RandomInteger(a, b)` and `Random(Range(a, b))` are the same draw.
 - **Samplers.** A finite collection is sampled by `count` and `at`, uniformly; past the
-  safe-integer range the engine has no count and `Random` declines rather than draw unevenly
-  (bigint indices are a follow-up). A package registers a sampler for its own domain
+  safe-integer range it draws a bigint rank and unranks it through the family's own `at`, and
+  declines rather than draw unevenly when the family has no bigint count or unrank. A package registers a sampler for its own domain
   (`registerSampler`) and adds its overload (`addRandomArm`): statistics does distributions.
   That registry is the sampling protocol in all but name; making it a compute-engine protocol,
-  recorded on each type's record, is the next step, and the same shape serves `Count`, `Rank`
+  recorded on each type's record, is the design above ([[Structures]], `Sampleable`), and the same shape serves `Count`, `Rank`
   and `Unrank`.
-- **`Permutations(n)`** was missing: compute-engine's `Permutations` takes a collection, so an
-  integer was a type error. It is now one more arm, `(integer<0..>) -> indexed_collection`,
+- **`Permutations(n)`**: compute-engine's `Permutations` takes a collection, so an integer is
+  one more arm, `(integer<0..>) -> indexed_collection`,
   meaning `SymmetricGroup(n)`.
 
-## Still to fold
+## Open
 
 `RandomGraph(n, m)` becomes `Random(Graphs(n, m))` once a graph family is a collection (or a
 sampled model); `RandomComplex` becomes `Random` over a complex region once there is one;

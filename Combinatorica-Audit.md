@@ -1,15 +1,17 @@
 # Combinatorica audit
 
-> **Reference audit** (2026-10-09), not a design. Combinatorica is the legacy Wolfram combinatorics package (Skiena and Pemmaraju); this maps its 456 names against enumeratio and core Wolfram, for gaps, head-naming ([[Statistics and Maps|Statistics-and-Maps]] §3.2) and oracle use.
+Status: **audit taken at one point** (2026-10-09), not a design and not kept current; the frontier lists in the repo are the live record ([[Roadmap]], "Where the work is listed").
 
-Audit of Wolfram 15's legacy `Combinatorica` package (456 public names, 41 also `System` names) against enumeratio main (2026-10-09). Nothing in the repo was edited. Spot checks ran in `wolframscript` 15.0.0 with `Needs["Combinatorica`"]`; our side was read from reference records, sources and `dist/` metadata only (no engine runs).
+Combinatorica is the legacy Wolfram combinatorics package (Skiena and Pemmaraju); this maps its 456 names against ours and core Wolfram, for gaps, head-naming ([[Statistics and Maps|Statistics-and-Maps]] §3.2) and oracle use.
+
+Audit of Wolfram 15's legacy `Combinatorica` package (456 public names, 41 also `System` names) against our main (2026-10-09). Nothing in the repo was edited. Spot checks ran in `wolframscript` 15.0.0 with `Needs["Combinatorica`"]`; our side was read from reference records, sources and `dist/` metadata only (no engine runs).
 
 ## 0. Headlines
 
 - Counts over 456 names: **a (we have it) 153** = 82 dedicated head, 64 derivable from our heads/families with no dedicated head (`a~`), 7 only in FindStat catalog data or a stub record (`a†`); **b (core Wolfram has it) 132** = 96 direct, 36 only indirectly (`b~`); **c (gap) 81**; **d (out of scope) 90** = 45 drawing, 2 I/O, 29 option/tag symbols, 14 plumbing for Combinatorica's own graph record and obsolete names.
 - **Combinatorica has no `Descents`, `Ascents` or `MajorIndex`.** `Names["Combinatorica`*Descent*"]`, `*Ascent*`, `*Major*` and `*Support*` are all empty. Its major index is called `Index`. The wiki's Speculative-Statistics-and-Maps §3.2/§4.3 and BL-202 both say Combinatorica documents `Descents[p]`; that is wrong. The only permutation statistics it names that we also have are `Inversions`, `Index` (= our `MajorIndex`), `Runs` (different meaning), `SignaturePermutation` (= our `Sign`) and `LongestIncreasingSubsequence` (different return type).
 - `Runs` is **not** a `System` name either (the BL-202 candidate list calls it a Wolfram collision, from memory). The real clash is with Combinatorica: its `Runs[p]` returns the list of increasing runs, ours returns their count.
-- Two of our docs are stale against code: `KSubsets` summary and `docs/ranking-and-unranking.md` still say colexicographic, while the code and the example row (`At(KSubsets(5,2), 3) = {1,4}`) are lexicographic since [#576](https://github.com/enumeratio/enumeratio/pull/576) ("Subsets by size, then lex"). Worth a one-line fix.
+- Two of our docs are stale against code: `KSubsets` summary and `docs/ranking-and-unranking.md` still say colexicographic, while the code and the example row (`At(KSubsets(5,2), 3) = {1,4}`) are lexicographic since [#576](https://github.com/enumeratio/notatio/pull/576) ("Subsets by size, then lex"). Worth a one-line fix.
 - Real conventions that bite (details in §4): `Permute` is the inverse of ours and core; ranks and unranks are 0-based with wraparound; `Compositions[n,k]` means weak compositions; `Partitions[n,k]` bounds the largest part (core and ours bound the number of parts); `StirlingFirst` is unsigned; `ToInversionVector` is indexed by value, not position; `SetPartitions` lists in a different order.
 - Oracle: yes as a narrow second system (~40 heads, about 1-2 days), not as a general one. See §5.
 
@@ -462,7 +464,7 @@ Sources used: declared names from every `dist/declares.json` (1,389 names), the 
 
 ## 2. Gaps worth implementing
 
-Ranked by usefulness to enumeratio (combinatorial math, evaluation, oracles). Only class c, plus the a† rows where FindStat already hands us a spec and sample data. "Backlog" is a grep of `.git/lanes/BACKLOG.md`, the wiki drafts (Roadmap, Legacy-Port) and the lane log.
+Ranked by usefulness to the catalogue (combinatorial math, evaluation, oracles). Only class c, plus the a† rows where FindStat already hands us a spec and sample data. "Backlog" is a grep of `.git/lanes/BACKLOG.md`, the wiki drafts (Roadmap, Legacy-Port) and the lane log.
 
 | # | Gap | Why | Overlap |
 |---|---|---|---|

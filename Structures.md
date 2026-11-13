@@ -1,13 +1,15 @@
-# Design: structures
+# Structures
 
-Status: **two slices landed**: orders and floors, then algebras (below). A head requires structure; a type provides it. `Min` works on anything
+Status: **partly built**: the order, floor and algebra protocols, the generic order and rounding heads, and the carrier machinery. `BoundedOrder`, `OrderedAdditiveCommutativeGroup`, `Sampleable` and the other rounding modes are not (see Open).
+
+A head requires structure; a type provides it. `Min` works on anything
 with a total order, `Floor` on anything whose order has ticks, `Basis` on anything that is a
 finite-dimensional algebra -- including a type a user declares in a notebook, as long as it
 says (and satisfies) what it is.
 
 ## The idea
 
-Today `Min`, `Round`, `Clamp` are compute-engine's numeric heads, widened to `any` so that
+`Min`, `Round`, `Clamp` are compute-engine's numeric heads, widened to `any` so that
 lists and our statistics' definitions get through ([[Manifest]], "What tightening
 taught us"). That says nothing about what they need. What they need is mathematical
 structure, and each needs a precise, small amount of it:
@@ -24,8 +26,8 @@ structure, and each needs a precise, small amount of it:
 | `Round` (half away from zero), `IntegerPart`, `FractionalPart` | + a zero                                                | truncation goes toward it                                                             |
 | `Round(x, a)`, `Floor(x, a)`                                   | ticks that are multiples of `a`                         | a scaling action on the ticks                                                         |
 | `Sign`, `Abs`                                                  | an ordered additive commutative group                   | a zero and a negation; `Abs(x) = Max(x, -x)`                                          |
-| `Basis`, `AlgebraDimension`, `Element`, the ordered product    | a finite-dimensional algebra                            | what the `algebra` package's providers answer today                                   |
-| `Random`                                                       | something sampleable                                    | what [[Random]]'s sampler registry answers today                                |
+| `Basis`, `AlgebraDimension`, `Element`, the ordered product    | a finite-dimensional algebra                            | what the algebras' types answer (second slice, below)                                   |
+| `Random`                                                       | something sampleable                                    | what [[Random]]'s sampler registry answers                                      |
 
 ### Ticks, precisely
 
@@ -47,7 +49,7 @@ in the table.
 
 ## The mechanism: compute-engine's protocols
 
-compute-engine already has what this needs (probed against 0.139):
+compute-engine already has what this needs:
 
 - `declareProtocol(name, { functions: { Compare: "(Self, Self) -> integer" } })` declares a
   protocol, and each member becomes a head that dispatches on its argument's type.
@@ -108,7 +110,7 @@ are its integers. `MidpointOrder` and `TickParity` extend that, for rounding wit
 arithmetic and for Wolfram's half-to-even ties. `Midpoint` itself is affine, not an order notion
 (Mathlib's `midpoint`, on an affine space where 2 is invertible), so it has a protocol of its own,
 `AffineMidpoint`, which numbers, complex numbers and lists conform to: lists componentwise, so
-vectors, matrices and `Point`s have midpoints as in Wolfram (#481). `Round` compares against the midpoint when there
+vectors, matrices and `Point`s have midpoints as in Wolfram (Wolfram's `Midpoint`). `Round` compares against the midpoint when there
 is one, and uses Mathlib's `round` otherwise.
 
 ## How heads use it
@@ -119,7 +121,7 @@ compute-engine's native path -- `real` conforms, and its implementation is the n
 arithmetic -- so nothing numeric gets slower; the generic path is what a non-number takes.
 
 That is also dispatch ([[Manifest]], "Overloads across packages") for these heads: no
-more `wrapOperator` chains where each package takes over `Min` for its own values. The package
+`wrapOperator` chains where each package takes over `Min` for its own values. The package
 declares its type's conformance; the head is written once.
 
 ## What the records say
@@ -142,13 +144,12 @@ promise we can keep, including for a type declared in a notebook.
 
 ## What moves
 
-- `@enumeratio/structures`, a new package: the protocols, their records, and the generic
-  heads' handlers.
-- `algebra` became the `FiniteDimensionalAlgebra` protocol, and is gone (second slice, below).
-- `Random`'s sampler registry (`@enumeratio/engine`'s `random.ts`) becomes `Sampleable`.
-- The `Min`/`Round`/`Clamp` widenings in collections go away, replaced by conformances.
+- `@enumeratio/structures` holds the protocols, their records and the generic heads' handlers.
+- The `FiniteDimensionalAlgebra` protocol carries what a provider registry would (second slice, below).
+- `Random`'s sampler registry (`@enumeratio/engine`'s `random.ts`) is to become `Sampleable`.
+- The `Min`/`Round`/`Clamp` widenings in `combinatorics` are to be replaced by conformances.
 
-## First slice
+## First slice: orders and ticks
 
 The order and tick families -- `Min`, `Max`, `Clamp`, `Floor`, `Ceil`, `Round` -- generic,
 over four kinds of type: `real` (native), strings (a linear order), the complex numbers (the
@@ -165,10 +166,9 @@ How it runs:
   TypeScript. When no member answers, the native handler has the call as before.
 - `Round` ties go to the even tick when the ticks have a parity, else up. Numbers keep
   compute-engine's half-away-from-zero; the other modes (and `Round(x, a)`) are still to come.
-- Collections' complex-rounding special case is gone: the complex numbers' `ProductOrder`
-  conformance covers it.
+- The complex numbers' `ProductOrder` conformance covers complex rounding.
 
-What it taught us:
+Limits found:
 
 - **`Self` binds to the first argument's exact type.** `Compare(5, 1/2)` is an
   `incompatible-type` error: `Self` becomes `integer`, and `1/2` isn't one. The generic heads
@@ -177,11 +177,9 @@ What it taught us:
 - **No "does T conform to P" query.** compute-engine dispatches, but doesn't expose whether a
   type conforms. We call the member and treat `protocol-implementation-missing` as no.
 
-`algebra` and `Sampleable` follow.
-
 ## Second slice: algebras
 
-`@enumeratio/algebra` was a provider registry. It is gone. Each algebra family mints the type
+Each algebra family mints the type
 its algebras' names carry and conforms it to `FiniteDimensionalAlgebra`:
 
 | type                  | names                                                                                   |
@@ -206,21 +204,18 @@ products, each declining what isn't its own, in `@enumeratio/structures`.
 
 ## Carriers
 
-Since [#417](https://github.com/enumeratio/enumeratio/pull/417), `@enumeratio/structures` owns the generic carrier machinery that
-`domains` used to hold:
+`@enumeratio/structures` owns the generic carrier machinery:
 
 - `declareCarriers(ce, carriers)` mints each carrier's nominal type and held constructor.
 - `declareCarrierPlurals` mints the plural type-space name (`Permutations`, `GaussianIntegers`).
 - `declareCarrierElement` wires `Element` over the carriers.
 - `attachConversion` adds a converter as an overload of the target carrier's constructor.
 - `contentsOf` reads a carrier value's contents.
-- The data type is `CarrierDeclaration`, renamed from `Domain`; a deprecated `Domain` alias
-  stays.
+- The data type is `CarrierDeclaration`.
 - Around those sit the extend, representation (`Render`/`ParseAs`), restriction and
   `Compose` pieces.
 
-Each owning package calls these with its own carrier data. Since [#420](https://github.com/enumeratio/enumeratio/pull/420),
-`declareCarriers` also declares the plurals and `Element` by default (opt out with
+Each owning package calls these with its own carrier data. `declareCarriers` also declares the plurals and `Element` by default (opt out with
 `{ plurals: false }`), and every engine declares the plurals, the reference engine
 included. Only `combinatorics` still declares them separately: a carrier's plural
 (`Permutations`) can collide with the collection family of the same name, which
@@ -233,3 +228,12 @@ This is the layer compute-engine's protocols were built to carry, and they have 
 yet. Once the order, tick and algebraic protocols have settled here and we're happy with them,
 they go to compute-engine as an issue: the hierarchy, refinement as a
 protocol feature, the `Self` widening and a conformance query. Nothing is proposed until then.
+
+## Open
+
+- **`Sampleable`**, the `BoundedOrder` and `OrderedAdditiveCommutativeGroup` protocols, and the rounding modes beyond ties-to-even and up (and `Round(x, a)`) are designed above and not built.
+- **Should a restriction ever get its own type?** For the carriers' restrictions the answer so far is no, but a head that must accept only derangements has no way to say so. It is the same gap as Epsil's missing set-builder.
+- **What is `Permutation` if both of its representations are carriers?** Either a union alias or a name used in prose and absent from the type system; worth deciding before it is written down.
+- **Where do carriers live in the namespace?** They are few and stable, so they are declared globally; a curated subset may deserve the global table while the rest are namespaced ([[Namespaces]]).
+- **How does this meet Epsil's types?** Epsil carries the nominal and structural distinction in some depth; this design should be checked against it before the carrier machinery grows further.
+- **Maps over carriers.** Typed maps are built ([[Statistics and Maps|Statistics-and-Maps]]); composed maps apply their steps through declared heads, so every intermediate value is a constructed carrier.

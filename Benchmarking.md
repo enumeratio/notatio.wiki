@@ -1,8 +1,8 @@
-# Design: benchmarking and profiling
+# Benchmarking and profiling
 
-Status: **proposed** (2026-09-25), for sign-off before the bulk of §10 runs.
+Status: **partly built**: `packages/bench` (catalogue, generators, runner, gate, reports), the nightly `bench.yml`, the weekly tail steps in `nightly.yml`, the `bench-data` branch, the viewer and profiling are built. Still proposal: moving the catalogue into the reference records as `role: bench` examples (§3), and the catalogue's growth (Appendix A).
 
-We want to know how fast enumeratio is, whether it is getting slower, and how it compares with
+We want to know how fast evaluation is, whether it is getting slower, and how it compares with
 the systems we already check ourselves against. The oracle lanes compare _answers_. This adds
 _timings_ for the same questions, asked the same way, with no translation cost in the numbers.
 
@@ -10,7 +10,7 @@ _timings_ for the same questions, asked the same way, with no translation cost i
 
 **In the repo**
 
-- **`tools/perf` + `perf.yml`** (#167, on the roadmap since #75). Each night it runs every
+- **`tools/perf` + `perf.yml`** Each night it runs every
   package's vitest suite one at a time and records per-test and per-file durations in
   `history.json` on the orphan `perf-data` branch (last 60 runs). It flags drift against the
   trailing median: at least 5 prior runs, and both ≥1.5× and ≥200 ms. It cpu-profiles the
@@ -30,9 +30,7 @@ _timings_ for the same questions, asked the same way, with no translation cost i
   same samples.
 - **The CI shape.** `nightly.yml` runs one job per ecosystem, each on its own runner: Python,
   Julia and Rust daily; Oscar, Mathlib, Sage (Docker) and Wolfram (license) weekly on their
-  own days. `plausible.yml` and `perf.yml` follow at 04:41 and 04:51 UTC.
-- #87 was a perf fix to statistics (read cycles and arc pairs once, shard the suites), with no
-  tooling.
+  own days. `plausible.yml` and `perf.yml` follow.
 
 **Prior art worth taking from**
 
@@ -81,8 +79,8 @@ A reference example is small by design: `Mod(17, 5)` takes microseconds and woul
 only harness overhead. So benchmarks need their own sizes, but they should share the reference
 examples' identity scheme and, where it fits, the examples themselves.
 
-**Proposal:** a benchmark is an example with `role: bench`, in the head's own
-`<package>/reference/<Head>.yaml`. The page skips it, like `role: test`. The global name is
+**Proposal:** a benchmark is an example with `role: bench`, a row in the head's own
+`<package>/reference/<Head>/examples.tsv`. The page skips it, like `role: test`. The global name is
 `<Head>/<id>`, as for any example (`Factorial/factorial-10-to-the-5`). What that buys:
 
 - one id space and one deep-link scheme (`/reference/symbol/<Head>#example/<id>` opens it in
@@ -96,10 +94,7 @@ A demo or test example can also be timed as it stands by listing its id (§3.3).
 the cases where the example already is the right size (`Sin(24^40)`, `HurwitzZeta` grid
 points).
 
-Until the migration's step 5 lands (M-4 owns `packages/reference/src/**` and the loader), the
-first PRs keep the catalogue in `packages/bench/catalogue/*.yaml`, in exactly the example shape
-plus the bench fields. A codemod then moves each case into its head's YAML. **This is the
-first sign-off question (§11).**
+The catalogue is in `packages/bench/catalogue/*.yaml` (by area, with `pinned.json` for the sampled answers), in the example shape plus the bench fields; it is built and is the home until a codemod moves each case into its head's `examples.tsv`. **That move is the open question (§11).**
 
 ### The benchmark record
 
@@ -129,8 +124,7 @@ first sign-off question (§11).**
 The reducer is part of the timed region in every system alike, and it should be negligible
 next to the work. A guard case checks this. `Mod[…, p]` with a word-sized prime is the default
 reducer, because `MAPPINGS` already covers it everywhere. `IntegerLength`, `Total`/`Sum`,
-`Numerator` and `Re`/`Im` have no rows yet. Plan step 3 adds them, with the oracle owners'
-agreement.
+`Numerator` and `Re`/`Im` have no rows yet. They are added with the oracle owners' agreement.
 
 ### Sampled inputs
 
@@ -153,8 +147,7 @@ agreement.
 - Arguments sit a seeded distance below a round size, `10^5 − n` with `n` drawn, rather than at
   it. A fixed case stays fixed only when it is a published problem (the Arb paper's Li₃(½)) or
   a known trap (`Sin[24^40]`).
-- The drawing uses mulberry32, the same generator both Plausible scripts use. It moves into
-  `@enumeratio/plausible` ([[Plausible]] §3.1) rather than being copied a third time. Draws happen at **generation
+- The drawing uses mulberry32, the generator [[Plausible]] uses. Draws happen at **generation
   time**, and the literal inputs are written into every native script, so no PRNG runs in the
   timed region and no two languages' PRNGs have to agree.
 - A sampled case's answer is pinned in `catalogue/pinned.json` by `scripts/pin.ts`, which asks
@@ -186,16 +179,13 @@ Pinned-seed benchmarks are the trend line. Date-seeded ones are exploration.
 
 ## 4. Generators: native scripts, ahead of time
 
-`packages/bench` (new, tooling, sitting beside `oracle`) has one generator per system. It
+`packages/bench` (tooling, beside `oracle`) has one generator per system. It
 reads the catalogue, emits each case through `@enumeratio/oracle`'s `emit`, and writes one
 self-contained script per system into `packages/bench/generated/`: `bench.wl`, `bench.py`
 (mpmath/sympy), `bench.sage.py`, `bench.jl`, `src/bin/bench.rs` in the oracle's crate,
 `bench.oscar.jl`, and `bench.ts` for our own side.
 
-The generated scripts are **committed**, like the oracle's goldens. A mappings or catalogue
-change then shows up as a script diff in its PR. The run needs no Node on the kernel side,
-and anyone can rerun a script by hand (`wolframscript -file bench.wl`). A test checks that
-regeneration is a no-op.
+The generated scripts are built from the catalogue (`generated/<system>/`, gitignored), never committed; only Rust's `Cargo.lock` is. The run needs no Node on the kernel side, and anyone can regenerate a script and rerun it by hand.
 
 ### 4.1 The plan
 
@@ -220,8 +210,8 @@ to it:
 | TypeScript    | `ce.box(json)` once, time `boxed.evaluate()` (`.N()` for numeric precision) | `process.hrtime.bigint()` | engine configured once from `engines.ts`'s `configure`; boxing and canonicalisation are outside the timed region, like parsing is for the others      |
 
 Boxing outside the timed region is our equivalent of the others' parse and compile step.
-compute-engine doesn't cache the result of a repeated `evaluate()` on one boxed expression. I
-checked this: `Factorial(20000)` takes about 30 ms on every repeat. A case where that breaks
+compute-engine doesn't cache the result of a repeated `evaluate()` on one boxed expression. This was
+checked: `Factorial(20000)` takes about 30 ms on every repeat. A case where that breaks
 (a head that memoises in module state) is a cache question, covered in §4.3.
 
 Constant folding is real, not hypothetical. On a `gcd` case, Julia timed about 117 ns per
@@ -260,7 +250,7 @@ takes part:
 Which precision each mapping computes at is a new per-system column in the generator's own
 table, not in `MAPPINGS`, because that table is shared with the oracle scans and owned there.
 
-Two traps showed up in the first runs. `N[f[3.5], 30]` is machine precision in Wolfram,
+Two traps: `N[f[3.5], 30]` is machine precision in Wolfram,
 because the input is, so the generator marks decimal inputs with the target precision
 (``3.5`30``); a 17-digit double literal is marked machine precision (`` x` ``) instead, or
 Wolfram computes it as an arbitrary-precision number. And the inputs to a digit-precision case
@@ -275,8 +265,7 @@ arithmetic to the case's digits (less two). Never through a double, since at 30 
 double would pass an answer that is right to only 16. A disagreeing or erroring system is
 recorded as `wrong` or `error` for that case, and it is **not** in the intersection for it.
 
-The gate earns its place straight away: compute-engine's `PolyLog(3, 1/2)` at 30 digits returns
-a double, and shows up as `wrong` rather than as a suspiciously fast time. The oracle's shared
+The gate catches an answer that is only double precision: it shows up as `wrong` rather than as a suspiciously fast time. The oracle's shared
 Python printer also rounds an mpf to a double, so the harness prints digit-precision mpmath
 answers with `nstr` instead.
 
@@ -302,8 +291,7 @@ system.
    by system. Noise that lasts a few seconds then lands on every system alike, instead of all
    landing on one of them. The price is that every kernel stays resident for the whole run:
    Julia and Oscar take several GB between them. So only CI interleaves (its runner is the
-   job's alone); a local run goes one system at a time. The first all-systems local run pushed
-   the shared dev machine 18 GB into swap.
+   job's alone); a local run goes one system at a time.
 
 **The headline statistic is the median.** Min is reported too. Wolfram's own `RepeatedTiming`
 and pyperf both lean central rather than toward the minimum, and on a shared runner the median
@@ -312,9 +300,8 @@ median ratios over the intersection, with each benchmark's ratio in the table be
 
 ## 6. Where and when it runs
 
-The brief suggests the tail of the nightly and weekly oracle runs, while the kernels are
-installed and the caches are warm. I checked this against the research, and it only half
-holds:
+Running at the tail of the nightly and weekly oracle runs, while the kernels are
+installed and the caches are warm, only half holds:
 
 - **Comparing across jobs is not apples to apples.** Each `nightly.yml` lane is its own job on
   its own runner. Python's timings from one VM compared with Julia's from another mix
@@ -324,7 +311,7 @@ holds:
 - **Within one job, a tail step is fine.** Piggybacking is acceptable for a same-job, relative
   comparison. It isn't for absolute trends.
 
-**Recommendation: one dedicated `bench.yml` job, shaped to reuse what the oracle lanes cache.**
+**One dedicated `bench.yml` job, shaped to reuse what the oracle lanes cache.**
 
 - **Nightly (05:10 UTC, after `perf.yml`):** one runner installs the three light ecosystems
   from the same caches the oracle lanes use (pip cache, `julia-actions/cache`, the cargo
@@ -364,7 +351,7 @@ separate from `perf-data`, so neither workflow's history shape constrains the ot
 ```
 bench-data:
   index.json                          # [{ run, date, sha, trigger, systems: [..], machine }]
-  runs/2026-09-26T05-10Z-d764ab0/
+  runs/<run id>/
     plan.json                         # support matrix + generator version
     ts.json  mpmath.json  sympy.json  julia.json  rust.json
 ```
@@ -372,7 +359,7 @@ bench-data:
 ```jsonc
 {
   "schema": 1,
-  "run": { "id": "2026-09-26T05-10Z-d764ab0", "sha": "d764ab0…", "date": "…",
+  "run": { "id": "<run id>", "sha": "<sha>", "date": "…",
            "trigger": "nightly", "job": "bench", "url": "https://github.com/…/runs/…" },
   "system": { "name": "julia", "version": "1.11.2", "packages": { "Nemo": "0.47.1" },
               "caches": "uncleared" },
@@ -399,13 +386,11 @@ change of statistic can be recomputed from history. `bench-data` keeps everythin
 
 ## 8. Viewer
 
-`web/bench/index.md`, with a `BenchViewer.vue`. It is listed from the explore section and
-reference, and noindexed until the data is meaningful.
+`web/bench/index.md`, with `BenchViewer.vue` and its components under `web/.vitepress/theme/components/bench/`.
 
 - **Data:** fetched at runtime from
-  `raw.githubusercontent.com/enumeratio/enumeratio/bench-data/…`. The repo is public, so a new
-  nightly shows up without a site deploy, and previews see the same data. `?report=<url>`
-  loads a local or artifact report for dev.
+  `raw.githubusercontent.com/enumeratio/notatio/bench-data/…`. The repo is public, so a new
+  nightly shows up without a site deploy, and previews see the same data. `?data=` loads a local report.
 - **Over time:** pick a system and a benchmark (or a tag) and get median with the IQR band,
   per run, split by machine fingerprint, with commit links.
 - **Across systems:** pick a run and a set of systems. It computes the intersection (every
@@ -416,58 +401,34 @@ reference, and noindexed until the data is meaningful.
   `MAPPINGS`.
 - Each benchmark id links to `/reference/symbol/<Head>#example/<id>`.
 
-It's plain Vue plus inline SVG charts, following the dataviz conventions the site already
-uses. No chart library.
+Plain Vue plus inline SVG charts; no chart library.
 
 ## 9. Profiling our side
 
-- `vp run bench -- --profile <id>` runs one case under `--cpu-prof` (V8's sampling profiler)
+- `node packages/bench/scripts/profile.ts <id>` runs one case under `--cpu-prof` (V8's sampling profiler)
   and writes a `.cpuprofile`, which opens in Chrome DevTools or speedscope.
 - In CI, the nightly job profiles the five slowest-relative-to-the-field TS cases (the largest
   ratio against the best system) and any drifted case, and uploads them as a 7-day artifact,
   like `perf.yml`. The drift issue links them.
-- `tools/perf` keeps profiling test suites. The two meet in the README, and they share
-  `history.ts`'s drift function, moved to `@enumeratio/utils` or imported.
+- `tools/perf` keeps profiling test suites; the two share the drift rule.
 
-## 10. Plan (small PRs)
+## 10. What is left
 
-1. **This design.**
-2. **`packages/bench` skeleton:** catalogue loader and schema, seeded draws (mulberry32 moved to
-   `@enumeratio/utils`), protocol and statistics in TS, the TS runner and the report writer, a
-   starter catalogue of cases whose heads are mapped for at least two other systems, and
-   `vp run bench` locally. It includes a golden JSON test of the statistics and of `plan.json`.
-3. **Generators and runners** for mpmath/SymPy, Julia and Rust, with the interleaving
-   coordinator, the correctness gate and the committed `generated/` scripts plus their no-op
-   regeneration test.
-4. **`bench.yml` nightly** and the `bench-data` branch with its index, then the drift issue and
-   the profiles artifact.
-5. **Viewer** at `web/bench/`.
-6. **Weekly lanes:** Wolfram, Sage and Oscar generators, each as a tail step in its
-   `nightly.yml` job, with the TS anchor.
-7. **Catalogue growth:** the rest of Appendix A, plus the `MAPPINGS` rows it needs. That
-   belongs to the oracle's owners, so it's a lane of its own.
-8. **After the migration's step 5:** move the catalogue into `role: bench` examples in each
-   head's YAML (if §11.1 is agreed).
+1. **Catalogue growth:** the rest of Appendix A, plus the `MAPPINGS` rows it needs. That belongs to the oracle's owners, so it is a lane of its own.
+2. **The catalogue's home:** move it into `role: bench` examples in each head's `examples.tsv` (if §11.1 is agreed).
 
-## 11. For sign-off
+## 11. Open
 
-1. Benchmarks as `role: bench` examples in each head's YAML, sharing the example id space,
-   with `packages/bench/catalogue/` as the interim home (§3).
-2. One uniform protocol generated into every language, rather than each system's native timing
-   tool. The headline statistic is the median with IQR; the summary is the geometric mean of
-   ratios over the intersection (§5).
-3. A dedicated nightly `bench.yml` for the light ecosystems, run interleaved on one runner,
-   and weekly tail steps with a TS anchor for Sage, Wolfram and Oscar, rather than tail steps
-   everywhere (§6).
-4. Committed generated scripts (§4).
-5. `bench-data` as its own orphan branch, and a viewer that fetches it at runtime (§7, §8).
-6. Mathlib is excluded: Lean's `#eval` interprets, so its timings say nothing about Mathlib.
+1. Benchmarks as `role: bench` examples in each head's record, sharing the example id space, with `packages/bench/catalogue/` as the home until then (§3).
+2. Mathlib is excluded: Lean's `#eval` interprets, so its timings say nothing about Mathlib.
+
+Settled and built: one uniform protocol generated into every language, with the median and IQR as the headline and the geometric mean of ratios over the intersection as the summary (§5); a dedicated nightly `bench.yml` for the light ecosystems, run interleaved on one runner, and weekly tail steps with a TS anchor for Sage, Wolfram and Oscar (§6); `bench-data` as its own orphan branch with a viewer that fetches it at runtime (§7, §8).
 
 ## Appendix A: starter catalogue
 
 Coverage is what `emit` supports today. `W` = Wolfram, `S` = SymPy/mpmath, `G` = Sage,
 `J` = Julia (Nemo/Combinatorics), `R` = Rust, `O` = Oscar. A dash means the head is unmapped
-there and needs a `MAPPINGS` row (plan step 7). The source column names where a problem is
+there and needs a `MAPPINGS` row (§10). The source column names where a problem is
 already timed publicly.
 
 | Benchmark                                                            | Precision    | Mapped today     | Source                      |
@@ -494,8 +455,8 @@ already timed publicly.
 | `PolyLog(3, z)` sweep over \|z\| ∈ 10^[−3, 3] (seeded)               | 30           | W S G            | Arb paper, torture tests    |
 | `HurwitzZeta(s, a)` grid (reuses the reference's hidden grid points) | machine / 30 | W S G            | ours (analytic)             |
 | `PolyGamma(n, z)` near negative integers                             | 30           | W S G            | ours                        |
-| `LerchPhi` continuation points                                       | 30           | W S              | ours (#178)                 |
-| `Sin(24^40)`, `Cos(10^100)` exact argument reduction                 | machine      | W S G R          | ours (#176)                 |
+| `LerchPhi` continuation points                                       | 30           | W S              | ours (analytic)             |
+| `Sin(24^40)`, `Cos(10^100)` exact argument reduction                 | machine      | W S G R          | ours                        |
 | `Power` / `Mod` of big integers                                      | exact        | all              | guard cases for the reducer |
 
 Unmapped today, worth the `MAPPINGS` rows: `PartitionsP(10^5, 10^6)` (arXiv:1205.5991's
@@ -504,4 +465,4 @@ Mathematica/Sage/FLINT table), `NextPrime(10^100)`, `StirlingS2`, `BellB`, `Eule
 `BesselJ`, `Determinant` and `CharacteristicPolynomial` of integer matrices (Nemo),
 `HermiteDecomposition` (Nemo HNF), `Expand((1+x+y+z)^20)` (Fateman), resultants and
 polynomial GCD (Nemo/Pearce), symbench R2 (Hermite recurrence) and S4 (a 1000-term series),
-and, as A-34/A-35 land, `Accumulate`/`Array` and `GeneratingFunction`/`FindSequenceFunction`.
+and `Accumulate`/`Array` and `GeneratingFunction`/`FindSequenceFunction`.
