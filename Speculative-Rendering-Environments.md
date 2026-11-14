@@ -287,3 +287,63 @@ a sample, and those two operations are all the no-engine world ever needs.
   preview of itself; a terminal can lose its image protocol mid-session (ssh). The record
   is a snapshot; whether `reduce` runs once or on change is the reactive-core question in
   another shape.
+
+## 8. One lowering for a host
+
+What is built is on [[Rendering Environments|Rendering-Environments]], "Controls, scope and held heads". This
+section is about what a host has to remember.
+
+**The gap.** There are two ways from an expression to a tree, and each is a composition of three steps: reduce for
+the environment, scope the controls, lower.
+
+- An element composes them itself: `visualMarkup` in `packages/components/src/visual.ts` is
+  `renderingOf(reduce(expr, env))`, and `renderingOf` adds the dynamic module.
+- A host that wants the structural tree composes them by hand: `structuralOf(scopeOf(reduce(expr, env)))`. The
+  one host that does is `EnvironmentPreview.vue`.
+
+A host that calls `structuralOf` alone gets a tree that draws and does not work: the slider moves and the plot
+beside it never hears, because nothing bound the variable. That was the narrow-column card before it called
+`scopeOf`. The frontend README's own example is `toVNode(structuralOf(expr), h)`. `vdomOf` has a smaller version of
+the same gap: it scopes, through `renderingOf`, and does not reduce, so a host that mounts it directly
+(`StoryCard.vue`) depends on the elements inside to reduce for print. Whether a printed story card still shows a
+live slider is not checked.
+
+**Options.**
+
+1. *Leave the primitives and document the order.* The README shows the three steps. Cheapest, and the next host can
+   still leave one out.
+2. *`structuralOf` scopes by itself.* Against: its contract is the expression verbatim, "nothing else is
+   interpreted", and it is what writes the vdom markup form. A `DynamicModule` the expression never had would appear
+   in the markup and come back on reading.
+3. *One exported composition.* `treeOf(expr, env)` in `@notatio/frontend/vdom` is the three steps in order, and
+   `vdomOf` takes an environment and reduces first. The primitives stay as they are for the callers that want one
+   step.
+4. *The elements find each other.* A layout with a control in it and no owner starts a scope, as an element that
+   declares `variables` already does. Against: the scope has two halves, the owner and the rewrite of `k` to `_k`,
+   and the rewrite happens at lowering. This would put half the rule in the elements.
+
+**Lean: 3.** A fact that must hold on several routes belongs in one helper they all call. The name is open;
+`treeOf` is a placeholder.
+
+**Plan for a builder.**
+
+1. `packages/frontend/src/vdom.ts`: export `treeOf(expr, env)`, which returns
+   `structuralOf(scopeOf(reduce(expr, env)))`. No other change to `structuralOf` or `scopeOf`.
+2. `web/.vitepress/theme/components/EnvironmentPreview.vue`: the `tree` computed calls it. The earlier `reduce` for
+   the environment the reader picked stays, since the card prints that expression as text.
+3. `packages/frontend/tests/vdom.test.ts`, on `Row([Plot(Sin(k * x), (x, 0, 10)), Slider((k, 1), (1, 5))])`:
+   - under `COMPACT` the root is the dynamic module, its child a column, and the plot's expression reads `_k`;
+   - under `PRINT` there is no module and no control;
+   - `Cell(Row([Slider((k, 2), (0, 5)), Dynamic(k^2)]))` under every preset is a `notatio-cell` whose `value` is
+     the source as written, with no module around it;
+   - an expression with no control gives what `structuralOf` gives.
+4. `vdomOf`: first a browser check that a story card printed (`page.emulateMedia({ media: "print" })`) shows no
+   `input[type=range]`. If it does, `vdomOf(expr, env = pageEnvironment())` reduces first, with the same test
+   shape as step 3. If it does not, leave `vdomOf` alone and say so in its comment.
+5. `packages/frontend/README.md`: the vdom example uses `treeOf`, and the "Rendering environments" paragraph says
+   that it is the three steps.
+6. The two browser specs that cover the cards stay as they are and stay green: "a control in a cell shows its In
+   and Out when printed" and "a narrow column's plot follows its slider" in
+   `web/tests/stories/figures-controls.spec.ts`.
+
+Out of scope: the element-side scope (`packages/components/src/scope.ts`), `reduce` itself, and the terminal.

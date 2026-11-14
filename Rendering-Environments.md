@@ -38,3 +38,28 @@ anything renders. The seam holds: `structuralOf`, `renderingOf` and the componen
   <name>` in the REPL choose a preset explicitly.
 - **The page**: `<notatio-out>` reduces for the page's own environment (printing pins or samples, a narrow window
   stacks rows), and `EnvironmentPreview.vue` in the site theme shows an expression under each preset.
+
+## Controls, scope and held heads
+
+Three rules decide what a tree with controls in it becomes.
+
+- **Driving decides.** `can.drive(env)` is true when the environment has an engine and some way to move a control.
+  In a driving environment `reduce` leaves every control as written and changes only layout: a `Row` in a compact
+  environment is a `Column`. In any other, each control is pinned or sampled, and no control remains.
+- **An expression with controls is a scope.** The controls' variables are read as wildcards everywhere else in it
+  (`k` becomes `_k`), and a dynamic module around the whole binds them, so a readout or a plot follows the control it
+  names. Without the module a control falls to the page's scope, and the expression beside it still reads a free
+  symbol. Both lowerings add the module: `renderingOf` wraps its result in `<dynamic-module-box>`, and
+  `scopeOf(expr)` returns `DynamicModule(…)` for a host that builds the structural tree itself.
+- **A held head is source.** `Cell` and `Show` (`HELD_HEADS`) hold their arguments: `reduce`, the scope and
+  `structuralOf` all stop there. `structuralOf` writes the held arguments as the element's `value`, in Epsil; the
+  element evaluates them and reduces its own output for the environment around it. So a printed
+  `Cell(Row([Slider(…), Dynamic(…)]))` shows the source in its In and the sample in its Out.
+
+The order is fixed: reduce, then scope, then lower. An element does `renderingOf(reduce(expr, env))`
+(`packages/components/src/visual.ts`). A host that mounts the structural tree does
+`structuralOf(scopeOf(reduce(expr, env)))`, as `EnvironmentPreview.vue` does. After a static reduction no control
+is left, and the scope step returns the expression as it is.
+
+One lowering for a host, so the scope step cannot be left out, is proposed in
+[[Speculative Rendering Environments|Speculative-Rendering-Environments]] §8.
