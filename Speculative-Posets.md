@@ -13,7 +13,7 @@ Add one carrier, `Poset`, with plural `Posets(n)` listing unlabeled posets by ca
 The work splits in two, because the statistics do not need the collection. Graph statistics are held to FindStat object by object, with no canonical form and no unlabeled collection, and the same mode serves posets (§5).
 
 - **First slice: the carrier and the statistics.** The `Poset` carrier, the FindStat reader, the object-wise crosscheck, and 28 of the 85 statistics that need only the order relation. No collection, no canonical form. §10 is the plan a builder works from.
-- **Second slice: the collection.** `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. It waits on answers 2 and 3 in §9; the first slice waits only on answers 1, 5 and 6.
+- **Second slice: the collection.** `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. It waits on answers 2 and 3 in §9. Answers 1, 5 and 6, which the first slice needs, are decided.
 
 ## What exists
 
@@ -153,11 +153,11 @@ Estimates in builder-lane batches, not measured.
 
 **What carries to `Graphs`.** The crawl spells graphs the same way: `([(0,1),(0,2),(1,2)],3)`, and rows are complete through n = 7 (1, 2, 4, 11, 34, 156, 1044 classes, measured as distinct spellings; n = 8 is partial). What transfers: the `CanonicalCode` kernel (refinement, twin collapse, search; graphs use vertex addition and a symmetric adjacency code), crawl-mode matching by canonical key, the size-sampled snapshot, the silent-skip floors, generation by canonical augmentation, and `IsIsomorphic…`/`Canonical…` heads (`IsIsomorphicGraph` is the existing brute-force one and would be replaced by the kernel). What doesn't: the natural-labeling trick and the lower-cover shape. A graph has no linear extension to label it by, so its canonical code is the least adjacency code over all refinement-respecting labelings. Design the kernel on adjacency from the start with the natural-labeling constraint as a poset-only filter. Whether the unlabeled graph carrier is `Graph` or something else is unsettled and not decided here; `Graph` is already Wolfram's inert head.
 
-## 9. Open questions, with recommended answers
+## 9. Questions, with recommended answers
 
-Each answer gives the recommendation, the reason, and what it rests on in the repository. The first slice needs answers 1, 5 and 6. Answers 2 and 3 gate the collection, and answer 4 gates the subset-family collections.
+Each answer gives the recommendation, the reason, and what it rests on in the repository. Answers 1, 5 and 6 are decided as recommended (Dean, 2026-11-14), so the first slice is unblocked. Answers 2 and 3 gate the collection, and answer 4 gates the subset-family collections; those are open.
 
-1. **Value shape.** Recommended: naturally labeled lower-cover lists, `list<list<integer>>`, with n the length. Not `(n, covers)`.
+1. **Value shape.** Decided: naturally labeled lower-cover lists, `list<list<integer>>`, with n the length. Not `(n, covers)`.
    - A graph family passes its own n to the carrier constructor (`Tournament(n, edges)`) because an edge list cannot show an isolated vertex. A lower-cover list has an entry for every element, so a packed n has nothing to add.
    - The earlier deciding fact, that no statistic reads a packed carrier, no longer holds: graph statistics do. The pair would work, at the cost of an unpacking in every definition.
    - The risk that argued for the pair is retired: empty inner lists type, interpret and compile (§1, probed).
@@ -183,14 +183,14 @@ Each answer gives the recommendation, the reason, and what it rests on in the re
    - If the rename is declined: `PosetChains(P)` for that one, the others as above.
    - The first slice is not affected. Its heads are statistics, named from the catalogue.
 
-5. **Package edge.** Recommended: the carrier lives in `combinatorics`, and `incidence` adds `combinatorics` to its `extends` when the bridge lands.
+5. **Package edge.** Decided: the carrier lives in `combinatorics`, and `incidence` adds `combinatorics` to its `extends` when the bridge lands.
    - Both are `extension` packages. `combinatorics` extends `structures`, `residues` and `groupalgebra`; `incidence` extends `structures`. Neither direction makes a cycle (`manifest/tests/hierarchy.test.ts`).
    - What a carrier with statistics needs is inside `combinatorics` and reached by relative import, not exported: the area registry, the statistics machinery, the FindStat readers and crosscheck, the generated records. A carrier in `incidence` would need those exported, or `combinatorics` would have to extend `incidence` to hold the statistics, which puts an algebra package under the largest library.
    - The dependency then reads the right way round: an incidence algebra is built on a poset.
    - If combinatorics moves into compute-engine's repository, the carrier goes with the other carriers and `incidence` stays a client of it.
    - The first slice does not touch `incidence`.
 
-6. **Snapshot size.** Recommended: grow it, by a sampling rule per collection. For a collection compared object by object, the snapshot keeps every row up to a size instead of the eight shortest spellings: Posets through n = 5 (88 rows a statistic: 1, 1, 2, 5, 16 and 63 classes for n = 0 to 5) and Lattices through n = 6 (26 rows).
+6. **Snapshot size.** Decided: grow it, by a sampling rule per collection. For a collection compared object by object, the snapshot keeps every row up to a size instead of the eight shortest spellings: Posets through n = 5 (88 rows a statistic: 1, 1, 2, 5, 16 and 63 classes for n = 0 to 5) and Lattices through n = 6 (26 rows).
    - CI sees only the snapshot: the whole crawl is read in a deep run with `FINDSTAT_CRAWL` set, the crawl is a local directory, and no workflow sets the variable. A deep-run-only check is therefore a check on one machine.
    - The eight shortest spellings are antichains, on which most statistics are n or 0. A wrong definition passes.
    - The snapshot is an external one, committed by its own script (`packages/reference/scripts/collect-findstat-data.ts`, where `smallest(raw.StatisticData, 8)` picks the rows), and the important cases belong in the standard run.
