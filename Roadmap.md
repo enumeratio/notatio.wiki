@@ -34,7 +34,7 @@ How each kind of thing moves:
 | --- | --- |
 | A fix, or a head compute-engine would plausibly take (Wolfram or mpmath has it, or it widens a native head) | Written in `packages/ce-patches/` as a patch, proposed as an issue with its PR, retired when `tests/landed.test.ts` says compute-engine ships it |
 | Built-in functions compute-engine lacks (`IntegerPartitions`, `HarmonicNumber` and their kind) | Pull requests to compute-engine's core, one head each |
-| The combinatorial collections, their statistics and maps, and the FindStat tables | An optional library inside compute-engine's repository, beside Rubi and Fungrim, which we maintain there. Ours shrinks to the records and the glyphs |
+| The combinatorial collections, their statistics and maps, and the FindStat tables | An optional library inside compute-engine's repository, beside Rubi and Fungrim, which we maintain there. Ours shrinks to the records and the glyphs ([[the split, file by file|Speculative-Combinatorics-in-CE]]) |
 | Special functions, modular arithmetic and number theory, the generic heads over compute-engine's protocols | Core pull requests, after the above |
 | The algebras, adèles, modular and braid groups | Stay enumeratio libraries; offered one at a time when ready |
 | Oracle answers for the heads we send | Test data in compute-engine |
