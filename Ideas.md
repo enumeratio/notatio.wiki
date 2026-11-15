@@ -53,8 +53,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
   head; a good share are numeric sets.
 - **Polytopes**: the cyclohedron's unrank, the vertex-only families (hypersimplex, Birkhoff,
   type-B permutahedron), overlaying several polytopes.
-- **Controlled evaluation in our own test suites**: a time and memory limit per test, the way
-  the oracle scans are capped.
 - **`KnotData`.** Deliberately not built; the knot table is parked ([[Knots]]).
 
 ## notatio

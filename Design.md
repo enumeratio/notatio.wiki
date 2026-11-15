@@ -78,6 +78,7 @@ Proposals:
 - [[Sessions as Data|Speculative-Sessions-as-Data]]: how a web kernel carries calls and a session's record.
 - [[Docs as Notebooks|Speculative-Docs-as-Notebooks]]: the documentation written as notebook documents.
 - [[Site Build|Speculative-Site-Build]]: building the site from the packages' output, and where its time goes.
+- [[Bounded tests|Speculative-Bounded-Tests]]: a time and memory limit on what a test evaluates, with a failure that names the test.
 
 ## Archive
 
