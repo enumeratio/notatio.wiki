@@ -177,7 +177,7 @@ Each answer gives the recommendation, the reason, and what it rests on in the re
 
 4. **Names for subset families.** Recommended: `Antichains(P)`, `OrderIdeals(P)`, `LinearExtensions(P)` and `Chains(P)`, with incidence's `Chain(n)` renamed `ChainPoset(n)`.
    - A plural head is a collection and its singular builds a member. `Chain(n)` builds a poset, so `Chains` would read as the collection of those. The clash is in `Chain`, not in `Chains`.
-   - `Chain(n)` is the odd one of its family: `BooleanLattice(n)` and `DivisorLattice(n)` say what they build. Sage names the same constructors `ChainPoset` and `AntichainPoset`. A rename is made early and without an alias; how many places name `Chain` is not counted.
+   - `Chain(n)` is the odd one of its family: `BooleanLattice(n)` and `DivisorLattice(n)` say what they build. Sage names the same constructors `ChainPoset` and `AntichainPoset`. A rename is made early and without an alias, and it is small: the head is named in six files outside its own record (incidence's source, tests, package file and one other record; one test each in `reference` and `frontend`), measured at origin/main.
    - A head that takes an object and returns its parts carries no prefix where the name is clear: `ConnectedComponents(g)`, `EdgeList(g)`, `VertexList(g)`.
    - Each is a collection of members of an existing carrier (`Finset` for antichains, ideals and chains, `Permutation` for linear extensions) and declares its order: by size and then lexicographic for the subset families, as `Subsets` is ordered, and lexicographic for linear extensions.
    - If the rename is declined: `PosetChains(P)` for that one, the others as above.
