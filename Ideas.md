@@ -41,9 +41,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 
 - **Addresses for objects.** A URL for a collection, for one element of it and for one specific
   structure, formed from the expression that names it ([[Sites]]).
-- **Named restrictions as aliases.** `Derangements(n)` as `Restricted(SymmetricGroup(n), …)`
-  that resolves to the fast collection. Open: how a predicate is matched to its named
-  collection, and where the alias table lives ([[Restrictions|Restrictions]]).
 - **Species.** Every collection's record names its species; ideally species are values in
   Epsil (sum, product, composition, derivative, generating functions, cycle indices), and
   L-species are where a collection's order comes from. Open: backbone or annotation.
