@@ -14,7 +14,7 @@ not the census.
   packages.
 - `tools/`: repository scripts, not packages in the dependency graph: `ci` (affected set, dist
   cache), `ce-bump` (move the compute-engine pin), `ce-downstream` (a fast slice of our tests
-  against a compute-engine build), `split-check` and `tarball-check` (build and test from
+  against a compute-engine build), `codemods` (wide mechanical changes, and `pending.ts` to port a branch), `split-check` and `tarball-check` (build and test from
   packed tarballs alone), `publish` (prepare the core for GitHub Packages), `perf`
   (`@notatio/perf-tools`, advisory CI perf drift), and `static-imports.ts`.
 - `web/`: `@notatio/web`, the docs site.

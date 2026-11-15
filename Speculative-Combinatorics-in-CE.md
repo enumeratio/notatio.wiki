@@ -83,7 +83,7 @@ nowhere to sit there (compute-engine is headless), so it stays in what is left o
 
 **The verdict snapshot goes with the math.** A verdict says that one definition's compiled
 JavaScript agrees with the interpreter, for a given checker. It is keyed by the definition, its
-compiled code and the checking code (`scripts/verdicts.ts`, `CHECKED_ON`). It is not a fact
+compiled code and the checking code (`scripts/verdicts.ts`). It is not a fact
 about a mathematical object; it is the proof that a build artefact is safe to ship, and
 compute-engine needs it to build the fast path without a multi-hour sweep. So it moves with the
 compile step, as committed data like `fungrim-core-data.json`, with a job on that side that
@@ -138,7 +138,7 @@ compute-engine change, so it does not wait on #531.
 - Lay the math out as compute-engine would hold it: `src/compute-engine/combinatorics/<area>/`,
   as `packages/ce-patches/` does for core. The pull request is then a copy.
 - Cut the seams in §3 for the first area. A test holds the layout to its allowed imports, as
-  `tests/verdict-inputs.test.ts` already does for the checkers.
+  `tests/verdict-checkers.test.ts` already does for the checkers.
 - Give the catalogue side and the notation their own entry points, so `packages/reference`,
   the site and the CLI can read records, FindStat data and notation without loading the math.
   `./findstat` and `./notation` already are; the frontier lists and naming data are not.
