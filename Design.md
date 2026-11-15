@@ -47,6 +47,7 @@ Proposals:
 - [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]: the vocabulary of carriers, orders and options.
 - [[Posets|Speculative-Posets]]: finite posets as a carrier.
 - [[Unlabeled graphs|Speculative-Graphs]]: a canonical form for graphs and the collection of graphs up to isomorphism.
+- [[Data tables|Speculative-Data-Tables]]: tables a package builds and loads on demand, for collections too large to generate on every use.
 - [[Algebras, Units and Places|Speculative-Algebras-Units-and-Places]]: a unit as a value of its algebra.
 - [[Units and Dimensions|Speculative-Units-and-Dimensions]]: units installed by libraries, one notion of dimension.
 - [[Package Scopes|Speculative-Package-Scopes]]: libraries installed once, enabled per scope.
