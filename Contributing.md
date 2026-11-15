@@ -29,7 +29,7 @@ vp test
   `collect-*`/`fetch-*` script. A new `src/patches/<slug>.ts` in `ce-patches` registers itself.
 - Don't run a bare `pnpm -r run build`: it also builds the site, which takes more than 2 GB.
 - The site is VitePress in `web/`: `pnpm --filter @notatio/web run build`, or
-  `vitepress dev` for the dev server.
+  `vitepress dev` for the dev server; `web dev` builds what is missing.
 - If setup or package-manager behaviour looks wrong, `vp env doctor` says why.
 
 ## Names
@@ -70,6 +70,8 @@ In code:
   Its code is laid out as in compute-engine; its reference entries stay in
   `packages/reference/entries/` and never go upstream. See
   [its README](https://github.com/enumeratio/notatio/blob/main/packages/ce-patches/README.md).
+  `~/Playground/@enumeratio/compute-engine` is the local compute-engine branch: it holds only
+  commits for pull requests we have sent that are not merged yet.
 - **Reference entries.** Each head's record is a folder, `reference/<Head>/`, in the package
   that declares it (`packages/reference/entries/` for compute-engine's own heads): `index.md`,
   `examples.tsv` and generated `examples.values.<system>.tsv`. The format is
@@ -92,13 +94,15 @@ In code:
   show on the page is a `role: test` example.
 - **Golden JSON only for output that isn't a head's value** (CLI demos, rendered forms,
   visuals): `expect(actual).toEqual(golden[id])`, regenerated behind an `UPDATE_*` flag. No
-  `toMatchSnapshot` in `packages/`: a guard test forbids it.
+  `toMatchSnapshot` in `packages/`: a guard test forbids it, and the snapshot client isn't set up
+  under `vp run`.
 - **Cross-check the routes.** Where a fix can differ by route, the same inputs go through
   `evaluate()`, `.N()`, the parse route and the compiled code, and agree.
 - **Patches in `packages/ce-patches/` test the way their upstream does**, snapshots included, so a test
   can go upstream with its code.
 - **Long sweeps run nightly.** A test that samples or enumerates takes a small budget by
-  default and its full one under `DEEP_TESTS=1`. Keep the important cases in the standard
+  default and its full one under `DEEP_TESTS=1`; a package whose tests read it gets a filter in
+  one of `nightly.yml`'s `deep-tests-*` jobs ([[CI and Deployment|CI-and-Deployment]]). Keep the important cases in the standard
   run as fixed examples, not left to the sample. Don't just raise a test timeout.
 - **The verdict snapshot's columns.** Each row of `verdicts.tsv` holds the step, the item's
   signature, a key, a source hash, the verdict, and the seconds its check took when it was
@@ -147,6 +151,10 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   - a float operand gives a float result;
   - the type handler never claims `real` on a branch cut or at a pole;
   - past the double range a value is carried scaled, or stays symbolic.
+- **LaTeX we write uses Unicode where every consumer reads it** (`ω`, `≤`), from one list,
+  `UNICODE_TEX` in `packages/boxes/src/render/unicode-tex.ts`; our syntax (`DisplayLatexSyntax`)
+  writes and reads it. Add a symbol only when KaTeX (strict), compute-engine and MathLive read it
+  as the command; `packages/components/tests/unicode-tex.test.ts` checks that.
 - **Comments** state the current rule in the present tense, short and next to the code:
   - cite the formula (DLMF 25.11.1);
   - give the case that breaks without the code;

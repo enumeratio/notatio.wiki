@@ -18,13 +18,21 @@ through a pull request, never a direct push.
 
 - **Only what a change affects.** `tools/ci/affected.ts` selects the packages that own a
   changed file plus their dependents, through declared dependencies and the `../<pkg>/` paths
-  build scripts read. Shards with nothing selected skip and still report success. A push to
-  `main`, a dispatch, or a change to the lockfile, root config, `.github`, `tools`, `engine`
-  or `ce-patches` runs everything. `node tools/ci/affected.ts --base <ref>` shows the
-  selection locally.
+  build scripts read. Shards with nothing selected skip and still report success. A pull
+  request diffs against its base; a push to `main` diffs against the last green `main` run
+  (everything when there is none). A change to the lockfile, root config, `.github`, `tools`,
+  `engine` or `ce-patches` selects everything, as does a dispatch or the scheduled run.
+  `node tools/ci/affected.ts --base <ref>` shows the selection locally.
 - **Cached dists.** Each package (or dependency cycle, built as one unit) is keyed by its
   files, its dependencies' keys and the shared inputs (lockfile, root config, node version).
-  CI saves the cache from `main` pushes, so PRs restore from `main`'s.
+  `node tools/ci/dist-cache.ts build` is the build everywhere, CI and local: a unit whose key
+  is cached restores its gitignored outputs instead of building. Only pushes to `main` save the
+  cache (`dist-<os>-<hash of all unit keys>`, the newest few kept); a PR starts from `main`'s
+  newest entry, and the one `dist` job hands its build to the other jobs as an artifact. It is
+  skipped when the cache holds this exact set. A cold build has 210 minutes. A PR's caches go
+  when it closes (`cache-cleanup.yml`).
+- **Smoke subset.** On PRs and `main`, combinatorics runs a smoke subset of its tests
+  (`SMOKE_TESTS=1`, the files in its `smoke-skip.json` left out), on one runner.
 
 ## Production and previews
 
@@ -77,6 +85,32 @@ How a lane reports:
 
 Examples too many to render (grid points, edge cases) are still data: `role: test` examples
 in the head's `examples.tsv`, tested and scanned like the rest.
+
+## Long sweeps and the nightly
+
+The scheduled `ci.yml` run (03:05 UTC) tests every package and all of combinatorics, split
+across runners, and its `nightly-report` job files a rolling `nightly-fixup` issue on failure.
+`nightly.yml` (04:05 UTC) builds once, and every job restores that build. Its `deep-tests-*`
+jobs run the long sweeps under `DEEP_TESTS=1`: a package whose tests read it gets a filter in
+one of those jobs. `deep-crosschecks` re-checks the whole combinatorics verdict snapshot on the
+current engine in parts (`VERDICT_PART=i/16`). The standard run keeps fast fixed examples.
+
+## Workflow files
+
+- `ci.yml`: the gate, the preview and production deploy, and the scheduled full run.
+- `nightly.yml`: deep sweeps, the oracle lanes, split checks, crosswalk links.
+- `plausible.yml`: collection-kernel sampling, after a green `main` run of `ci.yml`, and deeply each night.
+- `ce-main.yml`: the suite against compute-engine's `main`.
+- `ce-release.yml`: opens the pinned-version bump pull request on each compute-engine release,
+  never merged automatically.
+- `tarball.yml`: nightly; packs every package, installs only the tarballs into a scratch app,
+  and runs census's tests and the site build from it (`node tools/tarball-check/run.ts`).
+  A failure files a rolling `nightly-fixup` issue; a green run closes it.
+- `split-check.yml`: whether each pilot package builds and tests from its dependencies'
+  tarballs alone (`tools/split-check`); on dispatch or a `split-check` label.
+- `publish-core.yml`: publishes the core to GitHub Packages on a `core-v*` tag.
+- `bench.yml` and `perf.yml`: nightly benchmarks and test-duration drift ([[Benchmarking]]).
+- `preview-cleanup.yml`, `cache-cleanup.yml`: Cloudflare previews and PR caches.
 
 ## The nightly-fixup routine
 

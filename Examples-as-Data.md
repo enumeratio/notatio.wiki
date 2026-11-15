@@ -38,6 +38,11 @@ written. A cell that can't sit in a row as written (a tab, a line break, a leadi
 empty string) holds a JSON string. Everything else reads the records through
 `@notatio/reference/node` (`referenceData`). To add a head, add its folder.
 
+A library may be in the tree or installed. Manifest's build, `recordDirs` and the site's package
+docs read the tree's packages and then the `@notatio/*` libraries they depend on that the tree
+doesn't hold (found in `node_modules`); a name in the tree wins. Installed records are
+read-only: `writeHead` refuses them.
+
 ## The example row
 
 | Column | Meaning |
@@ -47,6 +52,7 @@ empty string) holds a JSON string. Everything else reads the records through
 | `role` | `demo` (the default, shown on the page), `test` (checked but not shown: a case too many or too minor to render), `aspirational` (a result we claim but don't reach yet, tested the other way round), `triage` (waiting on an oracle disagreement; see below). |
 | `expr`, `expected` | MathJSON. `expected` is our pinned evaluation. |
 | `known`, `source` | A value from outside our own evaluation (DLMF, OEIS, Fungrim, FindStat, mpmath…), with where it comes from. `tests/known.test.ts` holds `expected` to it. A failing known check is never fixed by rewriting `expected`. `knownConvention` and `knownGap` mark a deliberate or a capability-shaped difference, and a stale marker fails. |
+| `boxes` | For an example whose value draws (`Plot`, `BarChart`, a control): the head of the box it lowers to and, for a drawing, its marks and roles by count and key options (`BoxShape`, `@notatio/entry`). `packages/frontend/tests/example-boxes.test.ts` lowers it in Node and holds it to the shape, never to pixels. |
 | `group` | Rows sharing a group show as one card with cycling cases. |
 | `volatile` | Which parts may legitimately differ between runs. |
 | `<form>.in`, `<form>.out`, `epsil.back` | Optional printed-form snapshots; see below. |
