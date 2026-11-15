@@ -49,8 +49,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
   are.
 - **`modular`'s names.** Heavily prefixed, several named for their implementation, and no
   Wolfram counterpart to align against.
-- **Collections with no kernel.** Many catalogued collections have a record and no declared
-  head; a good share are numeric sets.
 - **Polytopes**: the cyclohedron's unrank, the vertex-only families (hypersimplex, Birkhoff,
   type-B permutahedron), overlaying several polytopes.
 - **`KnotData`.** Deliberately not built; the knot table is parked ([[Knots]]).
