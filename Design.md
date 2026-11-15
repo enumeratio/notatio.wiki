@@ -74,6 +74,7 @@ Proposals:
 - [[Plotting|Speculative-Plotting]]: plots drawn from sampled fields.
 - [[Graphics and Space|Speculative-Graphics-and-Space]]: where graphics and space sit.
 - [[Rendering Environments|Speculative-Rendering-Environments]]: the axes along which environments differ.
+- [[StandardForm in the terminal|Speculative-Terminal-StandardForm]]: what the CLI already lays out on character cells, and the gaps left.
 - [[Native Rendering|Speculative-Native-Rendering]]: boxes on mobile without web components.
 - [[Sessions as Data|Speculative-Sessions-as-Data]]: how a web kernel carries calls and a session's record.
 - [[Docs as Notebooks|Speculative-Docs-as-Notebooks]]: the documentation written as notebook documents.

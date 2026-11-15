@@ -106,7 +106,7 @@ it back. Wolfram's names, with our meaning pinned down:
 | --- | --- | --- | --- |
 | **FullForm** | Every head in prefix: MathJSON, or Epsil with no operators (`Add(Power(x, 2), 1)`) | exactly | `:fullform`, the `mathjson` form, oracle traffic |
 | **InputForm** | **Epsil**, one expression, in printable ASCII (a string's contents aside): infix operators where Epsil has them (`x^2 + 1`, `a <= b`, `n!`), calls as `Name(args)`, lists as `[…]`, one canonical spelling | exactly: printer and reader round-trip, tested | the default text everywhere; text/plain on copy; the `epsil` column of the reference data |
-| **StandardForm** | The default display: `makeBoxes` notation, typeset (KaTeX). Unambiguous: a head without notation stays `Head(args)` | yes: copy carries InputForm and a LaTeX compute-engine (and MathLive) reads back | reference cells, notebooks, `<Head>` tags in prose |
+| **StandardForm** | The default display: `makeBoxes` notation, typeset (KaTeX on the web, character cells in the CLI). Unambiguous: a head without notation stays `Head(args)` | yes: copy carries InputForm and a LaTeX compute-engine (and MathLive) reads back | reference cells, notebooks, `<Head>` tags in prose |
 | **TraditionalForm** | Textbook notation (`₂F₁(a, b; c; z)`, implied products, conventional names). May be ambiguous | best effort, through its TeX | asked for explicitly; **TeXForm** is its TeX |
 | **OutputForm** | StandardForm as one line of Unicode text (`x² ≤ π`), boxes' `toText` | no | terminals, outlines, titles, logs, search |
 | **DisplayForm** | Boxes shown as themselves | n/a | a result that is already boxes |

@@ -275,9 +275,10 @@ a sample, and those two operations are all the no-engine world ever needs.
   ([[Speculative Graphics and Space|Speculative-Graphics-and-Space]] §4), a reduced notebook is a notebook
   with its controls pinned -- storable, diffable, re-renderable. That is attractive and
   is also the point where a document format starts to exist.
-- **Terminal typesetting.** `OutputForm` (2-D layout in cells) is a real piece of work
-  -- fraction bars, radicals, matrices -- and the only part of the terminal column with
-  no existing code behind it. The REPL prints notatio (InputForm) meanwhile.
+- **Terminal typesetting.** A 2-D layout on character cells exists: the CLI's StandardForm
+  lays the boxes out with stacked fractions and raised scripts (`packages/cli/src/engine.ts`,
+  `cell-layout.ts`). The REPL still prints InputForm by default, and nothing fits the output
+  to the terminal's width ([[StandardForm in the terminal|Speculative-Terminal-StandardForm]]).
 - **Where the terminal mount lives.** `components` is the DOM mount (Lit elements,
   MathLive for the field, xterm for the browser REPL surface); a TUI is not lit and not
   the DOM -- it is a third mount over the same base, and today it lives in `cli` because
