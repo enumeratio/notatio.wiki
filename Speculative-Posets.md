@@ -271,6 +271,33 @@ All but three read only `below` and the cover lists. Width and the antichain cou
 - The other 57 Posets statistics: phase 3, in batches.
 - The finder (`find-findstat.ts`): it matches by spelling and needs canonical form (§5).
 
+## 11. The collection's kernel, measured
+
+Added after §1 to §9 were written. It replaces the refinement kernel of §1 with a simpler one, and it takes answer 2's pair numbering as given. [[Unlabeled graphs|Speculative-Graphs]] §2 has the same search without the constraint.
+
+**The code.** The strict order of a naturally labeled poset, read as the rank of its comparability graph in `LabeledGraphs(n)`: pairs (a < b) in lex order, pair k is bit k − 1. The canonical labeling is the natural labeling of least code.
+
+**The search.** The pairs with first element a are a block, and blocks with larger a are more significant. Choose an element for label n, then n − 1, down to 1; a candidate must have everything above it already chosen, which keeps the labeling natural; its block is which chosen elements are above it; only the least blocks go on, and ties branch. Elements with the same up-set and down-set are one branch. No refinement.
+
+**Heredity.** Label 1 is a minimal element and its pairs are the low n − 1 bits, so a canonical poset without its element 1 is canonical. The canonical posets on n elements are then among `q · 2^(n−1) + U`, for q canonical on n − 1 elements and U an up-set of it, and a candidate is tested by the search, stopping at the first level where a smaller block exists.
+
+Measured in Python. The search agrees with brute force over all natural labelings on every class through n = 6, and the counts are A000112 at every size:
+
+| n | candidates | canonical | search nodes per test | time, whole size |
+|---|---|---|---|---|
+| 6 | 766 | 318 | 22 | 0.2 s |
+| 7 | 5,439 | 2,045 | 38 | 0.2 s |
+| 8 | 48,346 | 16,999 | 63 | 2.9 s |
+| 9 | 550,338 | 183,231 | 103 | 57 s |
+
+The candidates are the canonical-form calls §1 counted for generation by adding a maximal element; this is the dual. The antichain is first (code 0) and the chain last.
+
+What it changes:
+
+- **n = 9 may need no table.** If TypeScript is ten or more times faster than this Python, the first `Posets(9)` is a few seconds. That is too slow for a page and fine for a kernel that keeps the list for the process. Answer 3 stands; the builder measures and decides between 8 and 9.
+- **A table would be small.** The 183,231 codes at n = 9 are 201 KB delta-encoded and 34 KB after gzip (measured); the 16,999 at n = 8 are 18 KB and 4.5 KB. [[Data tables|Speculative-Data-Tables]] has the mechanism.
+- **Refinement and twin collapse (§1) are not needed** at these sizes: the search visits about a hundred nodes a candidate at n = 9.
+
 ## Measured versus assumed
 
 Measured: crawl coverage per size and class counts; the one-spelling-per-class result; 14 statistics against their rows; `St000104` closed form; class and lattice counts n ≤ 9 and ≤ 8; canonical-form work counts; ideal and linear-extension statistics; labeled and naturally labeled counts to n = 6; the silent-skip paths and the snapshot's coverage (read from the code and data); the bucket counts.
