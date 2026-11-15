@@ -23,6 +23,7 @@ Proposals:
 - [[Lazy Notation|Speculative-Lazy-Notation]]: notation that arrives with its library.
 - [[Nucleus Facade|Speculative-Nucleus-Facade]]: what a library may take from compute-engine.
 - [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]: who owns an expression's code, where it runs, who draws the answer.
+- [[Function properties|Speculative-Function-Properties]]: the `Function*` heads that exist as a classifier, and a condition kernel to put under them upstream.
 - [[Compute Host|Speculative-Compute-Host]]: a served kernel, and a reference syntax for objects.
 - [[Arbitrary-Precision Speed|Speculative-Arbitrary-Precision-Speed]]: where the time goes in big-number special functions and `GCD`.
 
@@ -48,6 +49,7 @@ Proposals:
 - [[Collections without kernels|Speculative-Collections-Without-Kernels]]: the catalogued collections that nothing declares, sorted by what each needs.
 - [[Named restrictions|Speculative-Named-Restrictions]]: a restriction by a predicate that resolves to the collection the catalogue names for it.
 - [[Posets|Speculative-Posets]]: finite posets as a carrier.
+- [[Collections of an object|Speculative-Collections-of-an-Object]]: the antichains, ideals, chains and linear extensions of a given poset, as restrictions of numeric collections.
 - [[Lattices|Speculative-Lattices]]: `IsLattice` and the lattice statistics on the poset carrier.
 - [[Unlabeled graphs|Speculative-Graphs]]: a canonical form for graphs and the collection of graphs up to isomorphism.
 - [[Data tables|Speculative-Data-Tables]]: tables a package builds and loads on demand, for collections too large to generate on every use.
@@ -79,6 +81,7 @@ Proposals:
 - [[Native Rendering|Speculative-Native-Rendering]]: boxes on mobile without web components.
 - [[Sessions as Data|Speculative-Sessions-as-Data]]: how a web kernel carries calls and a session's record.
 - [[Docs as Notebooks|Speculative-Docs-as-Notebooks]]: the documentation written as notebook documents.
+- [[Notebooks as .ipynb|Speculative-Notebook-Export]]: the export that exists, and what it needs to lose nothing.
 - [[Site Build|Speculative-Site-Build]]: building the site from the packages' output, and where its time goes.
 - [[Bounded tests|Speculative-Bounded-Tests]]: a time and memory limit on what a test evaluates, with a failure that names the test.
 

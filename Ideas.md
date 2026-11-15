@@ -13,9 +13,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 ([[Contributing]], "Upstreaming to compute-engine").
 
 - **`FullSimplify`.** The most-used head on the Wolfram frontier that has no answer here.
-- **The `Function*` property family**: `FunctionDomain`, `FunctionRange`, `FunctionInjective`,
-  `FunctionMonotonicity`, `FunctionSingularities` and the rest. Each is small; together they
-  are the largest coherent block on the Wolfram frontier.
 - **Equality and `SameTest`.** compute-engine has `IsSame` (structural), `Same` (evaluates,
   variadic) and `Equal`. Wolfram has `SameQ`, `Equal` and a `SameTest` option taking a binary
   predicate, used for "within tolerance" and "equal up to". Align with that, and decide whether
@@ -65,8 +62,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
   callouts, disclosure, tabs, badges.
 - **A survey of neighbouring systems** (VitePress, MDX, Observable, Jupyter, Quarto, Wolfram
   notebooks, Typst, Pluto) for the components they share.
-- **Notebooks exported as `.ipynb`**
-  ([[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]).
 - **Representations and table control**: several glyph kinds per carrier, text notations that
   round-trip, typed columns and column controls, element and identity panes.
 - **The documentation written as notebook documents**
