@@ -106,7 +106,7 @@ Two ways to hold the classes:
 
 ## 4. Triage of the 154 unadopted statistics
 
-By what a definition needs, from title and Sage code. A first pass: I did not model any against rows.
+By what a definition needs, from title and Sage code. The buckets are a first pass; four of them were then modeled against rows (below).
 
 | Bucket | Count | Examples |
 |---|---|---|
@@ -128,8 +128,10 @@ Totals: 154.
 
 Reading it:
 
-- The first three rows, 30 statistics, are what this design unlocks. The automorphism ones can also be counted by brute force over n! with no kernel (5,040 at n = 7); the kernel's search returns the stabilizer's size as a by-product only if it is asked to, which the first slice does not do.
-- "The whole collection" needs `UnlabeledGraphs(n)` itself and a statistic per member: 1,044 members at n = 7, each compared with the argument. Likely interpreted, with a cap.
+- **Modeled.** The automorphism, distinct-up-to-isomorphism, pattern and polynomial rows (33 statistics) were each read from FindStat's definition in Python and compared with every crawl row. 31 agree on all rows. 26 of those need nothing this design adds: the nine automorphism ones and the ten patterns are a fold over the n! orders of the vertices (5,040 at n = 7), and seven of the polynomial ones are subset expansions. Three need `CanonicalGraph` (`87`, `299`, `1349`) and two need `UnlabeledGraphs(n)` (`86`, `1704`). Left out: `1795`, whose row for the single vertex contradicts its own code, and `1834`.
+- **Titles the rows contradict**, found by modeling: `364` is the exponent of the automorphism group, not the description's least common multiple of orbit sizes (which is wrong on 143 of 1,200 rows); `1796` divides the number of spanning trees, 0 for a disconnected graph, not the Tutte value at (1, 1); `86` counts spanning subgraphs only.
+- No adopted graph statistic folds over `Permutations(n)` today, so that is the first thing a batch tries: 19 of the 26 depend on it.
+- "The whole collection" (not modeled) needs `UnlabeledGraphs(n)` itself and a statistic per member: 1,044 members at n = 7, each compared with the argument. Likely interpreted, with a cap.
 - The subsets, colourings and orders rows are the same kind of work as the adopted 159 (bitmask folds, a fold over `Permutations(n)`), only costlier. They are batches of their own and do not wait on this.
 - The last three rows stay out.
 
