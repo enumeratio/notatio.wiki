@@ -66,6 +66,8 @@ Measured in Python against brute force over all n! labelings, on every class thr
 | 6 | 156 | 88 | 306 |
 | 7 | 1,044 | 212 | 1,065 |
 
+**Symmetric graphs past 8 vertices.** A map's image can be larger and more regular than anything in the collection (a line graph, a clique graph). Search nodes, measured: the Petersen graph 4,360; the line graph of K5 2,920; the 12-cycle 69,984; the icosahedron 6,264; the Paley graph on 13 vertices 8,437; the 4 × 4 rook's graph on 16 vertices 92,704. So the search needs no automorphism pruning for these. Past 10 vertices the rank does not fit a double (66 bits at 12 vertices): the comparison is by the list of blocks, or by a big integer.
+
 **The form is hereditary.** The pairs that contain vertex 1 are the low n − 1 bits, and the rest is the rank of the graph on vertices 2..n. So `rank(G) = rank(G − 1) · 2^(n−1) + (the neighbours of vertex 1)`, and if G is canonical then G − 1 is: a smaller relabeling of G − 1 would lower the high bits. Measured: every canonical graph through n = 7 has a canonical graph above its low bits.
 
 **Generation.** So the canonical graphs on n vertices are among the candidates `h · 2^(n−1) + S`, for h canonical on n − 1 vertices and S any of the 2^(n−1) neighbour sets, and a candidate is tested by the search, which stops at the first level where some labeling has a smaller block. Measured:
@@ -139,7 +141,17 @@ Reading it:
 
 Of the 28 FindStat maps that touch `Graphs`, four are adopted. The other 24 (measured from the crawl's domains and codomains): 13 from graphs to graphs (complement, line graph, square, cone, core, …), 7 into graphs (from binary and ordered trees, posets, permutations, compositions, lattices), and 4 from graphs elsewhere (two to compositions, one to posets, one to lattices).
 
-The map check compares our image with FindStat's by `JSON.stringify` (`findstat/tests/map-findstat.test.ts`). A graph image is our labeling against FindStat's, so both sides go through `CanonicalGraph` first. That is the first use of the canonical form outside the collection, and the reason it is in the first lane. Which maps, their names, and the order of the new vertices where a map creates them, are in the maps triage.
+The map check compares our image with FindStat's by `JSON.stringify` (`findstat/tests/map-findstat.test.ts`). A graph image is our labeling against FindStat's, so both sides go through `CanonicalGraph` first. That is the first use of the canonical form outside the collection, and the reason it is in the first lane.
+
+All 24 were then modeled in Python, each reading compared with every crawl row up to isomorphism, and every reading agrees with its rows:
+
+- **Ready, 16**: complement, Ore closure, square, line graph, connected complement, cone, de-duplicate, clique graph, vertex addition, delete endpoints, block-cut tree, the graph of a binary tree and of an ordered tree, the graph of inversions, the threshold graph of a composition, and the chromatic difference sequence (a composition image, so it needs no canonical form).
+- **Need the poset carrier, 5**: the graph and the incomparability graph of a poset, the zero-divisor graph of a lattice, and the two with a poset or lattice for an image, which need `CanonicalPoset`.
+- **Hard, 3**: the core (graph homomorphisms; brute force reaches 6 vertices), the dual on components (planarity and faces), Laplacian multiplicities (exact eigenvalues).
+- Readings that the rows rule out: the Ore closure with the graph's order as its threshold; the zero-divisor graph by joins, as its title says, where the rows use meets.
+- Images reach 12 vertices and more, which is why the comparison cannot be a double (§2).
+
+Names, and the order of the new vertices where a map creates them, are in the maps triage.
 
 ## 6. Crosscheck, snapshot and finder
 
