@@ -46,6 +46,7 @@ Proposals:
 - [[Combinatorics Layering and Plausible|Speculative-Combinatorics-Layering-and-Plausible]]: each area owns its carriers; Plausible as heads.
 - [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]: the vocabulary of carriers, orders and options.
 - [[Posets|Speculative-Posets]]: finite posets as a carrier.
+- [[Lattices|Speculative-Lattices]]: `IsLattice` and the lattice statistics on the poset carrier.
 - [[Unlabeled graphs|Speculative-Graphs]]: a canonical form for graphs and the collection of graphs up to isomorphism.
 - [[Data tables|Speculative-Data-Tables]]: tables a package builds and loads on demand, for collections too large to generate on every use.
 - [[Algebras, Units and Places|Speculative-Algebras-Units-and-Places]]: a unit as a value of its algebra.
