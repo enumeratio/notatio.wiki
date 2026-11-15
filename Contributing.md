@@ -100,6 +100,23 @@ In code:
 - **Long sweeps run nightly.** A test that samples or enumerates takes a small budget by
   default and its full one under `DEEP_TESTS=1`. Keep the important cases in the standard
   run as fixed examples, not left to the sample. Don't just raise a test timeout.
+- **The verdict snapshot's columns.** Each row of `verdicts.tsv` holds the step, the item's
+  signature, a key, a source hash, the verdict, and the seconds its check took when it was
+  collected. The key covers everything the check read, the compiled code included, and the build
+  keys on it. The source hash covers only what needs no compiler (the definition, the subjects or
+  what they are built from, and the checker's identity), so the standard test (`collect-verdicts
+  --source`) compiles nothing and finishes in seconds. It fails on a row whose source is stale or
+  whose item is gone. It cannot tell a missing row from an item the compiler declines, so a compiler
+  change that alters code, or a new compilable definition, shows in the build's summary line
+  (`collect-verdicts --check` fails on it). After a change to a definition, a map, a family or the
+  checker, run `pnpm --filter @notatio/combinatorics run collect-verdicts` and commit the file.
+  `--all` re-checks every row on the current engine and refreshes the seconds; `--only <step>`
+  narrows a run; `--shards n` sets the processes per step. An edit to a checker file
+  (`scripts/compile-maps.ts`, `scripts/family-checks.ts`, `src/statistics/generate-compiled.ts`, the
+  families' `epsil.ts`, `types.ts`, `work.ts`) changes every key, so every row is re-checked
+  (hours); batch such edits. The nightly's `deep-crosschecks` re-checks the whole snapshot on the
+  current engine in sixteen parts (`VERDICT_PART=i/16`), balanced by the recorded seconds; raise the
+  count when the snapshot grows.
 
 ## Code
 
