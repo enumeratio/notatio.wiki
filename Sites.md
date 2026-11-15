@@ -1,6 +1,6 @@
 # Sites
 
-Status: **agreed, not built.** Today one VitePress site in `web/` serves everything at
+Status: **agreed, partly built**: the ledger and the `_redirects` file exist (§7 steps 1 and 2); the second site does not. Today one VitePress site in `web/` serves everything at
 enumeratio.dev. This page is the plan for two sites, one per name ([[Names]]), and the promise
 the catalogue's URLs make. How the current site deploys is on
 [[CI and Deployment|CI-and-Deployment]].
@@ -22,8 +22,9 @@ as content for its notebook and examples.
 **Where a head's page goes.** By its package. A head from a `presentation`-layer package
 (`enumeratio.layer` in `package.json`) or from `boxes` is notatio's; every other head is the
 catalogue's. `boxes` is named because it sits in the `base` layer: `structures` builds on it.
-A field in `package.json` should state the site, so the rule reads one value and has no
-exception list.
+A package's site follows its npm scope, and the `package.json` field that once stated it is
+gone. Every package is `@notatio/*` today; a data package under `@enumeratio/*` would belong
+to enumeratio.dev.
 
 Each site links the other absolutely. A package's docs link the catalogue as
 `https://enumeratio.dev/…` and notatio as `https://notatio.app/…`, so a page reads the same on
@@ -53,9 +54,8 @@ decided.
 
 ## 3. Redirects
 
-Today's redirects are HTML stubs written at build (a meta refresh and a canonical link). They
-become real redirects in a Cloudflare Pages `_redirects` file, generated at build from the
-same tables:
+Redirects are 301 rules in a Cloudflare Pages `_redirects` file, generated at build from the
+same tables (`web/.vitepress/redirects.ts`):
 
 - a family that moves hosts is one rule with a splat:
   `/reference/component/*` to `https://notatio.app/reference/component/:splat`;
@@ -114,8 +114,8 @@ the links in package READMEs.
 
 Each step leaves every published URL working.
 
-1. **Ledger and test** on the site as it is. Nothing moves.
-2. **`_redirects`** replaces the HTML stubs, with the same sources and targets.
+1. **Ledger and test** on the site as it is. Nothing moves. Built: `web/ledger.tsv` and its test.
+2. **`_redirects`** replaces the HTML stubs, with the same sources and targets. Built.
 3. **Shared theme** split out of `web/`, still one site.
 4. **The notatio app** builds and deploys to notatio.app, serving its pages. The same pages
    stay on enumeratio.dev, with their canonical link pointing at the new host.

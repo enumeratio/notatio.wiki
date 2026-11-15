@@ -1,6 +1,6 @@
 # Site build: which route, and where the time goes
 
-> **Speculative.** A proposal, not adopted.
+> **Speculative.** Partly adopted: the tarball check reports through a rolling `nightly-fixup` issue (`tarball.yml`) and passes (#1347). Steps 4 to 6 below, and the options that depend on them, are a proposal.
 
 Two questions that are usually asked together: should the gate build the site from the packages' built output instead of their source, and why does the build take as long as it does. The numbers are read from the CI logs of green runs on `main`; nothing here was measured on a build box. What still needs measuring is listed at the end.
 
@@ -39,7 +39,7 @@ For scale, the site build is not the slow job. The `dist` job's setup step took 
 
 ## 3. Options
 
-1. **Leave the gate on source and repair the nightly.** The gate keeps building what the tree says. The tarball check gets a rolling issue like the other advisory sweeps, and its three failing steps are fixed, so the published shape is checked every night and someone hears when it breaks.
+1. **Leave the gate on source and repair the nightly.** The gate keeps building what the tree says. The tarball check gets a rolling issue like the other advisory sweeps, and its three failing steps are fixed (done, #1347), so the published shape is checked every night and someone hears when it breaks.
 2. **Switch the gate to `SITE_FROM_PACKAGES=1`.** The site job already depends on `dist`, and the build cache makes a stale `dist` unlikely in CI. It would catch a broken `exports` map on the pull request instead of the next morning. It would not catch what packing catches, a local `vitepress build` could still ship a stale `dist`, and `vitepress dev` must stay on source for hot reload, so the gate would no longer build what a developer sees.
 3. **Add the cheap half of the tarball check to the gate.** `pack` and `static` take a few seconds: every package is packed and read as a consumer would read it. That catches the publish-shape errors at the pull request without changing how the site is built. The site-from-tarballs build stays nightly.
 4. **Cut the first phase.** The route loaders' output depends only on the records and the packages, both of which the build cache already hashes. Their result can be a cached build output, restored when nothing it reads has changed, as the packages' own outputs are.
@@ -50,9 +50,9 @@ For scale, the site build is not the slow job. The `dist` job's setup step took 
 
 In this order; each step stands alone.
 
-1. **The tarball check reports.** `tarball.yml` files and updates a rolling issue labelled `nightly-fixup` when a step fails, and closes it when all pass, as the other nightly sweeps do.
-2. **The site step builds.** `web/.vitepress/config.mts` and `web/.vitepress/vendor.ts` stop reaching into `packages/` when `SITE_FROM_PACKAGES=1`: the `components` directory is found by resolving the installed package, and the alias scan is already skipped. Then whatever fails next, found with `node tools/tarball-check/run.ts --only site --probe-sources`.
-3. **`static` and `census` pass**, each as its own fix, from the report.
+1. **The tarball check reports.** Built. `tarball.yml` files and updates a rolling issue labelled `nightly-fixup` when a step fails, and closes it when all pass, as the other nightly sweeps do.
+2. **The site step builds.** Built (#1347). `web/.vitepress/config.mts` and `web/.vitepress/vendor.ts` stop reaching into `packages/` when `SITE_FROM_PACKAGES=1`: the `components` directory is found by resolving the installed package, and the alias scan is already skipped. Then whatever fails next, found with `node tools/tarball-check/run.ts --only site --probe-sources`.
+3. **`static` and `census` pass**, each as its own fix, from the report. Built (#1347).
 4. **The gate runs `pack` and `static`.** A step in `ci.yml`'s `check` job: `node tools/tarball-check/run.ts --only static`. Only once step 3 has it green.
 5. **The build says where its time went.** The route loaders and the record assembly print their own durations under an environment variable, and the `site` job's three phases go into the perf history the nightly keeps (`tools/perf`), so a slower build shows as drift.
 6. **Cache the first phase**, if step 5 shows it is the loaders and not the record parse: the loaders' output written as a build output of `web`, keyed as `tools/ci/dist-cache.ts` keys a package.

@@ -24,6 +24,7 @@ Proposals:
 - [[Nucleus Facade|Speculative-Nucleus-Facade]]: what a library may take from compute-engine.
 - [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]: who owns an expression's code, where it runs, who draws the answer.
 - [[Compute Host|Speculative-Compute-Host]]: a served kernel, and a reference syntax for objects.
+- [[Arbitrary-Precision Speed|Speculative-Arbitrary-Precision-Speed]]: where the time goes in big-number special functions and `GCD`.
 
 ## enumeratio
 
@@ -49,6 +50,7 @@ Proposals:
 - [[Units and Dimensions|Speculative-Units-and-Dimensions]]: units installed by libraries, one notion of dimension.
 - [[Package Scopes|Speculative-Package-Scopes]]: libraries installed once, enabled per scope.
 - [[Per-Package Repositories|Speculative-Per-Package-Repos]]: libraries in their own repositories.
+- [[Combinatorics in compute-engine|Speculative-Combinatorics-in-CE]]: the collections, statistics and maps as an optional library in compute-engine's repository.
 
 ## notatio
 
@@ -71,6 +73,7 @@ Proposals:
 - [[Native Rendering|Speculative-Native-Rendering]]: boxes on mobile without web components.
 - [[Sessions as Data|Speculative-Sessions-as-Data]]: how a web kernel carries calls and a session's record.
 - [[Docs as Notebooks|Speculative-Docs-as-Notebooks]]: the documentation written as notebook documents.
+- [[Site Build|Speculative-Site-Build]]: building the site from the packages' output, and where its time goes.
 
 ## Archive
 

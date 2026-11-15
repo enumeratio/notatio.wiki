@@ -2,7 +2,7 @@
 
 Scope: every place our code replaces, wraps, shadows or reimplements what compute-engine does ("compute-engine does X; we make it do Y"). A head compute-engine does not have is not an override and is left out, except where it duplicates one of its heads under another name.
 
-Measured on the pinned compute-engine 0.186.0 and on 0.187.0 (installed under `.scratch/ce187`; the pin is unchanged). For each site: what bare compute-engine answers (`bare.mjs`), which reference examples change value with the site disabled (`ablate.ts`, 18,515 examples), and the commit that added it. The data and scripts stayed on the audit's build host, not in the repo.
+An audit taken at compute-engine 0.186.0 and 0.187.0 (the second installed under `.scratch/ce187`). For each site: what bare compute-engine answers (`bare.mjs`), which reference examples change value with the site disabled (`ablate.ts`, 18,515 examples), and the commit that added it. The data and scripts stayed on the audit's build host, not in the repo.
 
 Counts over the 435 override sites in the symbol packages, `ce-patches`, `structures` and `formats`:
 

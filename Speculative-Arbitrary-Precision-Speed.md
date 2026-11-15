@@ -108,6 +108,8 @@ For a builder working in a compute-engine checkout.
 
 This one is ours, and a profile changes what the fix is.
 
+The fix below landed in #1344: `lehmerGcd` uses a wide window with the bit length carried between steps. The profile and measurements that follow are the record of why, taken before it.
+
 **What runs.** compute-engine's `GCD` is Euclid with `%`. `declareFastGcd` (`packages/symbols/arithmetic/number-theory/src/declare-fast-gcd.ts`) replaces it for integers with `hybridGcd`, which calls `lehmerGcd` (`packages/symbols/arithmetic/residues/src/arith.ts`) at 512 bits and above. So the kernel is already Lehmer's algorithm.
 
 **Measured**, eight pairs of 10000-bit integers, each evaluation on a freshly boxed expression:
