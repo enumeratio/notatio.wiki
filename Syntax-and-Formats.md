@@ -25,9 +25,10 @@ InputForm, see below), so what you type is what you get back.
   and LaTeX is the escape hatch, not the other way round.
 - **AsciiMath** and **MathML** read whole lines behind `:asciimath` / `:mathml` (`-i asciimath`,
   `-i mathml` on the command line) and import through the registry. They are notation, not
-  a program: they reach an expression through TeX (AsciiMath, by asciimath2tex) or boxes
-  (MathML, `parseMathML`) and compute-engine's LaTeX parser, until MakeExpression reads boxes
-  directly (see [[Roadmap]]).
+  a program. MathML is read into boxes (`parseMathML`) and from boxes to an expression
+  (`makeExpression`), with TeX only for a box `makeExpression` declines. AsciiMath still reaches
+  an expression through TeX (asciimath2tex) and compute-engine's LaTeX parser
+  ([[AsciiMath onto boxes|Speculative-AsciiMath-Boxes]]).
 - We lean on **Epsil**, not a fork — the goal is compute-engine's syntax as-is.
   Restricting an attribute or cell to one expression is a gate over it, not a new
   grammar.
