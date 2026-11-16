@@ -74,7 +74,7 @@ Boxing and conversion are not it. A prototype of the `Zeta` series written strai
 | | Option | Expected gain | Whose code | Evidence |
 | --- | --- | --- | --- | --- |
 | A | **Powers at primes.** In `Zeta`'s series, compute `p^(-s)` only for primes and build each composite's by one rounded multiplication | 2.1× on `Zeta` at non-integer s | compute-engine | Prototype: 1.10 ms to 0.51 ms, the same 30 digits |
-| B | **One guard, sized by the kernel.** The kernel's guard covers the operand's, so 30 digits asked is about 40 to 44 working digits, not 64 | 1.6× to 2× on `Zeta`; something like it on every kernel | compute-engine | Prototype: 0.51 ms to 0.33 ms at 44 digits, 0.28 at 40, still 30 correct digits on that input. The accuracy grid is not run. |
+| B | **One guard, sized by the kernel.** The kernel's guard covers the operand's, so 30 digits asked is about 40 to 44 working digits, not 64 | 1.6× to 2× on `Zeta`; something like it on every kernel | compute-engine | Prototype: 0.51 ms to 0.33 ms at 44 digits, 0.28 at 40, still 30 correct digits on that input. The accuracy grid (§8) does not support a constant that low. |
 | C | **Cache `ln k` for small integers** per working precision, as mpmath does | Up to 2× on what powers remain after A; small in total | compute-engine | Counted, not prototyped |
 | D | **Round the exponent before `exp`** inside non-integer `pow` | 10 to 20% of a power | compute-engine | Read from the operand sizes |
 | E | **Bernoulli coefficients as `BigDecimal`, once per precision**, in `Gamma` and `PolyGamma`, as the Hurwitz kernel has them | 1.2× to 1.5× on those two | compute-engine | Counted, not prototyped |
@@ -89,7 +89,7 @@ A and B together take `Zeta(3/7)` at 30 digits from 1.10 ms to about 0.3 ms in t
 ## 4. Lean
 
 1. **A first.** It is measured, it is small, and it has no accuracy question: the same series, the same terms and the same working precision, with each `(k+1)^(-s)` reached by a handful of rounded multiplications where the guard has 34 digits to spare.
-2. **B second, as a measured study and not a constant.** The guards were set against hard cases, and the rule is to decline before answering wrong. So the work is a grid against mpmath per kernel, and the outcome is a guard each kernel sizes from its own cancellation, as the Hurwitz planner already does. It needs a build box.
+2. **B second, as a measured study and not a constant.** The guards were set against hard cases, and the rule is to decline before answering wrong. So the work is a grid against mpmath per kernel, and the outcome is a guard each kernel sizes from its own cancellation, as the Hurwitz planner already does. The grid is run (§8): no smaller constant holds, and what breaks first is where the cancellation is.
 3. **E and F for `Gamma`**, which has the largest ratio and the least of its time in powers.
 4. **Not H, I or J.**
 
@@ -135,8 +135,41 @@ Our Lehmer is slower than the plain binary GCD written for this comparison. (The
 
 ## 7. To measure on a build box
 
-- **The accuracy grid for B**: each kernel against mpmath at 30, 50 and 100 digits, over the bench's generators and the hard cases (near a pole, large arguments, the reflection), at each candidate guard.
+- **The accuracy grid for B**: run, §8.
 - **A CPU profile on an unminified compute-engine**, per kernel, to split what this page could only count.
 - **`Gamma`**: the shift against the series, to size E and F.
 - **The GCD threshold** on the bench's runner.
 - **The bench's own inputs**: some random rationals land on exact paths (an integer or half-integer argument, an integer `a`), so a few samples time something other than the kernel. How many, per case.
+
+## 8. The accuracy grid, measured
+
+Run on a build box on 2026-11-15, as a measurement: nothing is proposed or changed. compute-engine 0.187.1, with the two constants made readable from the environment and the switch shown inert (every result with no variable set equals the unmodified build's). Oracle: mpmath 1.3.0 at 30 digits more than asked. A value is wrong when it is more than one unit of the last asked digit off; a declined call is not wrong.
+
+The grid: 19 kernels, 30, 50 and 100 digits, kernel guard 24, 20, 16, 12, 8, 4 against operand guard 10, 5, 0. Inputs are the bench's distributions and the hard cases: both sides of each pole and zero down to 10^-12, arguments up to 10^300, the reflection side, rationals with long denominators, decimals longer than asked. Real arguments only. A rerun of `Zeta`'s whole grid gave the same errors.
+
+**The operand guard cannot drop.** At 5 digits, 10 of the 14 kernels that use it give wrong values the default gets right (rationals around 10^6 to 10^9, `Beta` next to a pole of Γ); the other four first fail at 0. Five heads have no operand guard at all (`Binomial`, `Factorial`, `GammaRegularized`, `BetaRegularized`, `ClausenCl`), and they are the ones with few-unit errors on ordinary rationals at the default: `Binomial` on half of the bench's draws.
+
+**The kernel guard can drop on ordinary inputs, and buys little where it can.** The smallest kernel guard at which nothing is wrong or declined that the default answers, with the operand guard at 10:
+
+| Kernel guard | Kernels | Time against the default |
+| --- | --- | --- |
+| 16 | `Zeta`, `Digamma`, `GammaLn`, `LogGamma` | Within noise; `Zeta` at 30 digits about 9% |
+| 12 | `Gamma`, `PolyGamma`, `Factorial` | Within noise to 15% |
+| 8 | `HurwitzZeta`, `DirichletEta`, `PolyLog`, `LerchPhi`, the incomplete gammas | `HurwitzZeta` 648 against 928 µs at 30 digits; `DirichletEta` 1,964 against 3,794 |
+| 4 | `Trigamma`, `Beta`, `BarnesG`, `BetaRegularized`, `ClausenCl` | About 10 to 25% |
+
+`Binomial` needs 4, 8 and 12 at 30, 50 and 100 digits.
+
+What fails first below those is the neighbourhood of a zero or a pole and arguments near 10^9: `Digamma` beside its zero at 1.4616, `GammaLn` beside 1 and 2, `Zeta` beside its trivial zeros, `Gamma` at 10^9. `Zeta` at kernel guard 8, which is 48 working digits for 30 asked, is wrong on 43 inputs at 30 digits, against 2 at the default. So option B's 40 to 44 working digits is not safe as a constant, and where a smaller constant is safe the time barely moves. That leaves the other half of the lean: a guard the kernel sizes from its own cancellation, small on ordinary inputs and large beside a zero.
+
+**Wrong at the default guards, whatever the guard.** 14 of the 19 kernels give a wrong value somewhere on the grid at 24 and 10; only `GammaLn`, `Digamma`, `Trigamma`, `PolyGamma` and `BarnesG` give none. The ones that do not depend on the guards:
+
+- `HurwitzZeta` at negative non-integer a, `LogGamma` at negative x, and `PolyLog` and `LerchPhi` as z nears 1 answer at double precision inside a bignum, `HurwitzZeta` with a spurious imaginary part.
+- `Zeta` and `Gamma` at arguments near 10^15 answer `Infinity` where the value is finite.
+
+Also at the default: `DirichletEta` at odd integers is one to three units off.
+
+These are being rechecked on the current engine before anything is drafted for upstream.
+
+**Not covered**: complex arguments; precisions other than 30, 50 and 100; guards between the grid's steps of four; `LambertW`, `DirichletL` and `RisingFactorial`; the bench's own seeds (the draws are the lane's). The incomplete gammas at kernel guard 4 ran under a two-second budget, so a timeout there is not a proven hang. The engine has moved on since 0.187.1.
+
