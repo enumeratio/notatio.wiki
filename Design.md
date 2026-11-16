@@ -23,6 +23,7 @@ Proposals:
 - [[Lazy Notation|Speculative-Lazy-Notation]]: notation that arrives with its library.
 - [[Nucleus Facade|Speculative-Nucleus-Facade]]: what a library may take from compute-engine.
 - [[Kernels and Front Ends|Speculative-Kernels-and-Front-Ends]]: who owns an expression's code, where it runs, who draws the answer.
+- [[Equality and sameness|Speculative-Equality]]: the three kinds of "the same", `SameTest` on the pairing heads, and where our defaults disagree with compute-engine's.
 - [[Function properties|Speculative-Function-Properties]]: the `Function*` heads that exist as a classifier, and a condition kernel to put under them upstream.
 - [[Compute Host|Speculative-Compute-Host]]: a served kernel, and a reference syntax for objects.
 - [[Arbitrary-Precision Speed|Speculative-Arbitrary-Precision-Speed]]: where the time goes in big-number special functions and `GCD`.

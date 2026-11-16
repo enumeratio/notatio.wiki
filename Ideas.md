@@ -13,11 +13,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 ([[Contributing]], "Upstreaming to compute-engine").
 
 - **`FullSimplify`.** The most-used head on the Wolfram frontier that has no answer here.
-- **Equality and `SameTest`.** compute-engine has `IsSame` (structural), `Same` (evaluates,
-  variadic) and `Equal`. Wolfram has `SameQ`, `Equal` and a `SameTest` option taking a binary
-  predicate, used for "within tolerance" and "equal up to". Align with that, and decide whether
-  a named tolerance head earns a place
-  ([[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]).
 - **A bare `e` or `i` reads as a constant in Epsil**, so an example cannot use either as a
   variable. Rows rename them until it is settled upstream
   ([[Foreign Names|Speculative-Foreign-Names]]).
