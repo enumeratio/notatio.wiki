@@ -46,6 +46,7 @@ Proposals:
 - [[Statistics as Fields|Speculative-Statistics-as-Fields]]: statistics and maps as fields of a collection's elements.
 - [[Combinatorics Layering and Plausible|Speculative-Combinatorics-Layering-and-Plausible]]: each area owns its carriers; Plausible as heads.
 - [[Options, Restrictions and Orders|Speculative-Options-Restrictions-and-Orders]]: the vocabulary of carriers, orders and options.
+- [[Names in the modular package|Speculative-Modular-Names]]: every head of `@notatio/modular`, what it is, and a rename table.
 - [[Collections without kernels|Speculative-Collections-Without-Kernels]]: the catalogued collections that nothing declares, sorted by what each needs.
 - [[Named restrictions|Speculative-Named-Restrictions]]: a restriction by a predicate that resolves to the collection the catalogue names for it.
 - [[Posets|Speculative-Posets]]: finite posets as a carrier.
