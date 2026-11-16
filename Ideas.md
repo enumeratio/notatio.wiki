@@ -46,9 +46,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 - **Scenes.** Every display we draw into (a plot, a worksheet, a 3-D view) as a scene with its
   own coordinates and camera, after Wolfram's `GeometricScene`; projective geometry over
   Cl(p,q,1) as one of them ([[Graphics and Space|Speculative-Graphics-and-Space]]).
-- **AsciiMath read onto boxes.** MathML input is read into boxes and from boxes straight to
-  an expression (`makeExpression`, [[Boxes]]). AsciiMath still reaches an expression through
-  TeX, which loses what TeX cannot say; a reader onto boxes puts it on the same path.
 - **Render-environment heads.** `ClientOnly` as a condition on the environment, and its kin:
   callouts, disclosure, tabs, badges.
 - **A survey of neighbouring systems** (VitePress, MDX, Observable, Jupyter, Quarto, Wolfram
