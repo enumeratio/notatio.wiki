@@ -133,6 +133,7 @@ Reading it:
 - **Modeled.** The automorphism, distinct-up-to-isomorphism, pattern and polynomial rows (33 statistics) were each read from FindStat's definition in Python and compared with every crawl row. 31 agree on all rows. 26 of those need nothing this design adds: the nine automorphism ones and the ten patterns are a fold over the n! orders of the vertices (5,040 at n = 7), and seven of the polynomial ones are subset expansions. Three need `CanonicalGraph` (`87`, `299`, `1349`) and two need `UnlabeledGraphs(n)` (`86`, `1704`). Left out: `1795`, whose row for the single vertex contradicts its own code, and `1834`.
 - **Titles the rows contradict**, found by modeling: `364` is the exponent of the automorphism group, not the description's least common multiple of orbit sizes (which is wrong on 143 of 1,200 rows); `1796` divides the number of spanning trees, 0 for a disconnected graph, not the Tutte value at (1, 1); `86` counts spanning subgraphs only.
 - No adopted graph statistic folds over `Permutations(n)` today, so that is the first thing a batch tries: 19 of the 26 depend on it.
+- **Decided** (Dean, 2026-11-15): the head names the triage proposes for the 26, and its recommended answers. `AutomorphismGroupSize` joins the existing tree head as an overload; the ten patterns are `Minimum…PatternOccurrenceCount` through one helper; the folds decline past a cap on n and the polynomial ones past a cap on edges; `1795` and `1834` stay out; the five that need the canonical form or the collection wait for it.
 - "The whole collection" (not modeled) needs `UnlabeledGraphs(n)` itself and a statistic per member: 1,044 members at n = 7, each compared with the argument. Likely interpreted, with a cap.
 - The subsets, colourings and orders rows are the same kind of work as the adopted 159 (bitmask folds, a fold over `Permutations(n)`), only costlier. They are batches of their own and do not wait on this.
 - The last three rows stay out.
@@ -152,6 +153,8 @@ All 24 were then modeled in Python, each reading compared with every crawl row u
 - Images reach 12 vertices and more, which is why the comparison cannot be a double (§2).
 
 Names, and the order of the new vertices where a map creates them, are in the maps triage.
+
+**Decided** (Dean, 2026-11-15): the names the triage proposes and its recommended answers. One `UnderlyingGraph` head over binary trees, ordered trees and posets; `LineGraph` as an overload of the head that exists; `GraphComplement` and `GraphSquare`; both sides of every comparison through the canonical form, by the search of §2 (the triage asked for a refinement kernel before §2's measurements on symmetric images, which make it unnecessary); the finder's comparison changes in the same lane; the core waits.
 
 ## 6. Crosscheck, snapshot and finder
 

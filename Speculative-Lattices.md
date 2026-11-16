@@ -174,15 +174,17 @@ Weakest even at 6: `St001719` (2 values), `St001624`, `St001881`, `St001845` (2 
 
 Recommendation: key the cap by FindStat collection, not carrier (the item already carries `collection`), with Lattices at least 6 in the standard run and 7 in a deep run, and keep the snapshot through 7. If the standard run's cost of 78 lattices times 23 statistics is too much, take 6 and accept two statistics that first vary at 6 (`St000550` vs `St000551`, `St001719`) being checked on a single lattice class each.
 
-## Open questions for the owner
+## Questions for the owner
 
-1. **How does a lattice statistic decline, and how is `IsLattice` declared?** Recommended: probe before any statistic is written (the builder's first step); a definition whose else branch leaves the head's own call unevaluated, and `IsLattice` as an area definition with `result: "boolean"`. Why: the first slice only has numeric answers; "decline rather than answer wrong" is an AGENTS.md rule and 0 is wrong here. Not checked.
-2. **Is the empty poset a lattice?** Recommended: yes. FindStat's rows say it is (`([],0)` for `St001754`, `St001990`), the definition is vacuous, and the guard order is unchanged. Counts give 0; statistics with no natural value decline.
-3. **Cap the sweep by collection?** Recommended: yes, Lattices 7 deep, 6 or 7 standard, with the snapshot through 7. Why: with the carrier's cap of 5 the standard run holds `St001719` to one value and cannot tell `St000550` from `St000551` (measured above).
-4. **Slice size.** Recommended: all 23, tier 2 last so it can drop without touching tier 1. Why: tier 1 is where the verification is strongest and the cost lowest, tier 2 is 2^n but needs nothing new. If compile or standard-run time of tier 2 is too high at n = 7, ship tier 1 and keep tier 2 for the next batch.
-5. **Names.** Recommended: `LatticeCenterRank` (the rows count the rank of the Boolean center; the title says binary logarithm of its size) and `LatticeBreadth` (`Breadth` is a permutation statistic). Why: bare names where free, prefixed only for `Breadth`, and `CenterSize` is taken. Alternatives: `CenterBinaryLogarithm`; `BreadthOfLattice`.
-6. **`ZeroDivisorCount` bare or prefixed?** Recommended: bare. Free today; a ring statistic with the same name would take the prefix then, as `GraphLeafCount` did.
-7. **A separate area file?** Recommended: `posets/src/statistics.lattices.ts`, `LATTICE_STATISTICS`, joined into the area's list, with its own record `domain: "Lattice statistics"`. Why: one carrier, two domains; the `Poset` carrier record and `Lattices(n)` stay untouched, and `Lattices(n)`, a restriction of `Posets(n)`, waits for that collection (out of scope here).
+All are decided as recommended (Dean, 2026-11-15).
+
+1. **How does a lattice statistic decline, and how is `IsLattice` declared?** Decided: probe before any statistic is written (the builder's first step); a definition whose else branch leaves the head's own call unevaluated, and `IsLattice` as an area definition with `result: "boolean"`. Why: the first slice only has numeric answers; "decline rather than answer wrong" is an AGENTS.md rule and 0 is wrong here. Not checked.
+2. **Is the empty poset a lattice?** Decided: yes. FindStat's rows say it is (`([],0)` for `St001754`, `St001990`), the definition is vacuous, and the guard order is unchanged. Counts give 0; statistics with no natural value decline.
+3. **Cap the sweep by collection?** Decided: yes, Lattices 7 deep, 6 or 7 standard, with the snapshot through 7. Why: with the carrier's cap of 5 the standard run holds `St001719` to one value and cannot tell `St000550` from `St000551` (measured above).
+4. **Slice size.** Decided: all 23, tier 2 last so it can drop without touching tier 1. Why: tier 1 is where the verification is strongest and the cost lowest, tier 2 is 2^n but needs nothing new. If compile or standard-run time of tier 2 is too high at n = 7, ship tier 1 and keep tier 2 for the next batch.
+5. **Names.** Decided: `LatticeCenterRank` (the rows count the rank of the Boolean center; the title says binary logarithm of its size) and `LatticeBreadth` (`Breadth` is a permutation statistic). Why: bare names where free, prefixed only for `Breadth`, and `CenterSize` is taken. Alternatives: `CenterBinaryLogarithm`; `BreadthOfLattice`.
+6. **`ZeroDivisorCount` bare or prefixed?** Decided: bare. Free today; a ring statistic with the same name would take the prefix then, as `GraphLeafCount` did.
+7. **A separate area file?** Decided: `posets/src/statistics.lattices.ts`, `LATTICE_STATISTICS`, joined into the area's list, with its own record `domain: "Lattice statistics"`. Why: one carrier, two domains; the `Poset` carrier record and `Lattices(n)` stay untouched, and `Lattices(n)`, a restriction of `Posets(n)`, waits for that collection (out of scope here).
 8. **A `Lattice` protocol bridge** (`GreatestLowerBound` and `LeastUpperBound` on a `Poset`): out of scope; the joins and meets here are tables, not those heads.
 
 ## Measured versus assumed
