@@ -17,7 +17,7 @@ No new carrier. A graph up to isomorphism is the `LabeledGraph` whose rank in `L
 The work, in order:
 
 1. **The snapshot rule for graph statistics.** A small change of its own, after the posets slice lands (§6). In CI the 159 statistics are held to FindStat on seven graphs without edges and one edge.
-2. **The canonical form and the collection** (one lane, §9): `CanonicalGraph`, the kernel, `UnlabeledGraphs(n)`, `IsIsomorphicGraph` through the kernel.
+2. **The canonical form and the collection** (one lane, §9): `CanonicalGraph`, the kernel, `UnlabeledGraphs(n)`, `IsIsomorphicGraph` through the kernel. Built in #1380 (open); what the lane measured is under "As built" in §2.
 3. **Graph-valued maps**: 20 of the 24 unadopted maps that touch graphs have a graph, a poset or a lattice for an image. They have their own triage, a draft not yet on the wiki.
 4. **Statistics the canonical form unlocks**: 30 of the 154 unadopted ones (§4).
 
@@ -48,7 +48,7 @@ Why this code and not another:
 
 - It is a collection we have. The canonical representative, its rank among labeled graphs, and the order of the unlabeled collection are one definition, and a test can hold the induced order.
 - [[Posets|Speculative-Posets]] §9 answer 2 leans to the same pair numbering for posets, so a naturally labeled poset's code is its comparability graph's rank here.
-- Sage's `canonical_label` and nauty's canonical form depend on the algorithm's choices and cannot be stated as a definition. The least rank can: `Min` over `Permutations(n)`.
+- Sage's `canonical_label` and nauty's canonical form depend on the algorithm's choices and cannot be stated as a definition. The least rank can: the least over the n! relabelings.
 
 What it looks like (measured, n ≤ 8): the graph without edges is first (rank 0), then one edge `[1,2]` (rank 1), then the path `[1,2],[1,3]` (rank 3); the complete graph is last, and before it the complete graph without the edge `[n−1, n]`. Edges gather on the low labels.
 
@@ -79,11 +79,22 @@ Measured in Python against brute force over all n! labelings, on every class thr
 | 8 | 133,632 | 12,346 | 381 | 37 s |
 | 9 | 3,160,576 | 274,668 (A000088) | not run | not run |
 
-The n = 8 run gave 12,346 classes and contains every n = 8 spelling in the crawl. The time in TypeScript is not measured; if a tenth of Python's, the first `UnlabeledGraphs(8)` takes a few seconds, which is too slow for a page and fine for a test.
+The n = 8 run gave 12,346 classes and contains every n = 8 spelling in the crawl. In TypeScript the first `UnlabeledGraphs(8)` takes about 0.6 s (as built, below).
 
 **If the search needs to be faster.** Colour refinement (degree, then the multiset of neighbours' colours) leaves many labelings on graphs, unlike posets: after refinement and twin collapse the classes at n = 8 average 41 labelings and 3,070 of the 12,346 keep more than one (posets at n = 8: 1.55). Refinement is not a canonical form by itself here, and it does not give the least rank, so it can only prune the search above, by proving two tied candidates equivalent. Not needed through n = 7.
 
-**Where the definition reaches.** The Epsil definition of `CanonicalGraph` is n! ranks: usable interpreted to about n = 6. The definition of the collection is every rank below 2^C(n,2) tested against n! relabelings: n ≤ 4 in the standard run (64 × 24), n = 5 in a deep one (1,024 × 120). Past that the kernel is held by the counts (A000088) and by the crawl's spellings, each of which must canonicalize into the list.
+**Where the definition reaches.** The Epsil definition of `CanonicalGraph` is n! ranks. The definition of the collection is every rank below 2^C(n,2) tested against n! relabelings: n ≤ 4 in the standard run (64 × 24), n = 5 in a deep one (1,024 × 120). Past that the kernel is held by the counts (A000088) and by the crawl's spellings, each of which must canonicalize into the list.
+
+**As built** (#1380, open; the lane's measurements on a build box):
+
+- **The search is depth-first with a best-so-far bound**, on plain numbers. Level by level, as the prototype ran it, it ran out of memory on cycles.
+- **The collection.** `UnlabeledGraphs(n)` gives A000088 through 8 vertices, ascending, and stays unevaluated past 8. Brute force over all n! labelings agrees through 5 vertices. The first `UnlabeledGraphs(8)` in a fresh process takes about 0.62 s; the worst graph of each size through 8 canonicalizes in under 0.05 ms.
+- **The definitions run over the ranks of the permutations**, `0 .. n! − 1` unranked in lex order, not over `Permutations(n)`: that collection holds permutation values and does not compile. Compiled, the collection's count takes 0.3 s at n = 5 and about 86 s at n = 6; interpreted, 3 s at n = 3. The kernel is held to the definition through n = 4 in the standard run and n = 5 in a deep one, as planned.
+- **`IsIsomorphicGraph`** answers by canonical form through 16 vertices, for `LabeledGraph` values and for `Graph` objects that are undirected, unweighted and without loops. The limit is set by the path on 16 vertices (1.5 million branches, 0.2 s), not by a strongly regular graph. Directed, weighted and looped graphs keep the permutation route and its limit of 9.
+- **Open: a call that can hang.** The `CanonicalGraph` kernel declines past 30 vertices or 2 million branches, and the definition then runs: n! relabelings. So a large call can run without end where it should stay unevaluated. A map's definition cannot decline, for the reason a statistic's cannot ([[Lattices|Speculative-Lattices]], question 1).
+- **Declared cost.** The family's costs are declared `polynomial`. Declared `enumerative` with a work bound, the engine refused `Count(UnlabeledGraphs(6))`.
+- **The verdict snapshot.** A new family over `LabeledGraph` changes the compile samples, which makes every graph statistic's verdict row stale: all 159 were collected again (47 minutes) and agree. Editing a family's `declared` does the same to its own row.
+- **Wolfram.** `CanonicalGraph`'s Wolfram row is marked `domain` and has not been scanned: the transpiler hands Wolfram a bare edge list. The next rescan decides it.
 
 ## 3. Carrier and collection
 
@@ -132,7 +143,7 @@ Reading it:
 
 - **Modeled.** The automorphism, distinct-up-to-isomorphism, pattern and polynomial rows (33 statistics) were each read from FindStat's definition in Python and compared with every crawl row. 31 agree on all rows. 26 of those need nothing this design adds: the nine automorphism ones and the ten patterns are a fold over the n! orders of the vertices (5,040 at n = 7), and seven of the polynomial ones are subset expansions. Three need `CanonicalGraph` (`87`, `299`, `1349`) and two need `UnlabeledGraphs(n)` (`86`, `1704`). Left out: `1795`, whose row for the single vertex contradicts its own code, and `1834`.
 - **Titles the rows contradict**, found by modeling: `364` is the exponent of the automorphism group, not the description's least common multiple of orbit sizes (which is wrong on 143 of 1,200 rows); `1796` divides the number of spanning trees, 0 for a disconnected graph, not the Tutte value at (1, 1); `86` counts spanning subgraphs only.
-- No adopted graph statistic folds over `Permutations(n)` today, so that is the first thing a batch tries: 19 of the 26 depend on it.
+- No adopted graph statistic folds over `Permutations(n)` today, so that is the first thing a batch tries: 19 of the 26 depend on it. The canonical-form lane has since found that `Permutations(n)` does not compile and folded over the permutations' ranks instead (§2, as built).
 - **Decided** (Dean, 2026-11-15): the head names the triage proposes for the 26, and its recommended answers. `AutomorphismGroupSize` joins the existing tree head as an overload; the ten patterns are `Minimum…PatternOccurrenceCount` through one helper; the folds decline past a cap on n and the polynomial ones past a cap on edges; `1795` and `1834` stay out; the five that need the canonical form or the collection wait for it.
 - "The whole collection" (not modeled) needs `UnlabeledGraphs(n)` itself and a statistic per member: 1,044 members at n = 7, each compared with the argument. Likely interpreted, with a cap.
 - The subsets, colourings and orders rows are the same kind of work as the adopted 159 (bitmask folds, a fold over `Permutations(n)`), only costlier. They are batches of their own and do not wait on this.
@@ -186,10 +197,10 @@ All seven are decided as recommended (Dean, 2026-11-15). The names of the statis
    - It fixes the order of the collection for good: `At(UnlabeledGraphs(n), k)` is the k-th canonical rank. A different code later is a different collection.
    - The alternative with the most prior art is the greatest code with the last vertex's pairs most significant (Read's and Faradzev's orderly generation). It is hereditary in the same way and is not a collection we have.
 4. **Where the list stops.** Decided: the kernel through n = 8, declining at 9; measure the first `UnlabeledGraphs(8)` in TypeScript before deciding anything else.
-   - If it takes more than about a second: prune ties by refinement, or build n = 8 as a table, which waits on the data-tables design.
+   - If it takes more than about a second: prune ties by refinement, or build n = 8 as a table, which waits on the data-tables design. Measured: about 0.62 s, so neither.
 5. **The snapshot for graph statistics.** Decided: every row through n = 5, for all 313 statistics.
    - The cost is about 530 KB in a committed file of 949 KB. Keeping the larger sample only for adopted statistics halves that and makes the collector read our adoption list; the finder then sees less for the rest.
-6. **`IsIsomorphicGraph`'s limit.** Decided: raise it only to what a grid measures on the kernel, hard cases included (strongly regular graphs, where ties are widest), and keep declining past it.
+6. **`IsIsomorphicGraph`'s limit.** Decided: raise it only to what a grid measures on the kernel, hard cases included (strongly regular graphs, where ties are widest), and keep declining past it. Measured: 16, set by the path (§2, as built).
 7. **Unlabeled tournaments.** Decided: later, as a second reading of the same kernel; not in the first lane.
 
 ## 9. Slices
@@ -197,7 +208,7 @@ All seven are decided as recommended (Dean, 2026-11-15). The names of the statis
 Estimates in builder lanes, not measured.
 
 1. **Snapshot** (#1377; small; after posets slice 1 merges, since it adds the per-collection rule to the collector): `Graphs` through n = 5 in `collect-findstat-data.ts`, the snapshot regenerated, the standard graph crosscheck run on it. Any disagreement is written up, not fixed in the same change unless it is one line.
-2. **Canonical form and collection** (one lane, one pull request):
+2. **Canonical form and collection** (#1380, open; one lane, one pull request):
    - the kernel: the block search, checked against all n! labelings through n = 6 and against the crawl through n = 7;
    - `CanonicalGraph` with its Epsil definition and the kernel as its fast path, and its record;
    - `UnlabeledGraphs(n)`: the family with its Epsil definition and a `fast` kernel that generates by §2, counts against A000088 through 8, every crawl spelling through n = 8 canonicalizing into the list, the record with `enumerate:`, a graph glyph;
@@ -212,6 +223,8 @@ Estimates in builder lanes, not measured.
 
 Measured (Python, on the crawl and on generated graphs): the statistic and map counts; the spellings per size and one spelling per class; that the crawl's labeling is not the least rank; the search against brute force through n = 7 and its node counts; heredity through n = 7; the candidate and class counts of the generation through n = 8, and its Python time; the labelings left by refinement and twins; the shape of the eight shortest spellings; the row counts and sizes of a snapshot through n = 4, 5 and 6.
 
-Assumed: every time in TypeScript; that the Epsil definitions compile and how far they reach interpreted; the size of an n = 9 table; the triage buckets, which come from titles and code and were not modeled against rows; that the 159 adopted definitions pass a larger snapshot.
+Measured by the canonical-form lane (#1380): the times in TypeScript, that the Epsil definitions compile and how far they reach (§2, as built).
+
+Assumed: the size of an n = 9 table; the triage buckets, which come from titles and code and were not modeled against rows; that the 159 adopted definitions pass a larger snapshot.
 
 Not checked: whether `IsIsomorphicGraph` accepts a `LabeledGraph` value today; FindStat's collection id for graphs; which 52 classes most statistics lack at n = 7.
