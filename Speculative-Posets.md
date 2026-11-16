@@ -1,6 +1,6 @@
 # Posets
 
-> **Speculative.** A proposal, not adopted.
+> **Speculative.** Partly adopted: the first slice, the `Poset` carrier and its first statistics, landed in #1354. The collection, the lattices and the rest are a proposal.
 
 Adds finite posets as a combinatorial carrier so FindStat's `Posets` and `Lattices` collections (85 and 34 statistics in the crawl, none adopted) have somewhere to land. Graphs are out of scope; the last section says what carries over.
 
@@ -12,7 +12,7 @@ Add one carrier, `Poset`, with plural `Posets(n)` listing unlabeled posets by ca
 
 The work splits in two, because the statistics do not need the collection. Graph statistics are held to FindStat object by object, with no canonical form and no unlabeled collection, and the same mode serves posets (§5).
 
-- **First slice: the carrier and the statistics.** The `Poset` carrier, the FindStat reader, the object-wise crosscheck, and 28 of the 85 statistics that need only the order relation. No collection, no canonical form. §10 is the plan a builder works from.
+- **First slice: the carrier and the statistics** (built, #1354). The `Poset` carrier, the FindStat reader, the object-wise crosscheck, and 28 of the 85 statistics that need only the order relation. No collection, no canonical form. §10 is the plan a builder works from.
 - **Second slice: the collection.** `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. Its answers, 2 and 3 in §9, are decided, as are 1, 5 and 6, which the first slice needs.
 
 ## What exists
