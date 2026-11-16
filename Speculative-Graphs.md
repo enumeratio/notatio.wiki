@@ -169,22 +169,24 @@ Names, and the order of the new vertices where a map creates them, are in the ma
 - No predicate head for "is canonical": it is `CanonicalGraph(g) == g`.
 - Sage: `canonical_label`, `is_isomorphic`, `automorphism_group`, `graphs(n)` (a generator through nauty's `geng`, in its own order). OEIS: A000088, A001349 (connected). From memory, not checked: Mathlib has `SimpleGraph.Iso` and no canonical form.
 
-## 8. Open questions, with recommended answers
+## 8. Questions, with their answers
 
-1. **Carrier.** Recommended: none new; `UnlabeledGraphs(n)` restricts `LabeledGraphs(n)` (§3).
+All seven are decided as recommended (Dean, 2026-11-15). The names of the statistics and the maps are not among them.
+
+1. **Carrier.** Decided: none new; `UnlabeledGraphs(n)` restricts `LabeledGraphs(n)` (§3).
    - What would change it: wanting equality of values to mean isomorphism. Then a carrier whose value is the canonical graph, with `LabeledGraph` values converted by its constructor.
-2. **Name.** Recommended: `UnlabeledGraphs(n)` (§7).
+2. **Name.** Decided: `UnlabeledGraphs(n)` (§7).
    - `Graphs(n)` is shorter and is what FindStat, Sage and the OEIS say. It would make `Graph` and `Graphs` unrelated heads.
    - Posets differ, and that is consistent: `Poset` is the carrier's own constructor, so `Posets(n)` is its plural.
-3. **The canonical form is the least rank in `LabeledGraphs(n)`.** Recommended: yes (§1).
+3. **The canonical form is the least rank in `LabeledGraphs(n)`.** Decided: yes (§1).
    - It fixes the order of the collection for good: `At(UnlabeledGraphs(n), k)` is the k-th canonical rank. A different code later is a different collection.
    - The alternative with the most prior art is the greatest code with the last vertex's pairs most significant (Read's and Faradzev's orderly generation). It is hereditary in the same way and is not a collection we have.
-4. **Where the list stops.** Recommended: the kernel through n = 8, declining at 9; measure the first `UnlabeledGraphs(8)` in TypeScript before deciding anything else.
+4. **Where the list stops.** Decided: the kernel through n = 8, declining at 9; measure the first `UnlabeledGraphs(8)` in TypeScript before deciding anything else.
    - If it takes more than about a second: prune ties by refinement, or build n = 8 as a table, which waits on the data-tables design.
-5. **The snapshot for graph statistics.** Recommended: every row through n = 5, for all 313 statistics.
+5. **The snapshot for graph statistics.** Decided: every row through n = 5, for all 313 statistics.
    - The cost is about 530 KB in a committed file of 949 KB. Keeping the larger sample only for adopted statistics halves that and makes the collector read our adoption list; the finder then sees less for the rest.
-6. **`IsIsomorphicGraph`'s limit.** Recommended: raise it only to what a grid measures on the kernel, hard cases included (strongly regular graphs, where ties are widest), and keep declining past it.
-7. **Unlabeled tournaments.** Recommended: later, as a second reading of the same kernel; not in the first lane.
+6. **`IsIsomorphicGraph`'s limit.** Decided: raise it only to what a grid measures on the kernel, hard cases included (strongly regular graphs, where ties are widest), and keep declining past it.
+7. **Unlabeled tournaments.** Decided: later, as a second reading of the same kernel; not in the first lane.
 
 ## 9. Slices
 

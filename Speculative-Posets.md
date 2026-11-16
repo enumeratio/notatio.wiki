@@ -13,7 +13,7 @@ Add one carrier, `Poset`, with plural `Posets(n)` listing unlabeled posets by ca
 The work splits in two, because the statistics do not need the collection. Graph statistics are held to FindStat object by object, with no canonical form and no unlabeled collection, and the same mode serves posets (§5).
 
 - **First slice: the carrier and the statistics.** The `Poset` carrier, the FindStat reader, the object-wise crosscheck, and 28 of the 85 statistics that need only the order relation. No collection, no canonical form. §10 is the plan a builder works from.
-- **Second slice: the collection.** `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. It waits on answers 2 and 3 in §9. Answers 1, 5 and 6, which the first slice needs, are decided.
+- **Second slice: the collection.** `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. Its answers, 2 and 3 in §9, are decided, as are 1, 5 and 6, which the first slice needs.
 
 ## What exists
 
@@ -155,7 +155,7 @@ Estimates in builder-lane batches, not measured.
 
 ## 9. Questions, with recommended answers
 
-Each answer gives the recommendation, the reason, and what it rests on in the repository. Answers 1, 5 and 6 are decided as recommended (Dean, 2026-11-14), so the first slice is unblocked. Answers 2 and 3 gate the collection, and answer 4 gates the subset-family collections; those are open.
+Each answer gives the recommendation, the reason, and what it rests on in the repository. All six are decided as recommended: 1, 5 and 6 on 2026-11-14 and 2, 3 and 4 on 2026-11-15 (Dean). Answers 2 and 3 gate the collection, and answer 4 the subset-family collections.
 
 1. **Value shape.** Decided: naturally labeled lower-cover lists, `list<list<integer>>`, with n the length. Not `(n, covers)`.
    - A graph family passes its own n to the carrier constructor (`Tournament(n, edges)`) because an edge list cannot show an isolated vertex. A lower-cover list has an entry for every element, so a packed n has nothing to add.
@@ -163,19 +163,19 @@ Each answer gives the recommendation, the reason, and what it rests on in the re
    - The risk that argued for the pair is retired: empty inner lists type, interpret and compile (§1, probed).
    - The pair is still wanted as input, since it is FindStat's and Sage's spelling. A conversion is an overload of the target's constructor, so it is `Poset(n, relations)`: any acyclic relation, relabeled and reduced. It comes with the conversions (phase 5). Until then the FindStat reader does the same in TypeScript at the boundary.
 
-2. **Order of `Posets(n)`.** Recommended: ascending canonical code, stated in the record as the order the canonical form implies.
+2. **Order of `Posets(n)`.** Decided: ascending canonical code, stated in the record as the order the canonical form implies.
    - A collection has one order, set by the shape of what is ordered, and bit vectors order numerically: `Tournaments`, `LabeledGraphs` and `AlternatingSignMatrices` already do. The canonical code is a bit vector.
    - The canonical representative is the labeling of least code, so ordering by code uses one definition for the representative and for its rank. Any other order needs a second.
    - "By number of relations, then code" is another order, and so another collection. The precedent is `LabeledGraphsByEdges(n, m)` beside `LabeledGraphs(n)`. If the graded listing is wanted, it is `PosetsByRelations(n, k)`, later.
    - To settle before the collection ships: which pair each bit stands for. Use the pair numbering of `LabeledGraphs` (`graphs/src/families/epsil.ts`: edge k is present when bit k − 1 of the rank is set). A naturally labeled poset is determined by its comparability graph, so its code is then that graph's rank in `LabeledGraphs(n)`, and the order of posets is the induced order of a collection that exists, which a test can hold. §1 puts the first pair in the most significant bit instead; nothing measured there depends on the choice, and the antichain is first and the chain last under either.
 
-3. **Where the table starts and stops.** Recommended: no table file. The kernel answers through n = 8 from classes it generates on first use; n = 9 waits for records loaded on demand.
+3. **Where the table starts and stops.** Decided: no table file. The kernel answers through n = 8 from classes it generates on first use; n = 9 waits for records loaded on demand.
    - The repository has no mechanism for a data table (§2): `tables` is an expression, the build writes compiled code and small derived records, and nothing loads on demand. A `fast` kernel is the mechanism it does have, with a test that holds it to the Epsil definition.
    - Generation is cheap at these sizes (48,346 canonical-form calls at n = 8), so a table saves little.
    - What would change this: the first `Posets(8)` measured in a browser. If it takes more than about a second, build a table for n = 8 alone, written by the package's `build`, gitignored, and held to the kernel by a test.
    - Stopping at n = 7 is also defensible, since the crosscheck never reads past it. With a kernel, n = 8 costs nothing more to offer.
 
-4. **Names for subset families.** Recommended: `Antichains(P)`, `OrderIdeals(P)`, `LinearExtensions(P)` and `Chains(P)`, with incidence's `Chain(n)` renamed `ChainPoset(n)`.
+4. **Names for subset families.** Decided: `Antichains(P)`, `OrderIdeals(P)`, `LinearExtensions(P)` and `Chains(P)`, with incidence's `Chain(n)` renamed `ChainPoset(n)`.
    - A plural head is a collection and its singular builds a member. `Chain(n)` builds a poset, so `Chains` would read as the collection of those. The clash is in `Chain`, not in `Chains`.
    - `Chain(n)` is the odd one of its family: `BooleanLattice(n)` and `DivisorLattice(n)` say what they build. Sage names the same constructors `ChainPoset` and `AntichainPoset`. A rename is made early and without an alias, and it is small: the head is named in about twenty files outside its own record, nearly all in `incidence` (its source, tests and docs, and the examples of seven sibling records), plus a test each in `reference` and `frontend` and the site's ledger; measured at origin/main.
    - A head that takes an object and returns its parts carries no prefix where the name is clear: `ConnectedComponents(g)`, `EdgeList(g)`, `VertexList(g)`.
