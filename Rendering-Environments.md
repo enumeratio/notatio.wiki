@@ -61,5 +61,6 @@ The order is fixed: reduce, then scope, then lower. An element does `renderingOf
 `structuralOf(scopeOf(reduce(expr, env)))`, as `EnvironmentPreview.vue` does. After a static reduction no control
 is left, and the scope step returns the expression as it is.
 
-One lowering for a host, `treeOf(expr, env)`, so the scope step cannot be left out, is decided and not yet built:
-[[Speculative Rendering Environments|Speculative-Rendering-Environments]] §8.
+One lowering for a host does the three steps in order, so the scope step cannot be left out:
+`treeOf(expr, env)` in `packages/frontend/src/vdom.ts`
+([[Speculative Rendering Environments|Speculative-Rendering-Environments]] §8 has the reasoning).

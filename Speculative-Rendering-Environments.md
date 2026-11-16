@@ -323,7 +323,7 @@ live slider is not checked.
    declares `variables` already does. Against: the scope has two halves, the owner and the rewrite of `k` to `_k`,
    and the rewrite happens at lowering. This would put half the rule in the elements.
 
-**Decided: 3, named `treeOf`** (Dean, 2026-11-15). A fact that must hold on several routes belongs in one helper
+**Decided: 3, named `treeOf`** (Dean, 2026-11-15), and built in #1360. A fact that must hold on several routes belongs in one helper
 they all call.
 
 **Plan for a builder.**

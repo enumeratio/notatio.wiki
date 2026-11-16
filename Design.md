@@ -80,6 +80,7 @@ Proposals:
 - [[Plotting|Speculative-Plotting]]: plots drawn from sampled fields.
 - [[Graphics and Space|Speculative-Graphics-and-Space]]: where graphics and space sit.
 - [[Rendering Environments|Speculative-Rendering-Environments]]: the axes along which environments differ.
+- [[Document components|Speculative-Document-Components]]: callouts, disclosure and tabs as heads, and a condition on what the environment can do.
 - [[AsciiMath onto boxes|Speculative-AsciiMath-Boxes]]: an AsciiMath reader that emits boxes, sharing one symbol table with the writer.
 - [[StandardForm in the terminal|Speculative-Terminal-StandardForm]]: what the CLI already lays out on character cells, and the gaps left.
 - [[Native Rendering|Speculative-Native-Rendering]]: boxes on mobile without web components.

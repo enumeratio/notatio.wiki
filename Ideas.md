@@ -46,10 +46,10 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 - **Scenes.** Every display we draw into (a plot, a worksheet, a 3-D view) as a scene with its
   own coordinates and camera, after Wolfram's `GeometricScene`; projective geometry over
   Cl(p,q,1) as one of them ([[Graphics and Space|Speculative-Graphics-and-Space]]).
-- **Render-environment heads.** `ClientOnly` as a condition on the environment, and its kin:
-  callouts, disclosure, tabs, badges.
 - **A survey of neighbouring systems** (VitePress, MDX, Observable, Jupyter, Quarto, Wolfram
-  notebooks, Typst, Pluto) for the components they share.
+  notebooks, Typst, Pluto) for the components they share. A first table, written from memory
+  and not checked against their documentation, is on
+  [[Document components|Speculative-Document-Components]].
 - **Representations and table control**: several glyph kinds per carrier, text notations that
   round-trip, typed columns and column controls, element and identity panes.
 - **The documentation written as notebook documents**
