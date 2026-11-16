@@ -39,8 +39,6 @@ Mathematics that belongs upstream. Each would go as an issue with its pull reque
 - **Numerals as polynomial-like values**, not digit lists, so that factoradic (the Lehmer
   code) and the combinatorial number system (subset unranking) map onto the structures they
   are.
-- **Polytopes**: the cyclohedron's unrank, the vertex-only families (hypersimplex, Birkhoff,
-  type-B permutahedron), overlaying several polytopes.
 - **`KnotData`.** Deliberately not built; the knot table is parked ([[Knots]]).
 
 ## notatio
