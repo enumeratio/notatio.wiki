@@ -169,7 +169,17 @@ What fails first below those is the neighbourhood of a zero or a pole and argume
 
 Also at the default: `DirichletEta` at odd integers is one to three units off.
 
-These are being rechecked on the current engine before anything is drafted for upstream.
+**Sent upstream** (compute-engine, each an issue with its pull request, 2026-11-17):
+
+| Issue, pull request | What it does |
+| --- | --- |
+| [#608](https://github.com/cortex-js/compute-engine/issues/608), [#609](https://github.com/cortex-js/compute-engine/pull/609) | An exact-operand guard for `Binomial`, `Factorial`, `GammaRegularized`, `BetaRegularized` and `ClausenCl` |
+| [#610](https://github.com/cortex-js/compute-engine/issues/610), [#611](https://github.com/cortex-js/compute-engine/pull/611) | `DirichletEta` and `DirichletBeta` at integers |
+| [#612](https://github.com/cortex-js/compute-engine/issues/612), [#613](https://github.com/cortex-js/compute-engine/pull/613) | `LogGamma` at negative x and `HurwitzZeta` at negative a at full precision; `Gamma(a, x)` at negative x declines |
+| [#614](https://github.com/cortex-js/compute-engine/issues/614), [#615](https://github.com/cortex-js/compute-engine/pull/615) | `PolyLog` and `LerchPhi` near \|z\| = 1 decline |
+| [#616](https://github.com/cortex-js/compute-engine/issues/616), [#617](https://github.com/cortex-js/compute-engine/pull/617) | `Gamma`, `Zeta` and `DirichletEta` near 10^15 decline; `Beta` at large a and b is finite |
+
+Still open: a guard sized by the condition number, which is option B's remaining route, is being built on top of #609. `HurwitzZeta(301/3, 301/3)` keeps an error floor that is not explained and not started.
 
 **Not covered**: complex arguments; precisions other than 30, 50 and 100; guards between the grid's steps of four; `LambertW`, `DirichletL` and `RisingFactorial`; the bench's own seeds (the draws are the lane's). The incomplete gammas at kernel guard 4 ran under a two-second budget, so a timeout there is not a proven hang. The engine has moved on since 0.187.1.
 
