@@ -17,7 +17,7 @@ No new carrier. A graph up to isomorphism is the `LabeledGraph` whose rank in `L
 The work, in order:
 
 1. **The snapshot rule for graph statistics.** A small change of its own, after the posets slice lands (§6). In CI the 159 statistics are held to FindStat on seven graphs without edges and one edge.
-2. **The canonical form and the collection** (one lane, §9): `CanonicalGraph`, the kernel, `UnlabeledGraphs(n)`, `IsIsomorphicGraph` through the kernel. Built in #1380 (open); what the lane measured is under "As built" in §2.
+2. **The canonical form and the collection** (one lane, §9): `CanonicalGraph`, the kernel, `UnlabeledGraphs(n)`, `IsIsomorphicGraph` through the kernel. Built in #1380; what the lane measured is under "As built" in §2.
 3. **Graph-valued maps**: 20 of the 24 unadopted maps that touch graphs have a graph, a poset or a lattice for an image. They have their own triage, a draft not yet on the wiki.
 4. **Statistics the canonical form unlocks**: 30 of the 154 unadopted ones (§4).
 
@@ -85,13 +85,13 @@ The n = 8 run gave 12,346 classes and contains every n = 8 spelling in the crawl
 
 **Where the definition reaches.** The Epsil definition of `CanonicalGraph` is n! ranks. The definition of the collection is every rank below 2^C(n,2) tested against n! relabelings: n ≤ 4 in the standard run (64 × 24), n = 5 in a deep one (1,024 × 120). Past that the kernel is held by the counts (A000088) and by the crawl's spellings, each of which must canonicalize into the list.
 
-**As built** (#1380, open; the lane's measurements on a build box):
+**As built** (#1380; the lane's measurements on a build box):
 
 - **The search is depth-first with a best-so-far bound**, on plain numbers. Level by level, as the prototype ran it, it ran out of memory on cycles.
 - **The collection.** `UnlabeledGraphs(n)` gives A000088 through 8 vertices, ascending, and stays unevaluated past 8. Brute force over all n! labelings agrees through 5 vertices. The first `UnlabeledGraphs(8)` in a fresh process takes about 0.62 s; the worst graph of each size through 8 canonicalizes in under 0.05 ms.
 - **The definitions run over the ranks of the permutations**, `0 .. n! − 1` unranked in lex order, not over `Permutations(n)`: that collection holds permutation values and does not compile. Compiled, the collection's count takes 0.3 s at n = 5 and about 86 s at n = 6; interpreted, 3 s at n = 3. The kernel is held to the definition through n = 4 in the standard run and n = 5 in a deep one, as planned.
 - **`IsIsomorphicGraph`** answers by canonical form through 16 vertices, for `LabeledGraph` values and for `Graph` objects that are undirected, unweighted and without loops. The limit is set by the path on 16 vertices (1.5 million branches, 0.2 s), not by a strongly regular graph. Directed, weighted and looped graphs keep the permutation route and its limit of 9.
-- **Open: a call that can hang.** The `CanonicalGraph` kernel declines past 30 vertices or 2 million branches, and the definition then runs: n! relabelings. So a large call can run without end where it should stay unevaluated. A map's definition cannot decline, for the reason a statistic's cannot. Decided (Dean, 2026-11-17): a definition declines by a domain predicate read before it runs ([[Lattices|Speculative-Lattices]], question 1). For `CanonicalGraph` that is a bound on the vertices the definition may run on, read after the kernel declines; not built.
+- **Open: a call that can hang.** The `CanonicalGraph` kernel declines past 30 vertices or 2 million branches, and the definition then runs: n! relabelings. So a large call can run without end where it should stay unevaluated. Decided (Dean, 2026-11-17): a definition declines by a domain predicate read before it runs ([[Lattices|Speculative-Lattices]], question 1). For a map that predicate exists already: its `guard`, read before the body, and a map whose guard fails leaves its call. `CanonicalPoset` uses it this way, with a limit of 6 elements on what its definition may run on ([[Posets|Speculative-Posets]] §11). For `CanonicalGraph` it is a bound on vertices in the guard; not built.
 - **Declared cost.** The family's costs are declared `polynomial`. Declared `enumerative` with a work bound, the engine refused `Count(UnlabeledGraphs(6))`.
 - **The verdict snapshot.** A new family over `LabeledGraph` changes the compile samples, which makes every graph statistic's verdict row stale: all 159 were collected again (47 minutes) and agree. Editing a family's `declared` does the same to its own row.
 - **Wolfram.** `CanonicalGraph`'s Wolfram row is marked `domain` and has not been scanned: the transpiler hands Wolfram a bare edge list. The next rescan decides it.
@@ -145,6 +145,10 @@ Reading it:
 - **Titles the rows contradict**, found by modeling: `364` is the exponent of the automorphism group, not the description's least common multiple of orbit sizes (which is wrong on 143 of 1,200 rows); `1796` divides the number of spanning trees, 0 for a disconnected graph, not the Tutte value at (1, 1); `86` counts spanning subgraphs only.
 - No adopted graph statistic folds over `Permutations(n)` today, so that is the first thing a batch tries: 19 of the 26 depend on it. The canonical-form lane has since found that `Permutations(n)` does not compile and folded over the permutations' ranks instead (§2, as built).
 - **Decided** (Dean, 2026-11-15): the head names the triage proposes for the 26, and its recommended answers. `AutomorphismGroupSize` joins the existing tree head as an overload; the ten patterns are `Minimum…PatternOccurrenceCount` through one helper; the folds decline past a cap on n and the polynomial ones past a cap on edges; `1795` and `1834` stay out; the five that need the canonical form or the collection wait for it. **Decided (Dean, 2026-11-17): the batch lands uncapped.** A definition cannot leave its call unevaluated today, so the caps wait for the domain predicate ([[Lattices|Speculative-Lattices]], question 1) and come as each statistic's `where`. Until then a large graph is slow, not wrong, as with the adopted statistics.
+- **Built so far: the seven polynomial ones** (the batch's first run; the lane's measurements on a build box). `MaximalSpanningForestCount`, `StronglyConnectedOrientationCount`, `StronglyConnectedOutdegreeSequenceCount`, `ChromaticDiscriminant`, `MinimumProperColoringCount`, `TutteMonomialCount` and `TutteMinusOneSpanningTreeQuotient`, each read from the edge-subset table the adopted Tutte statistics use, and each agreeing with every crawl row through 7 vertices.
+  - Cost follows the edges, 2^m rows for m edges. Compiled: about 2 ms at 10 edges, 15 ms at 15, and 0.5 to 0.7 s at 21 (the complete graph on 7 vertices, the largest case in the crawl); `TutteMonomialCount` is 2.2 s there. Interpreted: about 16 ms × 2^m, so 15 to 30 s at 10 edges and hours at 21.
+  - The cap these want is 21 edges: no value was measured past it, and the largest value at it is under two million. The adopted Tutte statistics have the same shape and no cap either.
+  - The automorphism and pattern statistics (19) stopped in that run: a fold over `Permutations` stays interpreted (35 s at 7 vertices), since compute-engine's JavaScript target has no lowering for it. The lane has resumed them over the permutations' ranks, as the canonical form's definitions do.
 - "The whole collection" (not modeled) needs `UnlabeledGraphs(n)` itself and a statistic per member: 1,044 members at n = 7, each compared with the argument. Likely interpreted, with a cap.
 - The subsets, colourings and orders rows are the same kind of work as the adopted 159 (bitmask folds, a fold over `Permutations(n)`), only costlier. They are batches of their own and do not wait on this.
 - The last three rows stay out.
@@ -166,6 +170,14 @@ All 24 were then modeled in Python, each reading compared with every crawl row u
 Names, and the order of the new vertices where a map creates them, are in the maps triage.
 
 **Decided** (Dean, 2026-11-15): the names the triage proposes and its recommended answers. One `UnderlyingGraph` head over binary trees, ordered trees and posets; `LineGraph` as an overload of the head that exists; `GraphComplement` and `GraphSquare`; both sides of every comparison through the canonical form, by the search of §2 (the triage asked for a refinement kernel before §2's measurements on symmetric images, which make it unnecessary); the finder's comparison changes in the same lane; the core waits.
+
+**As built** (the first batch; the lane's measurements on a build box). All 16 ready maps are adopted under the proposed names, and each agrees with every row of its FindStat table up to isomorphism: `GraphComplement`, `GraphSquare`, `GraphCone`, `IsolatedVertexAddition`, `LineGraph`, `ConnectedComplement`, `OreClosure`, `DeduplicatedGraph`, `CliqueGraph`, `EndpointDeletion`, `BlockCutTree`, `ChromaticDifferenceSequence`, `InversionGraph`, `ThresholdGraph`, and `UnderlyingGraph` on binary and on ordered trees.
+
+- **The canonical form carries the comparison.** Images of 10 to 12 vertices canonicalize with no decline, and a whole table of 1,200 rows is checked in seconds once the maps are compiled. Interpreted, one map's table took nearly ten minutes.
+- **`LineGraph` is an overload** of the existing head, and the engine takes it: the head's answers on a `Graph` are unchanged. Its record is kept by hand, since the generator would overwrite the existing one.
+- **Two points the triage left open.** An ordered tree's nodes are numbered in preorder, the root 1. `GraphCone` and `IsolatedVertexAddition` give the one-vertex graph on the empty graph; every other head gives the empty graph.
+- `ConnectedComplement` follows Sage's code: a component's complement when that complement is connected, else the component.
+- **Open: the Wolfram names.** `GraphComplement` and `LineGraph` are also Wolfram functions. `GraphComplement` is a new head here and has not been tried on a Wolfram `Graph` value.
 
 ## 6. Crosscheck, snapshot and finder
 
