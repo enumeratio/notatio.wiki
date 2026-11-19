@@ -1,6 +1,6 @@
 # Posets
 
-> **Speculative.** Partly adopted: the first slice, the `Poset` carrier and its first statistics, landed in #1354. The collection, the lattices and the rest are a proposal.
+> **Speculative.** Partly adopted: the first slice, the `Poset` carrier and its first statistics, landed in #1354. The collection is built and not yet merged (§11, as built). The lattices and the rest are a proposal.
 
 Adds finite posets as a combinatorial carrier so FindStat's `Posets` and `Lattices` collections (85 and 34 statistics in the crawl, none adopted) have somewhere to land. Graphs are out of scope; the last section says what carries over.
 
@@ -13,7 +13,7 @@ Add one carrier, `Poset`, with plural `Posets(n)` listing unlabeled posets by ca
 The work splits in two, because the statistics do not need the collection. Graph statistics are held to FindStat object by object, with no canonical form and no unlabeled collection, and the same mode serves posets (§5).
 
 - **First slice: the carrier and the statistics** (built, #1354). The `Poset` carrier, the FindStat reader, the object-wise crosscheck, and 28 of the 85 statistics that need only the order relation. No collection, no canonical form. §10 is the plan a builder works from.
-- **Second slice: the collection.** `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. Its answers, 2 and 3 in §9, are decided, as are 1, 5 and 6, which the first slice needs.
+- **Second slice: the collection** (built, not yet merged; §11). `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. Its answers, 2 and 3 in §9, are decided, as are 1, 5 and 6, which the first slice needs.
 
 ## What exists
 
@@ -69,7 +69,7 @@ Cost in Python, single thread, unoptimized: building all classes through n = 9 b
 - Rank, unrank, count, membership: the sorted list of canonical codes for n. Unrank is `At`; rank is `IndexOf` after `CanonicalPoset`; membership is `valid` plus "equals its own canonical code".
 - **Where the list comes from.** The family's `fast` kernel (`FastKernel` in `collections/src/families/epsil.ts`: `count`, `unrank`, `rank`, `valid` in TypeScript) generates the classes of size n the first time it is asked and keeps them for the process. The Epsil definition is the meaning: the codes c in `0 .. 2^C(n,2) − 1` that are a strict order and equal their own canonical code, in ascending order. `tests/fast-kernels.test.ts` holds the two together on the sizes the definition can reach, and the counts are held to A000112 past that.
 - **Why not a table file.** A family's `tables` is an Epsil expression that evaluates to a flat list of integers, built once per parameters; it is hashed into the family and compiled with it. No family holds a large literal, nothing the build writes is a data table, and no record or table is loaded on demand. A generated table would be the first of its kind. Generation is cheap enough not to need one: 5,439 canonical-form calls at n = 7 and 48,346 at n = 8 (§1).
-- Feasible n: the Epsil definition through 4 in the standard run and 5 in a deep one (1,024 codes, at most 120 labelings each); the kernel through 8; n = 9 (183K classes) waits for records loaded on demand, and the kernel declines there with a message, as `IsIsomorphicGraph` declines past 9 vertices.
+- Feasible n: the Epsil definition through 4 in the standard run and 5 in a deep one (1,024 codes, at most 120 labelings each); the kernel through 9 as built (§11), declining past it with a message. The plan had been 8, with n = 9 (183K classes) waiting for records loaded on demand.
 - **Lattices.** `Lattices(n)` restricts `Posets(n)` by `IsLattice` (every pair has a join and a meet) and takes the induced order, per the restriction ruling. Measured: filtering my generated posets gives 1, 1, 1, 2, 5, 15, 53, 222 for n = 1..8, equal to the crawl's complete rows. Past n = 8 the filter over `Posets` is too slow and the table carries its own lattice list. FindStat's `Lattices` maps to the `Poset` carrier with this restriction; there is no `Lattice` constructor.
 - **Labeled or naturally labeled as their own carriers.** By the carrier-choice rule they qualify: they are counted (labeled posets 1, 3, 19, 219, 4231, 130023; naturally labeled 1, 2, 7, 40, 357, 4824; both measured n ≤ 6) and ordered. No crawl collection or statistic uses them, so they are `LabeledPosets(n)` and `NaturallyLabeledPosets(n)` as later restrictions of the same carrier, with `Posets(n)` the canonical-section restriction. Since the carrier value is already naturally labeled, only the first needs a wider `valid`.
 
@@ -169,7 +169,7 @@ Each answer gives the recommendation, the reason, and what it rests on in the re
    - "By number of relations, then code" is another order, and so another collection. The precedent is `LabeledGraphsByEdges(n, m)` beside `LabeledGraphs(n)`. If the graded listing is wanted, it is `PosetsByRelations(n, k)`, later.
    - To settle before the collection ships: which pair each bit stands for. Use the pair numbering of `LabeledGraphs` (`graphs/src/families/epsil.ts`: edge k is present when bit k − 1 of the rank is set). A naturally labeled poset is determined by its comparability graph, so its code is then that graph's rank in `LabeledGraphs(n)`, and the order of posets is the induced order of a collection that exists, which a test can hold. §1 puts the first pair in the most significant bit instead; nothing measured there depends on the choice, and the antichain is first and the chain last under either.
 
-3. **Where the table starts and stops.** Decided: no table file. The kernel answers through n = 8 from classes it generates on first use; n = 9 waits for records loaded on demand.
+3. **Where the table starts and stops.** Decided: no table file. The kernel answers through n = 8 from classes it generates on first use; n = 9 waits for records loaded on demand. As built, generation reaches n = 9 in about five seconds, so the kernel answers it too and nothing waits (§11).
    - The repository has no mechanism for a data table (§2): `tables` is an expression, the build writes compiled code and small derived records, and nothing loads on demand. A `fast` kernel is the mechanism it does have, with a test that holds it to the Epsil definition.
    - Generation is cheap at these sizes (48,346 canonical-form calls at n = 8), so a table saves little.
    - What would change this: the first `Posets(8)` measured in a browser. If it takes more than about a second, build a table for n = 8 alone, written by the package's `build`, gitignored, and held to the kernel by a test.
@@ -298,6 +298,21 @@ What it changes:
 - **n = 9 may need no table.** If TypeScript is ten or more times faster than this Python, the first `Posets(9)` is a few seconds. That is too slow for a page and fine for a kernel that keeps the list for the process. Answer 3 stands; the builder measures and decides between 8 and 9.
 - **A table would be small.** The 183,231 codes at n = 9 are 201 KB delta-encoded and 34 KB after gzip (measured); the 16,999 at n = 8 are 18 KB and 4.5 KB. [[Data tables|Speculative-Data-Tables]] has the mechanism.
 - **Refinement and twin collapse (§1) are not needed** at these sizes: the search visits about a hundred nodes a candidate at n = 9.
+
+**As built** (the collection's lane; its measurements on a build box):
+
+- **n = 9 is answered, with no table.** In a fresh process the first `Posets(7)` takes 63 ms, `Posets(8)` 0.36 s and `Posets(9)` 5.1 s, each size about fourteen times the one before. Past 9 the family declines with a message. A code of 10 elements (45 bits) is the most a double carries.
+- **`CanonicalPoset` is never slow at these sizes.** Every class of each size through 9, from its canonical labeling and from two random natural relabelings, canonicalizes in under 0.1 ms.
+- **Held to.** Brute force over every natural labeling on every value through 5 elements (6 in a deep run); heredity; A000112 through 9; every FindStat poset and lattice object in the snapshot canonicalizing to a member; and each of the 28 adopted statistics taking the same value on a poset and on its canonical form.
+- **Where the definitions reach.** Interpreted, the collection's count, unrank and rank take a second or two through 3 elements and about 25 s at 4; membership stays under a second through 4. Compiled, the count takes 0.2 s at 5 and about 7 s at 6. `CanonicalPoset`'s definition is a few seconds through 5 elements interpreted (out of memory at 7) and through 7 compiled (57 s at 8). It builds a flat table of every permutation in a fold, since a filter over `Permutations(n)` does not materialize.
+- **The heads.** `CanonicalPoset` is a combinatorial map, an Epsil body with the kernel as its fast path. `IsIsomorphicPoset` is a declared head whose meaning is equality of canonical forms.
+- **The definition's limit is the map's guard.** The body only answers what the kernel declines, and the guard stops it at 6 elements. One change to shared code came with it: a map's guard is now read before a compiled body too, when the guard does not name the image.
+- **Open: a value that is not transitively reduced.** The kernel declines it; the definition canonicalizes it through 6 elements, giving the reduced poset, and the call stays unevaluated past 6. The alternative is to refuse a non-reduced `Poset` outright.
+- **Open: no message from `CanonicalPoset`.** `Posets(10)` and `IsIsomorphicPoset` past 10 elements decline with a message. `CanonicalPoset` past its limits stays unevaluated silently: a map has nowhere to emit one.
+- **Open: provenance.** The three heads are listed as having no counterpart elsewhere. Sage has `canonical_label` and `is_isomorphic` on posets (§7), so for `CanonicalPoset` and `IsIsomorphicPoset` that label is likely wrong.
+- **Nothing is shared with the graph kernel**, which had not landed. What overlaps is the pair numbering and the least-block search.
+- **The glyph** is a Hasse diagram: rows by height, each row ordered by one barycenter pass over its covers.
+- **Verdict rows.** The carrier now has a collection, which changes the compile samples, so the 28 poset statistics' verdict rows were collected again, as the graph statistics' were for `UnlabeledGraphs`.
 
 ## Measured versus assumed
 
