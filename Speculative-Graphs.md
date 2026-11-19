@@ -185,7 +185,7 @@ Names, and the order of the new vertices where a map creates them, are in the ma
 - **`LineGraph` is an overload** of the existing head, and the engine takes it: the head's answers on a `Graph` are unchanged. Its record is kept by hand, since the generator would overwrite the existing one.
 - **Two points the triage left open.** An ordered tree's nodes are numbered in preorder, the root 1. `GraphCone` and `IsolatedVertexAddition` give the one-vertex graph on the empty graph; every other head gives the empty graph.
 - `ConnectedComplement` follows Sage's code: a component's complement when that complement is connected, else the component.
-- **Open: the Wolfram names.** `GraphComplement` and `LineGraph` are also Wolfram functions. `GraphComplement` is recorded as the same function as Wolfram's: a Wolfram catalog row, an input form, and a place on the known list instead of the novel one. That should hold, since a `LabeledGraph` is simple and undirected and both keep the vertices. It has not been run against a Wolfram kernel: the build box's Wolfram is not activated.
+- **The Wolfram names.** `GraphComplement` and `LineGraph` are also Wolfram functions. `GraphComplement` is recorded as the same function as Wolfram's: a Wolfram catalog row, an input form, and a place on the known list instead of the novel one. A `LabeledGraph` is simple and undirected and both keep the vertices. Checked against a Wolfram kernel on one example, a graph on 5 vertices through the input form as committed: the same edges. It is one example, not a sweep; the next oracle scan writes the values row.
 
 ## 6. Crosscheck, snapshot and finder
 
