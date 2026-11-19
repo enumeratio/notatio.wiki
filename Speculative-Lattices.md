@@ -1,6 +1,6 @@
 # Lattices
 
-> **Speculative.** Partly adopted: `IsLattice` and the 23 statistics are built in #1387 ("As built", below). `Lattices(n)` is not.
+> **Speculative.** Partly adopted: `IsLattice` and the 23 statistics landed in #1387 ("As built", below). `Lattices(n)` is not.
 
 `IsLattice` and FindStat's `Lattices` statistics on the `Poset` carrier: phase 4 of [[Posets|Speculative-Posets]], after #1354 (the carrier and its first statistics). `Lattices(n)`, the collection, is not here; it restricts `Posets(n)` and waits for it.
 
@@ -224,6 +224,7 @@ All are decided as recommended (Dean, 2026-11-15). The probe of question 1 then 
 - **Snapshot and cap.** Lattices rows are kept through 7 elements, about 119 KB more. The sweep's cap is keyed by FindStat's collection before the carrier, 7 in both runs.
 - **Records.** A sample applies to every definition of its carrier, so the area's generator runs three times: the poset statistics, `IsLattice` with the pentagon and a poset that is not a lattice, the lattice statistics with the pentagon. The generated sentence that a statistic "takes a Poset and nothing else" does not suit these records and is left.
 - **The explorer.** `Posets` offers the lattice statistics, which decline on most of its rows until there is a `Lattices(n)`. An unevaluated cell no longer counts as an answer there, and the `Posets` record pins its default columns.
+- **`AtomCount` is not Wolfram's.** Wolfram's `AtomCount` counts the atoms of a molecule, so the head is marked as a different function from its Wolfram namesake and is not sent to a Wolfram kernel.
 - **No upper bound yet.** The five of tier 2 enumerate subsets and double with each element. Their bound comes with the poset statistics' caps ([[Posets|Speculative-Posets]], §12).
 
 ## Measured versus assumed

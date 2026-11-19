@@ -1,6 +1,6 @@
 # Posets
 
-> **Speculative.** Partly adopted: the first slice, the `Poset` carrier and its first statistics, landed in #1354. The collection landed in #1384 (§11, as built). A second batch of statistics is built in #1386 (§12), and `IsLattice` with the lattice statistics in #1387 ([[Lattices|Speculative-Lattices]]). The rest is a proposal.
+> **Speculative.** Partly adopted: the first slice, the `Poset` carrier and its first statistics, landed in #1354. The collection landed in #1384 (§11, as built). A second batch of statistics is built in #1386 (§12), and `IsLattice` with the lattice statistics landed in #1387 ([[Lattices|Speculative-Lattices]]). The rest is a proposal.
 
 Adds finite posets as a combinatorial carrier so FindStat's `Posets` and `Lattices` collections (85 and 34 statistics in the crawl, none adopted) have somewhere to land. Graphs are out of scope; the last section says what carries over.
 
