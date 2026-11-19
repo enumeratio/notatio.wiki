@@ -18,7 +18,7 @@ The work, in order:
 
 1. **The snapshot rule for graph statistics.** A small change of its own, after the posets slice lands (§6). In CI the 159 statistics are held to FindStat on seven graphs without edges and one edge.
 2. **The canonical form and the collection** (one lane, §9): `CanonicalGraph`, the kernel, `UnlabeledGraphs(n)`, `IsIsomorphicGraph` through the kernel. Built in #1380; what the lane measured is under "As built" in §2.
-3. **Graph-valued maps**: 20 of the 24 unadopted maps that touch graphs have a graph, a poset or a lattice for an image. They have their own triage, a draft not yet on the wiki. The first batch of 16 is built in #1383 (§5, as built).
+3. **Graph-valued maps**: 20 of the 24 unadopted maps that touch graphs have a graph, a poset or a lattice for an image. They have their own triage, a draft not yet on the wiki. The first batch of 16 landed in #1383 (§5, as built).
 4. **Statistics the canonical form unlocks**: 30 of the 154 unadopted ones (§4).
 
 ## What exists
@@ -185,7 +185,7 @@ Names, and the order of the new vertices where a map creates them, are in the ma
 - **`LineGraph` is an overload** of the existing head, and the engine takes it: the head's answers on a `Graph` are unchanged. Its record is kept by hand, since the generator would overwrite the existing one.
 - **Two points the triage left open.** An ordered tree's nodes are numbered in preorder, the root 1. `GraphCone` and `IsolatedVertexAddition` give the one-vertex graph on the empty graph; every other head gives the empty graph.
 - `ConnectedComplement` follows Sage's code: a component's complement when that complement is connected, else the component.
-- **Open: the Wolfram names.** `GraphComplement` and `LineGraph` are also Wolfram functions. `GraphComplement` is a new head here and has not been tried on a Wolfram `Graph` value: the build box's Wolfram is not activated.
+- **Open: the Wolfram names.** `GraphComplement` and `LineGraph` are also Wolfram functions. `GraphComplement` is recorded as the same function as Wolfram's: a Wolfram catalog row, an input form, and a place on the known list instead of the novel one. That should hold, since a `LabeledGraph` is simple and undirected and both keep the vertices. It has not been run against a Wolfram kernel: the build box's Wolfram is not activated.
 
 ## 6. Crosscheck, snapshot and finder
 
