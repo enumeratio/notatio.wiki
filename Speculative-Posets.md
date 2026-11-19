@@ -1,6 +1,6 @@
 # Posets
 
-> **Speculative.** Partly adopted: the first slice, the `Poset` carrier and its first statistics, landed in #1354. The collection is built and not yet merged (§11, as built). The lattices and the rest are a proposal.
+> **Speculative.** Partly adopted: the first slice, the `Poset` carrier and its first statistics, landed in #1354. The collection is built in #1384 (§11, as built). The lattices and the rest are a proposal.
 
 Adds finite posets as a combinatorial carrier so FindStat's `Posets` and `Lattices` collections (85 and 34 statistics in the crawl, none adopted) have somewhere to land. Graphs are out of scope; the last section says what carries over.
 
@@ -13,7 +13,7 @@ Add one carrier, `Poset`, with plural `Posets(n)` listing unlabeled posets by ca
 The work splits in two, because the statistics do not need the collection. Graph statistics are held to FindStat object by object, with no canonical form and no unlabeled collection, and the same mode serves posets (§5).
 
 - **First slice: the carrier and the statistics** (built, #1354). The `Poset` carrier, the FindStat reader, the object-wise crosscheck, and 28 of the 85 statistics that need only the order relation. No collection, no canonical form. §10 is the plan a builder works from.
-- **Second slice: the collection** (built, not yet merged; §11). `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. Its answers, 2 and 3 in §9, are decided, as are 1, 5 and 6, which the first slice needs.
+- **Second slice: the collection** (built, #1384; §11). `Posets(n)`, the canonical-form kernel, `CanonicalPoset` and `IsIsomorphicPoset`, the glyph. Its answers, 2 and 3 in §9, are decided, as are 1, 5 and 6, which the first slice needs.
 
 ## What exists
 
@@ -299,7 +299,7 @@ What it changes:
 - **A table would be small.** The 183,231 codes at n = 9 are 201 KB delta-encoded and 34 KB after gzip (measured); the 16,999 at n = 8 are 18 KB and 4.5 KB. [[Data tables|Speculative-Data-Tables]] has the mechanism.
 - **Refinement and twin collapse (§1) are not needed** at these sizes: the search visits about a hundred nodes a candidate at n = 9.
 
-**As built** (the collection's lane; its measurements on a build box):
+**As built** (#1384; the lane's measurements on a build box):
 
 - **n = 9 is answered, with no table.** In a fresh process the first `Posets(7)` takes 63 ms, `Posets(8)` 0.36 s and `Posets(9)` 5.1 s, each size about fourteen times the one before. Past 9 the family declines with a message. A code of 10 elements (45 bits) is the most a double carries.
 - **`CanonicalPoset` is never slow at these sizes.** Every class of each size through 9, from its canonical labeling and from two random natural relabelings, canonicalizes in under 0.1 ms.
