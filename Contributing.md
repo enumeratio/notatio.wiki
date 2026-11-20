@@ -134,8 +134,11 @@ In code:
   v), [1, 2], [3, 4])` answered `[1, 2]` where 4 was meant, the body having been rewritten to `u`
   before anything was bound. Decide from the free symbols, not the operand's type: `u + v` types
   as a number while it adds lists elementwise (decided 2026-11-20). One helper, `partsOf`, is
-  the only way a handler reads a non-collection's operands; `Length`, `Rest`, `Take` and the
-  others that read parts go through it.
+  the only way a handler reads a non-collection's operands; `Length`, `Level`, `Thread` and the
+  others that read parts go through it. The matchers (`FreeQ`, `MatchQ`, `ReplaceAll`, `SameQ`)
+  stay outside it, since their answer is about the expression itself, on condition that they
+  answer only at evaluate time, never while canonicalizing a lambda's body. A test applies each
+  head inside a lambda to lists and holds the result to evaluating first.
 - **A kernel may reach past its definition, not past its checks.** A definition's size guard is a
   cost limit of the Epsil, not the head's domain (that is its `where`), so a hand-written kernel
   may answer where the definition declines: routes may differ in reach, never in value. Its limit
