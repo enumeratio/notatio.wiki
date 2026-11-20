@@ -112,6 +112,22 @@ In code:
   when they cannot be listed. The verdict snapshot interprets on the bare engine, since a
   definition's meaning is its Epsil on compute-engine, so this rule is what makes a verdict
   hold on the engine a page builds (decided 2026-11-20, after #1414).
+- **An override keeps the native signature.** Re-declaring a compute-engine head with a wider
+  signature replaces the native overloads: a call the bare engine types becomes an error, and
+  every call pays for the wrapper (`Map`, `Fold` and `Filter` widened to `(any) -> any` made the
+  interpreter 5 to 10 times slower on graph statistics). A test holds each re-declared head's
+  signature to the bare engine's, or lists it as a deliberate widening with its reason.
+- **A kernel may reach past its definition, not past its checks.** A definition's size guard is a
+  cost limit of the Epsil, not the head's domain (that is its `where`), so a hand-written kernel
+  may answer where the definition declines: routes may differ in reach, never in value. Its limit
+  is the largest size something independent vouches for: the definition with the guard lifted
+  under `DEEP_TESTS=1`, and past what that can run, the properties that pin the answer (for a
+  canonical form: isomorphic to the input, unchanged by relabeling, idempotent) and an
+  independent reading on a sample. A note saying the kernel is good is not a check.
+- **A sweep's driver is committed.** A sweep whose script is not in the tree cannot be rerun or
+  read: commit the driver and, where a row list is derived from timings, the list as a snapshot
+  its `collect-*` script writes. A worker logs the row it is about to run before running it, so a
+  worker that dies names its row.
 - **The verdict snapshot's columns.** Each row of `verdicts.tsv` holds the step, the item's
   signature, a key, a source hash, the verdict, and the seconds its check took when it was
   collected. The key covers everything the check read, the compiled code included, and the build
@@ -159,6 +175,10 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   - a float operand gives a float result;
   - the type handler never claims `real` on a branch cut or at a pole;
   - past the double range a value is carried scaled, or stays symbolic;
+  - an exact count computed in doubles is right only while every intermediate stays below 2^53, not
+    just the result: `SmirnovWordCount` on [3,3,3,3,3,3,3,2] is about 6.2e15 and compiled 8 too
+    high, since a term of its sum is 4.6e16. Such a statistic compiles in the exact (bigint) mode
+    or stays interpreted; a float a hair off an integer (49.99999999999999) is refused, never rounded;
   - an argument is read exactly wherever a case is decided (an integer test, a reflection, a
     term count), never as a double: `Zeta(-2 - 1e-16)` is not `Zeta(-2)`;
   - a budget that declines a call which would have answered is set where the call takes about
