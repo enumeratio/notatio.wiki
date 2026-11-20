@@ -125,13 +125,17 @@ In code:
   it lists as not yet converted only shrink.
 - **Parts are read only from an operand that cannot become a collection.** `At`, `First` and
   `Last` read the operands of an expression that is not a collection, as Wolfram does, but only
-  when that is sound: the operand is inert (its head is an undeclared symbol, `f(a, b)`), or
+  when that is sound: the operand is inert (its head is an undeclared symbol, `f(a, b)`, or a
+  carrier's own constructor, `DyckPath(…)`, where a law test holds that reading a part commutes
+  with evaluating; a call merely typed as a carrier, such as a map's, is not inert), or
   every free symbol in it has a declared non-collection type or value and the operand and each
   call inside it has a known type that is not a collection (`First(Divisors(n))` is not `n`).
   Otherwise the call stays unevaluated. An untyped lambda parameter may yet be a list: `Apply(Function(At(u + v, 1), u,
   v), [1, 2], [3, 4])` answered `[1, 2]` where 4 was meant, the body having been rewritten to `u`
   before anything was bound. Decide from the free symbols, not the operand's type: `u + v` types
-  as a number while it adds lists elementwise (decided 2026-11-20).
+  as a number while it adds lists elementwise (decided 2026-11-20). One helper, `partsOf`, is
+  the only way a handler reads a non-collection's operands; `Length`, `Rest`, `Take` and the
+  others that read parts go through it.
 - **A kernel may reach past its definition, not past its checks.** A definition's size guard is a
   cost limit of the Epsil, not the head's domain (that is its `where`), so a hand-written kernel
   may answer where the definition declines: routes may differ in reach, never in value. Its limit
