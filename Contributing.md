@@ -156,7 +156,8 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   - a budget that declines a call which would have answered is set where the call takes about
     2.5 s on a build box, estimated before the work starts, and the constant's comment states
     the measurement;
-  - a call asking for more digits than a double holds never returns a machine float.
+  - a call asking for more digits than a double holds never returns a machine float;
+  - a double kernel's result is a float even when it is whole (`1.0`, not `1`): an exact integer comes only from an exact branch, such as a closed form taken before the kernel (dn(u | 0) is 1), and that branch still gives a float for a float operand.
 
   The checklist governs the heads we declare or re-declare. A head that is compute-engine's,
   with nothing of ours in the route, answers as compute-engine does: we do not wrap it to
