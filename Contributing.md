@@ -126,8 +126,9 @@ In code:
 - **Parts are read only from an operand that cannot become a collection.** `At`, `First` and
   `Last` read the operands of an expression that is not a collection, as Wolfram does, but only
   when that is sound: the operand is inert (its head is an undeclared symbol, `f(a, b)`), or
-  every free symbol in it has a declared non-collection type or value. Otherwise the call stays
-  unevaluated. An untyped lambda parameter may yet be a list: `Apply(Function(At(u + v, 1), u,
+  every free symbol in it has a declared non-collection type or value and the operand and each
+  call inside it has a known type that is not a collection (`First(Divisors(n))` is not `n`).
+  Otherwise the call stays unevaluated. An untyped lambda parameter may yet be a list: `Apply(Function(At(u + v, 1), u,
   v), [1, 2], [3, 4])` answered `[1, 2]` where 4 was meant, the body having been rewritten to `u`
   before anything was bound. Decide from the free symbols, not the operand's type: `u + v` types
   as a number while it adds lists elementwise (decided 2026-11-20).
