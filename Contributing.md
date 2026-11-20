@@ -115,8 +115,12 @@ In code:
 - **An override keeps the native signature.** Re-declaring a compute-engine head with a wider
   signature replaces the native overloads: a call the bare engine types becomes an error, and
   every call pays for the wrapper (`Map`, `Fold` and `Filter` widened to `(any) -> any` made the
-  interpreter 5 to 10 times slower on graph statistics). A test holds each re-declared head's
-  signature to the bare engine's, or lists it as a deliberate widening with its reason.
+  interpreter 5 to 10 times slower on graph statistics). So a widening adds its form as one more
+  overload and keeps the native signature whole; an extra argument, a wider operand domain and a
+  wider collection shape are all added overloads. Replacing the signature is deliberate only
+  when a native-typed call must mean something else here, which is an answer difference and is
+  listed per head with its own reason. Census's `native-signatures` test holds this; the heads
+  it lists as not yet converted only shrink.
 - **A kernel may reach past its definition, not past its checks.** A definition's size guard is a
   cost limit of the Epsil, not the head's domain (that is its `where`), so a hand-written kernel
   may answer where the definition declines: routes may differ in reach, never in value. Its limit
