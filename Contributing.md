@@ -123,6 +123,14 @@ In code:
   when a native-typed call must mean something else here, which is an answer difference and is
   listed per head with its own reason. Census's `native-signatures` test holds this; the heads
   it lists as not yet converted only shrink.
+- **Parts are read only from an operand that cannot become a collection.** `At`, `First` and
+  `Last` read the operands of an expression that is not a collection, as Wolfram does, but only
+  when that is sound: the operand is inert (its head is an undeclared symbol, `f(a, b)`), or
+  every free symbol in it has a declared non-collection type or value. Otherwise the call stays
+  unevaluated. An untyped lambda parameter may yet be a list: `Apply(Function(At(u + v, 1), u,
+  v), [1, 2], [3, 4])` answered `[1, 2]` where 4 was meant, the body having been rewritten to `u`
+  before anything was bound. Decide from the free symbols, not the operand's type: `u + v` types
+  as a number while it adds lists elementwise (decided 2026-11-20).
 - **A kernel may reach past its definition, not past its checks.** A definition's size guard is a
   cost limit of the Epsil, not the head's domain (that is its `where`), so a hand-written kernel
   may answer where the definition declines: routes may differ in reach, never in value. Its limit
