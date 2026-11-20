@@ -104,6 +104,14 @@ In code:
   default and its full one under `DEEP_TESTS=1`; a package whose tests read it gets a filter in
   one of `nightly.yml`'s `deep-tests-*` jobs ([[CI and Deployment|CI-and-Deployment]]). Keep the important cases in the standard
   run as fixed examples, not left to the sample. Don't just raise a test timeout.
+- **An override agrees with the native head.** Where we re-declare a compute-engine head, the
+  declared engine gives what the bare engine gives wherever the bare one answers, lazy
+  collections included (`Ordering(Range(4, 1, -1))`); a deliberate difference is listed in the
+  override's test with its reason. A handler that needs a collection's elements reads them
+  through `collectionElements`, never the call's operands, and defers to the native handler
+  when they cannot be listed. The verdict snapshot interprets on the bare engine, since a
+  definition's meaning is its Epsil on compute-engine, so this rule is what makes a verdict
+  hold on the engine a page builds (decided 2026-11-20, after #1414).
 - **The verdict snapshot's columns.** Each row of `verdicts.tsv` holds the step, the item's
   signature, a key, a source hash, the verdict, and the seconds its check took when it was
   collected. The key covers everything the check read, the compiled code included, and the build
