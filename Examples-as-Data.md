@@ -90,6 +90,9 @@ another system's kernel and records its answer in `examples.values.<system>.tsv`
   compute-engine bump re-runs these rows: one whose fix landed is re-pinned and then classified
   against the oracle; one whose fix was declined gets its settled class with the ruling's link.
   A row with no posted issue is triage, not `upstream`.
+- **Rows waiting on us** carry `ours`: the difference is explained and the fault is ours, known
+  and pending; the note names the backlog item and the answer meant. Also temporary: the fix
+  re-pins the row and gives it its settled class.
 - **Triage rows** (`role: triage`) are examples Wolfram disagrees with that haven't been
   explained yet. Each has a bucket: `emit` (our translation to the oracle is wrong), `ours?`,
   `gap` (we don't answer and the oracle does), `compare`, `wolfram?`. Triage passes either
