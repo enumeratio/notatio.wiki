@@ -201,9 +201,11 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
     table); a float a hair off an integer (49.99999999999999) is refused, never rounded;
   - a compiled infinity is an answer only when it can only be the definition's own: the head's type
     admits it, the definition writes `PositiveInfinity`, nothing in it makes an infinity from finite
-    numbers (a division, a negative power, a logarithm: `1/0` is Infinity in JavaScript), and its
-    integers stay below 2^53. Otherwise it declines, and NaN always declines. `Girth` of a forest
-    is the case that needs it;
+    numbers (a division, a negative power, a logarithm: `1/0` is Infinity in JavaScript), and
+    nothing in it can overflow a double by multiplying: no product or power of a fold's
+    accumulator or of a recursive result (`n * self(n - 1)` reaches Infinity at 171). Otherwise it
+    declines, and NaN always declines. This is separate from the 2^53 rule, which governs the
+    finite answers. The diameter of a disconnected graph is the case that needs it;
   - an argument is read exactly wherever a case is decided (an integer test, a reflection, a
     term count), never as a double: `Zeta(-2 - 1e-16)` is not `Zeta(-2)`;
   - a budget that declines a call which would have answered is set where the call takes about
