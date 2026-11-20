@@ -156,7 +156,8 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   - a budget that declines a call which would have answered is set where the call takes about
     2.5 s on a build box, estimated before the work starts, and the constant's comment states
     the measurement;
-  - a call asking for more digits than a double holds never returns a machine float;
+  - a call asking for more digits than a double holds never returns a machine float. `evaluate()` with a float operand is such a call when the engine's precision is above a double's: it declines where `.N()` does;
+  - a double kernel's zero stands only when every operand is exactly the double it was read as, or an exact branch confirms it: `LaguerreL(1, 1 + 1e-20)` at 50 digits is not 0;
   - a double kernel's result is a float even when it is whole (`1.0`, not `1`): an exact integer comes only from an exact branch, such as a closed form taken before the kernel (dn(u | 0) is 1), and that branch still gives a float for a float operand.
 
   The checklist governs the heads we declare or re-declare. A head that is compute-engine's,
