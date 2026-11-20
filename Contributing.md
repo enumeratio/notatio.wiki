@@ -109,7 +109,9 @@ In code:
   collections included (`Ordering(Range(4, 1, -1))`); a deliberate difference is listed in the
   override's test with its reason. A handler that needs a collection's elements reads them
   through `collectionElements`, never the call's operands, and defers to the native handler
-  when they cannot be listed. The verdict snapshot interprets on the bare engine, since a
+  when they cannot be listed. The helper declines unless the collection is known to be finite,
+  within its walk cap and as long as it says it is, and a decline is never read as an empty
+  list (`?? []`; a guard test forbids it). The verdict snapshot interprets on the bare engine, since a
   definition's meaning is its Epsil on compute-engine, so this rule is what makes a verdict
   hold on the engine a page builds (decided 2026-11-20, after #1414).
 - **An override keeps the native signature.** Re-declaring a compute-engine head with a wider
