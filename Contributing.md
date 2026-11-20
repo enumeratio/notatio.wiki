@@ -150,7 +150,7 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
     stated as measured;
   - a float operand gives a float result;
   - the type handler never claims `real` on a branch cut or at a pole;
-  - past the double range a value is carried scaled, or stays symbolic.
+  - past the double range a value is carried scaled, or stays symbolic;
   - an argument is read exactly wherever a case is decided (an integer test, a reflection, a
     term count), never as a double: `Zeta(-2 - 1e-16)` is not `Zeta(-2)`;
   - a budget that declines a call which would have answered is set where the call takes about
