@@ -85,6 +85,11 @@ another system's kernel and records its answer in `examples.values.<system>.tsv`
 
 - **Settled rows** carry the classification in `<system>.kind` / `<system>.note`:
   `convention`, `domain`, `undefined-form`, `unevaluated`, `precision`, and so on.
+- **Rows waiting on compute-engine** carry `upstream`: the answer shown is compute-engine's, a
+  fix is posted, and the note cites its issue and PR. It is not a settled class. Every
+  compute-engine bump re-runs these rows: one whose fix landed is re-pinned and then classified
+  against the oracle; one whose fix was declined gets its settled class with the ruling's link.
+  A row with no posted issue is triage, not `upstream`.
 - **Triage rows** (`role: triage`) are examples Wolfram disagrees with that haven't been
   explained yet. Each has a bucket: `emit` (our translation to the oracle is wrong), `ours?`,
   `gap` (we don't answer and the oracle does), `compare`, `wolfram?`. Triage passes either
