@@ -182,7 +182,8 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   - an exact count computed in doubles is right only while every intermediate stays below 2^53, not
     just the result: `SmirnovWordCount` on [3,3,3,3,3,3,3,2] is about 6.2e15 and compiled 8 too
     high, since a term of its sum is 4.6e16. Such a statistic compiles in the exact (bigint) mode
-    or stays interpreted; a float a hair off an integer (49.99999999999999) is refused, never rounded;
+    or stays interpreted (`interpreted: "<reason>"` on its definition keeps it out of the compiled
+    table); a float a hair off an integer (49.99999999999999) is refused, never rounded;
   - an argument is read exactly wherever a case is decided (an integer test, a reflection, a
     term count), never as a double: `Zeta(-2 - 1e-16)` is not `Zeta(-2)`;
   - a budget that declines a call which would have answered is set where the call takes about
