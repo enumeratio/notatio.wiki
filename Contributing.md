@@ -207,7 +207,9 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
     numbers (a division, a negative power, a logarithm: `1/0` is Infinity in JavaScript), and
     nothing in it can overflow a double by compounding: no product or power of a fold's
     accumulator or of a recursive result (`n * self(n - 1)` reaches Infinity at 171), and no sum
-    with the accumulator in two operands (`acc + acc` doubles each step). A definition bounded by a
+    with the accumulator in two operands (`acc + acc` doubles each step), unless the sum sits in a
+    `Min` beside a direct read of the accumulator, which caps it from above (the shortest-path
+    step `Min(d[i][j], d[i][k] + d[k][j])`); that protects the positive infinity only. A definition bounded by a
     `where` may instead state its largest intermediate, which a test checks. Otherwise it
     declines, and NaN always declines. This is separate from the 2^53 rule, which governs the
     finite answers. The diameter of a disconnected graph is the case that needs it;
