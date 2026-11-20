@@ -151,6 +151,16 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
   - a float operand gives a float result;
   - the type handler never claims `real` on a branch cut or at a pole;
   - past the double range a value is carried scaled, or stays symbolic.
+  - an argument is read exactly wherever a case is decided (an integer test, a reflection, a
+    term count), never as a double: `Zeta(-2 - 1e-16)` is not `Zeta(-2)`;
+  - a budget that declines a call which would have answered is set where the call takes about
+    2.5 s on a build box, estimated before the work starts, and the constant's comment states
+    the measurement;
+  - a call asking for more digits than a double holds never returns a machine float.
+
+  The checklist governs the heads we declare or re-declare. A head that is compute-engine's,
+  with nothing of ours in the route, answers as compute-engine does: we do not wrap it to
+  decline, and its gaps go upstream (decided 2026-11-19).
 - **LaTeX we write uses Unicode where every consumer reads it** (`ω`, `≤`), from one list,
   `UNICODE_TEX` in `packages/boxes/src/render/unicode-tex.ts`; our syntax (`DisplayLatexSyntax`)
   writes and reads it. Add a symbol only when KaTeX (strict), compute-engine and MathLive read it
