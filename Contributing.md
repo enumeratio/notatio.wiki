@@ -219,7 +219,12 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
     accumulator or of a recursive result (`n * self(n - 1)` reaches Infinity at 171), and no sum
     with the accumulator in two operands (`acc + acc` doubles each step), unless the sum sits in a
     `Min` beside a direct read of the accumulator, which caps it from above (the shortest-path
-    step `Min(d[i][j], d[i][k] + d[k][j])`); that protects the positive infinity only. A definition bounded by a
+    step `Min(d[i][j], d[i][k] + d[k][j])`); that protects the positive infinity only. An accumulator
+    that is a tuple is followed component by component, so a count carried beside an infinite
+    distance (`[count, nearest leaf]`) is not held to the distance's seed, but only when the
+    tuple has a fixed length and is read by `At` with a literal index and written as a literal
+    list; a computed index or the whole tuple passed to a head puts every component back under
+    the rule. A definition bounded by a
     `where` may instead state its largest intermediate, which a test checks. Otherwise it
     declines, and NaN always declines. This is separate from the 2^53 rule, which governs the
     finite answers. The diameter of a disconnected graph is the case that needs it;
