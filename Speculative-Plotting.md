@@ -2,11 +2,11 @@
 
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
-Status: **slice approved** (Dean, 2026-11-12, with every lean in §5); building (BL-396). A survey of what notatio draws, the gap to
-Wolfram's visualization functions (and Sage's where it adds something), and one slice to build
-first: **field plots drawn per pixel**, which adds `RegionPlot` and implicit curves and makes
-`DensityPlot` and `ContourPlot` exact at every zoom. Nothing here adds a math head; plots are
-held heads in `@notatio/formats`, lowered in `frontend`, drawn in `components`.
+Status: the first slice, **field plots drawn per pixel** (§3), is built (BL-396, #1331 and #1335;
+approved 2026-11-12 with every lean in §5). The **second slice is proposed** in §6: graphics as
+values. A survey of what notatio draws, the gap to Wolfram's visualization functions (and
+Sage's where it adds something), and the slices in order. Nothing here adds a math head; plots
+are held heads in `@notatio/formats`, lowered in `frontend`, drawn in `components`.
 
 ## 1. What we draw today
 
@@ -218,7 +218,7 @@ the CPU route, with the records; (b) the shader host, the shared view, slots and
    the field host's `plotFn` in 3-D.
 3. **Dense vector fields** (row 5) on the field host: `StreamDensityPlot`, line integral convolution.
 
-## 5. Decisions (Dean, 2026-11-12: every lean accepted)
+## 5. Decisions on the first slice (2026-11-12: every lean accepted)
 
 1. Fields per pixel (§3) first, in two PRs, before curve options and 3-D.
 2. Hard renames, no aliases: `Levels` → `Contours`, `Filled` → `ContourShading`, `N` → `PlotPoints`
@@ -228,3 +228,131 @@ the CPU route, with the records; (b) the shader host, the shared view, slots and
    spelling; a `Function` is accepted.
 5. Overlapping regions of `RegionPlot([p, q], …)` are translucent and painted each over the last
    (`ColorMixing -> "Normal"`) unless `ColorMixing` says otherwise.
+
+## 6. The second slice: graphics as values
+
+Proposed 2026-11-20; the leans in §6.6 are open.
+
+### 6.1 The gap now
+
+Surveyed again on `main` after the first slice. "Uses" is how many of Wolfram's documentation
+examples call a head we cannot answer (`FRONTIER` in `packages/census/src/wolfram-frontier-data.ts`);
+it counts heads, so a missing option has none.
+
+| # | gap | what is there today | uses | cost |
+|---|---|---|---|---|
+| 1 | **Graphics as values**: no `Graphics` head; primitives are read only inside `Epilog`/`Prolog`, in one fixed accent color; no directive is read there (`RGBColor`, `Opacity`, `Thickness`, `Dashing`, `PointSize`, `EdgeForm`, `Arrowheads`); `Show` composes tiles and diagrams but skips a `Plot` or a primitive | `primitivesOf` (8 primitives, geometry only); `colorOf`/`paintOf`/`edgeOf` read directives, but only for `ColorRules` and `BoundaryStyle` | `Graphics` 782, `Directive` 479, `RGBColor` 445, `PointSize` 432, `Opacity` 338, `Hue` 232, `EdgeForm` 221, `Arrowheads` 207, `GrayLevel` 141, `Dashing` 123, `AbsoluteThickness` 94: ranks 1 to 5 and eleven of the first twenty | M, in two PRs |
+| 2 | **The frame's options on a plot**: `Axes -> False` has no effect on a 2-D plot; `Frame`, `FrameTicks`, `Ticks`, `AxesOrigin`, `PlotRangePadding` are not read; `PlotRange` drops its x pair; `GridLines` is a boolean on `Plot` and a list on `Show` | two readers: `plotOptionsOf` for plots, `specOf` for `Show` | options | S, and row 1 needs it |
+| 3 | **Curve options**: `PlotStyle` (only `RegionPlot` reads it), `Exclusions`, `MaxRecursion`, `ClippingStyle`, `Filling` beyond a boolean, `PlotLegends` beyond a boolean, `PlotLabels`, `Callout` | adaptive sampling at fixed depth 6; breaks at a non-finite sample or a jump wider than the window | `Callout` 131 | M; `PlotStyle` falls out of row 1 |
+| 4 | **Functions of a complex variable as plane plots**: `ComplexContourPlot`, `ReImPlot`, `AbsArgPlot`, `ComplexRegionPlot`, `ComplexListPlot` | `ComplexPlot` (the portrait) only | 242, 27, 8, 10, 13 | S each: a rewrite to a field or curve plot of `Re`, `Im`, `Abs`, `Arg` |
+| 5 | **3-D beyond a height field**: `ParametricPlot3D`, `DiscretePlot3D`, `ContourPlot3D`, `RegionPlot3D`, `ListPointPlot3D`, `Graphics3D` primitives (`Cylinder`, `Tube`, `Ball`, `Cuboid`, `Cone`), `Mesh`, `BoxRatios`, `ViewPoint` | painter's algorithm to SVG; `Graphics3D` draws only `Line` | 85, 78, 18, 18, 9; primitives 22, 15, 12, 11, 8 | L: needs a depth-buffered drawer first |
+| 6 | **Lists**: more than one series, `Joined`, `DataRange`, `PlotMarkers`, missing data; `ListLogPlot`, `ListStepPlot`, `MatrixPlot`, `DateListPlot` | one series of numbers or pairs | 13, 30, 57, 33 | S to M |
+| 7 | **Legends and layout**: `Legended`, `BarLegend`, `LineLegend`, `SwatchLegend`, `PointLegend`, `GraphicsRow`, `GraphicsGrid`, `Inset` | a boolean legend on `Plot` and `DensityPlot`; `Row`, `Grid`, `Labeled` as layout heads | 31, 13, 12, 10, 25, 5, 28 | M |
+| 8 | **Finish the field host**: a `RegionFunction` still takes the CPU route; `DensityPlot` and `ContourPlot` values are resampled on the CPU when zoomed; the two browser tests of #1335 have not been run | the shader has the mask, and the host does not compile it | none | S to M |
+| 9 | **Vector fields, deeper**: `VectorPoints`, `VectorScaling`, `StreamPoints`, `StreamScale`, the color functions, `ListVectorPlot`, `StreamDensityPlot` | arrows and streamlines on a fixed grid | 9 and under | S to M |
+
+Row 1 is first by a wide margin. It is the most-used thing we cannot draw, almost all of it is
+reading (the boxes and the drawers exist), and rows 2, 3 and 7 are built on what it adds: one
+reader for directives and one for the frame.
+
+### 6.2 Directives: one reader, Wolfram's scoping
+
+A directive changes how what follows it is drawn. Wolfram's rule, kept exactly:
+
+```
+Graphics([Red, Disk((0, 0)), [Opacity(0.4), Blue, Disk((1, 0))], Circle((2, 0))])
+```
+
+- In a list, a directive applies to every primitive after it in that list, and in lists nested
+  inside it. It ends where its list ends: the circle above is red, not blue.
+- `Style(primitive, directive…)` and `Directive(d1, d2, …)` are the same thing said in one place.
+- A primitive's look is what is in force where it stands. A primitive carries it:
+  `Primitive` gains `look` (stroke color, width, dashes and opacity; fill color and opacity;
+  point size; arrowhead size; font size), filled in by `primitivesOf` as it walks.
+
+Read in this slice, by one function shared with `ColorRules`, `BoundaryStyle` and `PlotStyle`:
+
+| kind | directives |
+|---|---|
+| color | the named colors, `"#rrggbb"`, `RGBColor`, `GrayLevel`, `Hue` (new), `Opacity(a)` and `Opacity(a, color)` |
+| stroke | `Thickness(r)`, `AbsoluteThickness(px)`, `Thin`, `Thick`; `Dashing`, `AbsoluteDashing`, `Dashed`, `Dotted`, `DotDashed` |
+| points and arrows | `PointSize(r)`, `AbsolutePointSize(px)`, `Arrowheads(r)` |
+| faces and edges | `EdgeForm(d)`, `FaceForm(d)` |
+| grouping | `Directive`, `Style` |
+
+A size given as a fraction (`Thickness(0.01)`, `PointSize(0.02)`) is of the plot's width, as in
+Wolfram; the `Absolute` forms are px.
+
+With no directive in force a primitive is drawn in the page's foreground color, opaque, as
+Wolfram draws it in black. That changes `Epilog` and `Prolog`, which today draw everything in
+the accent color with translucent fills (§6.6, lean 3).
+
+### 6.3 `Graphics`, and more primitives
+
+```
+Graphics([EdgeForm(Black), LightBlue, Disk((0, 0), 1), Red, Arrow([(0, 0), (1, 1)]), Text("r", (0.6, 0.4))],
+  Axes -> True, PlotRange -> [[-2, 2], [-2, 2]])
+```
+
+- `Graphics(primitives, options…)` is a held head in `@notatio/formats`, lowered in `frontend`
+  to a `GraphicsBox` through the plot's own frame code, with no curve. Its window is
+  `PlotRange`, or the primitives' bounding box padded as a plot's is. Its defaults are
+  Wolfram's: `AspectRatio -> Automatic`, `Axes -> False`, no frame.
+- It is drawn by `<graphics-box>` as a plot is, so it pans and zooms like one.
+- Primitives added to the eight there are: `Circle` and `Disk` with two radii and with an
+  angle range (arcs and sectors), `Triangle`, `Annulus`, `Line` and `Arrow` of several paths,
+  `BezierCurve` and `BSplineCurve` (sampled), `GraphicsComplex`, and `Rotate`, `Translate`,
+  `Scale`, applied to the geometry as it is read.
+- `Text(expr, position, offset)` takes a string in this slice. An expression typeset as math,
+  and `Inset`, wait for the boxes lane (§6.5).
+- Every primitive still lowers to the boxes it does today (`PointBox`, `LineBox`, `ArrowBox`,
+  `PolygonBox`, `InsetBox`), each in a `StyleBox` holding its look. No box is added.
+
+### 6.4 The frame, read once, and `PlotStyle`
+
+- One reader for the frame's options, used by `Graphics`, by every 2-D plot and by `Show`:
+  `Axes` (and `[x, y]`), `AxesOrigin`, `AxesLabel`, `Frame`, `FrameLabel`, `FrameTicks`,
+  `Ticks` (`None`, `Automatic`, a list), `GridLines` (`Automatic`, `None`, `[xs, ys]`),
+  `GridLinesStyle`, `AxesStyle`, `PlotRange` in full (`All`, `Automatic`, a y pair, both pairs),
+  `PlotRangePadding`, `PlotLabel`, `AspectRatio`, `ImageSize`. `Axes -> False` then does what
+  it says.
+- `PlotStyle` on `Plot`, `ParametricPlot`, `PolarPlot`, `ListPlot` and `ListLinePlot`: a
+  directive, or a list of them, one per curve, cycled as Wolfram cycles them. It is §6.2's
+  reader, so a curve can be `Directive(Red, Dashed, Thick)`.
+
+### 6.5 `Show` over plots and graphics (the second PR)
+
+```
+Show(Plot(Sin(x), (x, 0, 2 Pi)), Graphics([Red, PointSize(0.02), Point((Pi/2, 1))]), ListPlot(data))
+```
+
+- A `Show` whose layers are plots and graphics draws them in one frame: the first layer's
+  window and frame options unless `Show` gives its own, as in Wolfram. Each sampled layer is
+  sampled again over the shared window when the reader zooms.
+- `Epilog` and `Prolog` become the same thing: a `Graphics` layer over or under the plot.
+- In this slice `Show` takes either plane layers (plots, graphics) or the layers it has today
+  (tiles, diagrams, polytope faces), not both in one frame (lean 4).
+
+Not in this slice: `Inset` and typeset `Text` (they need a box that holds a box, and
+`packages/boxes` has a lane running in it); `Raster`; `Legended` and the legend heads (row 7);
+`Graphics3D` primitives (row 5).
+
+### 6.6 Leans, open
+
+1. **This slice next**: graphics as values, in two PRs (directives, `Graphics`, the frame
+   reader and `PlotStyle`; then `Show` over plots), before curve options and 3-D.
+2. **Wolfram's scoping for directives**, exactly, lists included. No scoping of our own.
+3. **Unstyled primitives are foreground and opaque**, in `Graphics` and in `Epilog`/`Prolog`
+   alike. Existing pages whose `Epilog` relies on the accent color say so with a directive.
+   The alternative keeps `Epilog`'s present look and makes the two differ.
+4. **`Show` dispatches by kind of layer** for now. Bringing a sampled plot under the frame
+   contract of [[Figures]] (an address, a place, a mark) is the unification
+   [[Speculative-Graphics-and-Space]] describes, and is not attempted here.
+5. **New held heads are Wolfram's names only**: `Graphics`, `Directive`, `Style`, `Hue`,
+   `PointSize`, `AbsolutePointSize`, `Thickness`, `Dashing`, `Arrowheads`, `FaceForm`,
+   `Triangle`, `Annulus`, `BezierCurve`, `BSplineCurve`, `GraphicsComplex`, `Rotate`,
+   `Translate`, `Scale`. Each gets a record; none is invented. Each is checked against the
+   census for a collision with a compute-engine or library head before it is declared.
+6. **After it**: the complex-plane plots (row 4, small), then curve options (row 3), then the
+   field host's remainder (row 8). 3-D (row 5) is a design of its own.
+
