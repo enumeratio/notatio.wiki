@@ -170,7 +170,7 @@ Each head's record declares its options ([[Figures]], "Options and heads"); all 
 | option | heads | notes |
 |---|---|---|
 | `Contours -> n \| [v…]` | `ContourPlot`, `ListContourPlot` | replaces `Levels` (hard rename, no alias) |
-| `ContourShading -> True \| False` | same | replaces `Filled`; default `False` stays (ours; Wolfram's is `Automatic`, shaded) — a booleans-default-`False` call for Dean, see §5 |
+| `ContourShading -> True \| False` | same | replaces `Filled`; default `False` stays (ours; Wolfram's is `Automatic`, shaded) — a booleans-default-`False` call, see §5 |
 | `PlotPoints -> n` | all fields | replaces `N`; the CPU grid only, the shader ignores it |
 | `RegionFunction -> pred` | all fields, then `Plot3D` in a later slice | §3.1 |
 | `PlotRange -> [z0, z1] \| All \| Automatic` | `DensityPlot`, `ContourPlot` | already on `DensityPlot` |
