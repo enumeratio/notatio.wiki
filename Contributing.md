@@ -62,7 +62,7 @@ In code:
 - **User docs ship with their package**: its `README.md` is the landing page, and
   `docs/**/*.md` are its further pages (`order` in front matter; a guide is one of these).
   The site serves them under `/docs/<package>/`; nothing is copied into `web/`. Link another
-  package's docs by relative file path and the site absolutely (`https://enumeratio.dev/…`),
+  package's docs by relative file path and the site absolutely (`https://notatio.app/…`),
   so a page reads the same on GitHub and on the site.
 - **Upstream candidates.** A head or fix compute-engine would plausibly take (Wolfram or
   mpmath has it, or it fixes or widens a native head) is written as a patch in

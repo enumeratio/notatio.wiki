@@ -2,8 +2,8 @@
 
 > **Archived.** From the Postgres-era project, also called enumeratio; in this page that name means that project. Its cross-reference registry is gone; the reference crosswalk in `packages/reference` replaced it. Kept for its reasoning; the current page is [[Examples as Data|Examples-as-Data]].
 
-Companion to the [docs site's Resources page](https://enumeratio.dev/resources/) and its
-[References table](https://enumeratio.dev/resources/references) (the `base_reference` registry). The systems
+Companion to the [docs site's Resources page](https://notatio.app/resources/) and its
+[References table](https://notatio.app/resources/references) (the `base_reference` registry). The systems
 with real cross-references live there; this page holds the thinner write-up (MATLAB) and the broader survey of
 what else is worth considering, so the main docs stay focused on what's actually verified.
 

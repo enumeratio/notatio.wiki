@@ -95,7 +95,8 @@ libraries'.
 
 These carry a name for historical or practical reasons and say nothing about what is inside:
 
-- The repository is `enumeratio/notatio` and holds both enumeratio and notatio.
+- The repository is `enumeratio/notatio` and holds notatio and the catalogue's records and
+  checking. The catalogue's site for individual objects is built in `enumeratio/enumeratio`.
 - The package scope is `@notatio/*` for every package. The registry is npm, and nothing is
   published there yet. `@enumeratio/*` is kept for data packages, and there are none yet.
 - Packages are named for what they do ([[Packages]]). A package is renamed only as part of
@@ -105,8 +106,8 @@ These carry a name for historical or practical reasons and say nothing about wha
 - The GitHub account is `enumeratio`, a user account that owns the repository, and posts to
   compute-engine are made as `enumeratio`. notatio has no GitHub account of its own: the name is
   held by someone else, and the repository already carries it.
-- The domains are enumeratio.dev, where the catalogue is served, and notatio.app, where
-  notatio is ([[Sites]]).
+- The domains are notatio.app, where this repository's site is served, and enumeratio.dev,
+  where each object of the catalogue has its address ([[Sites]]).
 
 In code:
 

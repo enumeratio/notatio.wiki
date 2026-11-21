@@ -2,7 +2,7 @@
 
 Design, direction and how the work is run, for the repository
 [enumeratio/notatio](https://github.com/enumeratio/notatio). The public documentation (guides,
-reference, the catalogue) is at [enumeratio.dev](https://enumeratio.dev) and ships with the
+reference, the notebook) is at [notatio.app](https://notatio.app) and ships with the
 packages; nothing here is user documentation.
 
 ## The names
@@ -22,7 +22,7 @@ packages; nothing here is user documentation.
 | --- | --- |
 | [[Names]] | Which of the four a thing belongs to, and how to say so in prose |
 | [[Roadmap]] | What each part is for, where it is going, and what moves into compute-engine |
-| [[Sites]] | The two sites, and the promise the catalogue's URLs make |
+| [[Sites]] | notatio.app and enumeratio.dev: what each serves, and what a URL promises |
 | [[Ideas]] | Ideas with no design and no owner yet |
 | [[Contributing]] | The toolchain, where a change goes, tests, git, and sending work upstream |
 | [[Lanes]] | How parallel work is divided, landed and logged |

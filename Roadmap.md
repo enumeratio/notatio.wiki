@@ -112,8 +112,8 @@ Where it is going:
    as data, controls generated from the expression they steer, and the documentation itself
    written as notebook documents ([[Notebooks]],
    [[Sessions as Data|Speculative-Sessions-as-Data]]).
-6. **On its own.** notatio works over a bare compute-engine. It has its own site, and later
-   its own domain and published packages ([[Sites]]).
+6. **On its own.** notatio works over a bare compute-engine. It has its own site and
+   domain, and later published packages ([[Sites]]).
 
 ## What stays ours
 
@@ -130,8 +130,8 @@ Where it is going:
 In order of dependency, not of date. They overlap.
 
 1. **Draw the line.** The names mean the same thing everywhere: this wiki, `AGENTS.md`, the
-   READMEs, the site. The site becomes two, built from one repository, and the catalogue's
-   published URLs are held by a ledger.
+   READMEs, the site. This repository's site is notatio.app; the catalogue's objects get
+   their addresses at enumeratio.dev, from a repository of its own ([[Sites]]).
 2. **Mathematics upstream.** The core heads land, combinatorics becomes an optional library in
    compute-engine's repository, the overrides are drained, and both nightlies run. Definitions
    are Epsil throughout, so a library can move without a rewrite.
