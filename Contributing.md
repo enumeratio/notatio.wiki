@@ -86,6 +86,16 @@ In code:
   `node packages/frontend/scripts/pin-forms.ts`, then `collect-forms.ts`. Don't name a
   variable `e` or `i` in an example: compute-engine lifts them to constants. Add a head by adding its folder.
 
+  **A head's options are its record's `options:` list**, the whole list and not a sample. A
+  reader tells an option from an arrow by it: LaTeX's `Name \to v` in a head's arguments is the
+  option `Name -> v` only where the head declares `Name`, and a limit's or a function type's
+  arrow stays an arrow (`rulesInCalls`). formats builds its table of graphics options from the
+  records it owns (`generated/graphics-options.json`), so there is no second list to keep. Add
+  an option to the record when the lowering starts to read it;
+  `packages/frontend/tests/graphics.test.ts` and
+  `packages/formats/tests/declared-options.test.ts` hold the two together. `optionValues` is
+  separate: the values an option may take, where the set is finite.
+
 ## Tests
 
 - **Examples are the snapshots.** A head's expected values are its reference examples
