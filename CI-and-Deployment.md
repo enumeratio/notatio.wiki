@@ -36,16 +36,20 @@ through a pull request, never a direct push.
 
 ## Production and previews
 
-- **Production** (`enumeratio.dev`) ships from Cloudflare Pages on merge to `main`: CI deploys
-  the site artifact with `--branch=main`, the project's production branch. `web/public/_headers`
-  gives `/vendor/*` and the content-hashed `/assets/*` a year-long immutable cache.
+- **Production** (`notatio.app`) ships from the Cloudflare Pages project `notatio` on merge to
+  `main`: CI deploys the site artifact with `--branch=main`, the project's production branch.
+  `web/public/_headers` gives `/vendor/*` and the content-hashed `/assets/*` a year-long
+  immutable cache. The project `enumeratio` belongs to the enumeratio.dev site's own
+  repository; this one never deploys there.
 - **Every build** of every commit, PR pushes and `main` alike, also goes up as a Cloudflare
-  Pages preview at `<sha7>.enumeratio.pages.dev`, direct-uploaded from the artifact the gate
-  already built.
+  Pages preview at `<sha7>.notatio.pages.dev`, direct-uploaded from the artifact the gate
+  already built. The deploy job runs on `site`'s result whether or not `dist` was skipped for a
+  warm cache.
 - The PR's sticky `<!-- cf-preview -->` comment carries the URL. Review links go below its
   first two lines, which each push rewrites; the rest is left alone.
-- `preview-cleanup.yml` runs nightly. It deletes a PR's previews a day after the PR closes,
-  and untagged previews older than 30 days; a tagged commit's preview stays.
+- `preview-cleanup.yml` runs nightly over the `notatio` project. It deletes a PR's previews a
+  day after the PR closes, and untagged previews older than 30 days; a tagged commit's preview
+  stays.
 - Needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Advisory sweeps
