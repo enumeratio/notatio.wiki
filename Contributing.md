@@ -228,6 +228,15 @@ Much of this is what compute-engine's maintainer adds to the patches we send (se
     `where` may instead state its largest intermediate, which a test checks. Otherwise it
     declines, and NaN always declines. This is separate from the 2^53 rule, which governs the
     finite answers. The diameter of a disconnected graph is the case that needs it;
+  - a known defect of the compiler at the pinned compute-engine version (one a later release
+    fixes, while we stay behind it) gets two things, and both go at the bump that fixes it: a
+    probe on a bare engine asserting the defect is present
+    (`engine/tests/ce-0187-defects.test.ts`), so the scan is known to see it and the bump is
+    told it is gone; and a decline at every compile entry point for the shape that triggers it,
+    carrying the defect's name (`ce-0187:<defect>`), matched on the expression the compiler
+    receives, after canonical forms and `bind`, on each target (JavaScript, GLSL, Python). A
+    defect that does not reproduce on our compile routes gets its probe and no decline.
+    `2/Csch(x)` compiling to `2 / Math.sinh(x)` is the case;
   - an argument is read exactly wherever a case is decided (an integer test, a reflection, a
     term count), never as a double: `Zeta(-2 - 1e-16)` is not `Zeta(-2)`;
   - a budget that declines a call which would have answered is set where the call takes about
