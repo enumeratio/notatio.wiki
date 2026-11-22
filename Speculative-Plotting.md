@@ -356,3 +356,68 @@ Not in this slice: `Inset` and typeset `Text` (they need a box that holds a box,
 6. **After it**: the complex-plane plots (row 4, small), then curve options (row 3), then the
    field host's remainder (row 8). 3-D (row 5) is a design of its own.
 
+## 7. One plot sampler
+
+Proposed 2026-11-21 (BL-613). §6.5 left a `Show` of plots drawn only on the live page, because
+four places each turn a curve plot into its series, and three of them do not know a `Show`.
+
+### 7.1 The four today
+
+| where | compiles with | samples | reads | defaults |
+|---|---|---|---|---|
+| the page (`components/src/plot-view.ts`) | the page's kernel, by message; code back | compiled code, an engine `subs`+`N` for an item with none | every curve head, `Graphics`, a `Show` of them, `Epilog`/`Prolog` | 160 samples, ±2π |
+| the Node lowering of record examples (`frontend/scripts/example-boxes.ts`) | an engine in process | compiled code | the same, but throws on `Epilog`/`Prolog` | 160, ±2π |
+| the build's prerender (`web/.vitepress/data/prerender-markup.ts`) | the build's kernel | compiled code; gives up on an item with none | `Plot`, `ParametricPlot`; gives up on `Epilog`/`Prolog`; no `Show` | 200, ±2π |
+| the CLI (`cli/src/textual.ts`, `engine.ts`) | nothing | `subs`+`N` at 120 points | `Plot` only, `Epilog` points only | 120, ±5 |
+
+They agree on `plotSeries` and `plotBoxOfSamples` and on little else. A prerendered plot is not
+the picture the page then draws (200 samples against 160), and a terminal `Plot(f)` with no range
+is not the page's (±5 against ±2π).
+
+### 7.2 What differs for a reason
+
+Only two things: **who compiles** (an engine in the same process, or a kernel reached by
+message), and so whether compiling is **synchronous**. Everything after the compiled code
+arrives is the same work.
+
+### 7.3 The split
+
+Compiling is the host's; sampling and composing are shared, pure and synchronous, in `frontend`.
+
+1. **`plotSourcesOf(expr)`**: what a figure needs compiled, in order. A `Plot` or
+   `ParametricPlot` has one source, its body; a `Show` of the plane has one for each plot layer;
+   a plot of data and a `Graphics` have none.
+2. **The host compiles each source** to a `CompiledPlot` with the one `compilePlot`, in process or
+   through its kernel, and supplies a **runtime**: the helpers compiled code calls
+   (compute-engine's, the analytic kernels), and a fallback that evaluates an item compiling
+   gave no code for.
+3. **`sampledFigure(expr, compiled, runtime, view)`** does the rest: turns code into samplers,
+   chooses the variable, reports a name with no value, samples with `plotSeries` (or
+   `plotSeriesIn` for a zoomed `view`), reads `Epilog` and `Prolog`, and composes with
+   `plotBoxOfSamples`, `planeShowPlan` or `graphicsBoxOfSettings`. One set of defaults.
+
+A synchronous host (Node, the CLI) calls 1, 2, 3 in a row. An asynchronous one (the page, the
+prerender) awaits step 2 and calls 3 as often as it likes: the page calls it again on every zoom
+and every control move, with nothing compiled again.
+
+### 7.4 What each host becomes
+
+- **The page** keeps its view state (the window, the hover, the shader) and its kernel call, and
+  takes its series from step 3.
+- **The Node lowering** drops its own sampler.
+- **The prerender** draws what the page draws, a `Show` of plots and `Epilog` marks included,
+  at the page's own density, so the live picture replaces an identical one.
+- **The CLI** compiles, as the others do, and reads every curve head, a `Graphics` and a `Show` of
+  them. Substitution stays as the fallback for an expression with no compiled code.
+
+Not covered: the field, vector, polar and 3-D samplers. They can take the same split later;
+none is duplicated four times.
+
+### 7.5 Leans, open
+
+1. **One set of defaults, the page's**: 160 samples, ±2π when a plot gives no range. The
+   prerender changes from 200, the CLI from 120 and ±5.
+2. **The CLI samples compiled code.** Its values can differ from substitution's in the last
+   digits, and its plots of a range-less `Plot` change shape; its goldens are regenerated.
+3. **The prerender draws `Epilog` and `Prolog`**, which it skipped.
+
