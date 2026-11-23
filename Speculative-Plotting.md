@@ -421,3 +421,29 @@ none is duplicated four times.
    digits, and its plots of a range-less `Plot` change shape; its goldens are regenerated.
 3. **The prerender draws `Epilog` and `Prolog`**, which it skipped.
 
+## 8. A complex function by its parts
+
+Built 2026-11-23 (BL-604), row 4 of §6.1. Three of Wolfram's heads for a complex-valued
+function, each a different picture of the same samples:
+
+| head | draws |
+|---|---|
+| `ReImPlot(f, (x, a, b))` | the real and the imaginary part over a real variable, as two labeled curves |
+| `AbsArgPlot(f, (x, a, b))` | the modulus as one curve, each segment in the hue of the argument (red at 0, cyan at π) |
+| `ComplexContourPlot(f, (z, zmin, zmax))` | the level curves of the real part and of the imaginary part over a rectangle, in two colors |
+
+- **One evaluator.** All three sample `f` with the engine-free complex evaluator `ComplexPlot`
+  has (`complexFunction`), from the function's canonical form. Nothing is compiled, so the page
+  and the Node lowering of record examples draw the same figure by the same code
+  (`complex-parts.ts`).
+- **What it reads.** The elementary functions, powers, `Gamma` and the zeta family. A function
+  outside those draws nothing, and the page says so.
+- **Zoom.** The two curve heads resample their window as `Plot` does. `ComplexContourPlot`
+  resamples its window and keeps the whole plot's levels, as a `ContourPlot` does (§3).
+- **Options.** The curve heads take `Plot`'s frame options and `PlotStyle`;
+  `ComplexContourPlot` takes `Contours`, `PlotPoints`, `PlotLabel`, `FrameLabel`.
+
+Not yet: a `Manipulate`'s wildcards in these three; a legend for `AbsArgPlot`'s colors;
+`ComplexRegionPlot` and `ComplexListPlot`; the terminal and the build's prerender, which draw
+neither (they would call the same module); these plots as layers of a `Show`.
+
