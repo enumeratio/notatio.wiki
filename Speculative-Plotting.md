@@ -3,8 +3,12 @@
 > **Speculative design.** Open, not settled — thinking and proposals, not shipped behavior. See [[Roadmap]] for what's in flight.
 
 Status: the first slice, **field plots drawn per pixel** (§3), is built (BL-396, #1331 and #1335;
-approved 2026-11-12 with every lean in §5). The **second slice is proposed** in §6: graphics as
-values. A survey of what notatio draws, the gap to Wolfram's visualization functions (and
+approved 2026-11-12 with every lean in §5). The second, **graphics as values** (§6), the **one plot
+sampler** (§7) and **a complex function by its parts** (§8) are built too. **3-D is approved and not
+built** (2026-11-28): §9 is the mesh and the depth-buffered drawer for surfaces that are not height
+fields, §10 the 3-D heads, their options, `Graphics3D` as a value and the hosts without a GPU.
+
+A survey of what notatio draws, the gap to Wolfram's visualization functions (and
 Sage's where it adds something), and the slices in order. Nothing here adds a math head; plots
 are held heads in `@notatio/formats`, lowered in `frontend`, drawn in `components`.
 
@@ -447,3 +451,345 @@ Not yet: a `Manipulate`'s wildcards in these three; a legend for `AbsArgPlot`'s 
 `ComplexRegionPlot` and `ComplexListPlot`; the terminal and the build's prerender, which draw
 neither (they would call the same module); these plots as layers of a `Show`.
 
+## 9. Surfaces that are not height fields
+
+Status: **approved 2026-11-28**, with every lean in §9.6; not built. Row 3 of §2: `ParametricPlot3D`, `RevolutionPlot3D`, `SphericalPlot3D`, and the
+drawer they need. `ContourPlot3D` and `RegionPlot3D` follow it and get their own section.
+
+### 9.1 What exists
+
+- One box, `Graphics3DBox`, holding a `GraphicsComplex3DBox` (the vertices once) and primitives
+  that index into it: `Polygon3DBox`, `Line3DBox`, `Point3DBox`, `CuboidBox`. A surface is one
+  `Polygon3DBox` of quads with a color per face. There are no normals and no color per vertex.
+- `Plot3D`, `ListPlot3D`, `BarChart3D` and `Graphics3D` share one element, `<graphics-3d-box>`,
+  and one drawer, `graphics3dSvg`: a pure function from the box and a camera to an SVG string,
+  by the painter's algorithm (faces sorted by mean depth). Every orbit step regenerates the
+  string. The camera is orthographic: azimuth, elevation, zoom.
+- `ComplexPlot3D` has its own element and an older painter (SVG, or a 2-D canvas when dense).
+- WebGL is used to **sample** (a grid evaluated in a fragment shader and read back), never to
+  draw in 3-D. The shared context has no depth buffer. `FieldRenderer` already draws on the
+  shared context and copies the result to a 2-D canvas, so many plots share one context.
+- A sampler compiles one scalar function of two variables per item. A list of three expressions
+  compiles to three such functions; nothing assembles them into one mesh.
+
+The painter is right for a height field seen from outside. It is wrong wherever two parts of a
+surface cross or one wraps behind another at a similar mean depth: a torus seen edge-on, a
+Klein bottle, two crossing planes. That is why this row needs a drawer first.
+
+### 9.2 One mesh, three heads
+
+`ParametricPlot3D((x, y, z), (u, a, b), (v, c, d))` samples the three components on a
+`PlotPoints` grid, as a surface plan in the one plot sampler (§7, §10.5), not a sampler of its
+own; it evaluates the three scalar functions that already compile (on the CPU or through
+`Gpu -> n`) and hands the grid of points to one mesh builder. The builder is a function of
+its own, from a grid of points (and, optionally, which sides wrap) to vertices, quads, welded
+seams and normals; it needs no compiled expression, so a round `Graphics3D` primitive (`Sphere`,
+`Cylinder`, `Cone`, `Tube`, §10) is a small grid through the same function, not a second mesh.
+It makes:
+
+- **Vertices and faces** as today: a `GraphicsComplex3DBox`, one `Polygon3DBox` of quads. A
+  vertex that is not finite is dropped with the faces that use it. A quad with two coincident
+  corners (a pole) becomes a triangle; one with zero area is dropped.
+- **Seams are welded.** Where the first and last row (or column) of the grid land on the same
+  points, within a tolerance relative to the bounding box, they share vertices. So a sphere and a
+  torus are closed meshes, with no crack and no lighting seam. A test holds the topology: the
+  Euler characteristic of the sampled sphere is 2 and of the torus 0.
+- **Normals** per vertex, as `VertexNormals` on the complex (Wolfram's name): the cross product of
+  the two parametric partials by central differences on the grid, wrapped across a welded seam,
+  averaged from the faces at a pole.
+- **Color** per vertex, as `VertexColors` on the complex: `PlotStyle`'s color when given,
+  `ColorFunction` when given, else the height gradient (see lean 8). `ColorFunction` takes the
+  arguments Wolfram gives each head, scaled to 0..1 unless `ColorFunctionScaling -> False`:
+  `(x, y, z, u, v)` for `ParametricPlot3D`, `(x, y, z, θ, φ, r)` for `SphericalPlot3D`,
+  `(x, y, z, t, θ, r)` for `RevolutionPlot3D`; a named gradient is applied to scaled `z`. The
+  drawer still reads `FaceColors`, so existing boxes draw as before.
+- **Mesh lines** are `Line3DBox` primitives in the same complex (curves of constant `u` and `v`),
+  with the role `Mesh`. `Mesh -> n` is `n` lines each way strictly inside the domain, evenly
+  spaced in the parameter; `Automatic` is 15; `All` is every grid line of the sample; `None`
+  draws none. A line that falls between grid rows is interpolated along the faces, not snapped
+  to the nearest row.
+
+The other two heads are rewrites onto that sampler, not samplers of their own:
+
+- `RevolutionPlot3D(f, (t, a, b))` is `((t cos θ, t sin θ, f))` over `θ` from 0 to 2π; the pair
+  form `((fx, fz), (t, a, b))` is `((fx cos θ, fx sin θ, fz))`; an optional third argument gives
+  the `θ` range.
+- `SphericalPlot3D(r, (θ, a, b), (φ, c, d))` is `r (sin θ cos φ, sin θ sin φ, cos θ)`, with `θ`
+  from the pole and `φ` the azimuth (Wolfram's convention); `SphericalPlot3D(r, θ, φ)` takes the
+  full sphere.
+
+A test holds each rewrite to the direct parametric form on a grid.
+
+`ParametricPlot3D((x, y, z), (t, a, b))` with one parameter is a space curve: a `Line3DBox`,
+sampled by the 2-D curve sampler's bisection on bend. `Tube` is not in this slice.
+
+`BoxRatios` is new and matters here: `Automatic` means true scale, the default for these three
+heads, so a sphere is round; a triple `(a, b, c)` is read too. `Plot3D` keeps its present
+framing, which is ours (Wolfram's default there is `(1, 1, 0.4)`).
+
+`ListPointPlot3D` joins as a thin head over the existing point drawing, and `ListPlot3D`'s own
+option `Type -> "points"` goes.
+
+### 9.3 The drawer
+
+`<graphics-3d-box>` gains a second backend. The box is unchanged apart from the two optional
+fields above, and `graphics3dSvg` stays as it is: it is what Node, a page without WebGL and
+print use.
+
+- **One context for every 3-D plot on a page.** The backend draws on the shared context into a
+  framebuffer of its own with a depth attachment and multisampling, resolves it, and copies the
+  result to the element's 2-D canvas, as `FieldRenderer` does. No element holds a context, so a
+  page of twenty surfaces (the gallery) stays inside the browser's limit.
+- **One program.** Indexed triangles (the backend triangulates the quads), a depth test, and
+  two-sided diffuse shading from `VertexNormals` with a fixed head light and an ambient term.
+  The lighting constants sit in one table shared with nothing else yet; a Node test holds the
+  shader's copy equal to it, as the portrait's does.
+- **Lines and points** in the same pass: lines as screen-space quads so they have a width, pushed
+  slightly toward the camera so mesh lines do not fight their surface.
+- **Transparency**: opaque primitives first; then the transparent ones back to front by
+  centroid, without writing depth. Right for the common case (two overlaid surfaces), not exact
+  for interpenetrating transparent ones.
+- **Chrome stays SVG.** Axes, ticks, labels and the legend are projected with the same camera:
+  the back edges of the box in an SVG layer under the canvas, the labels in one over it.
+- **Orbit** sets three uniforms and redraws; nothing is resampled or rebuilt.
+- **Which backend:** WebGL when it is available and the box has a `Polygon3DBox`. A box that uses
+  the painter's own primitive options (`Casing`, `Behind`, `OnTop`, `DepthCue`) stays on the
+  painter until the backend reads them. Without WebGL the painter draws the same box, and is
+  wrong only where a surface crosses itself.
+
+After it, `ComplexPlot3D` draws through `<graphics-3d-box>` (it already builds the box) and the
+older painter in `plot3d.ts` is deleted.
+
+### 9.4 Examples and tests
+
+- New records for the four heads, about a dozen rows each to start: sphere, torus, Möbius strip,
+  helicoid, catenoid, Enneper's surface, Dini's surface, a seashell, the cross-cap, the Roman
+  surface, a figure-eight Klein bottle; a vase, a paraboloid, the pseudosphere and Gabriel's horn
+  by revolution; a bumpy sphere and real spherical harmonics; a helix, a trefoil, a torus knot
+  and Viviani's curve as space curves.
+- Each row states `boxes` (`{head: Graphics3DBox, marks: {Polygon3DBox: 1, Line3DBox: n}, roles:
+  {Surface: 1, Mesh: n}}`), held in Node. No pixel goldens.
+- Sampler tests: the welds and the Euler characteristic above; sphere normals are unit and point
+  outward; a non-finite patch leaves a hole and nothing else.
+- Browser stories on the software renderer, read from pixels: a sphere's silhouette is a circle
+  of the right radius; a torus from above shows the background through its hole; two crossing
+  planes each show on their own side (the case the painter fails); a drag changes the picture
+  with no resample; twenty surfaces on a page use one context.
+- The CI contact sheets cover the rows.
+
+### 9.5 Slices
+
+1. **The mesh and the heads**, drawn by the painter: §9.2 whole, the records, the Node tests. The
+   pages and the gallery gain spheres and tori at once; rows whose surface crosses itself wait
+   for slice 2.
+2. **The WebGL backend** (§9.3) for every 3-D head, with the stories; the self-crossing rows come
+   in; `ComplexPlot3D` moves onto it.
+3. **Surface options** (row 4) are §10.6's slices 1 and 4: `ViewPoint`, `Mesh` in full with
+   `MeshFunctions` and `MeshShading`, `RegionFunction`, `PlotRange` cutting, `Lighting`. Whichever of
+   §9.5 slice 1 and §10.6 slice 1 is built first writes the mesh-line code; the other reuses it.
+4. `ContourPlot3D`, `RegionPlot3D`: a design of their own (marching a field in 3-D).
+
+### 9.6 Decisions (2026-11-28: every lean accepted)
+
+1. **Shared context, copied to a 2-D canvas**, not a context per plot. It costs a copy per frame
+   and buys a page with any number of surfaces.
+2. **Existing 3-D plots become lit.** Once slice 2 lands, `Plot3D` and `ListPlot3D` are shaded
+   from normals over their present colors. They look different, and more like Wolfram's.
+3. **Mesh lines on by default** for the new heads and for `Plot3D`, as in Wolfram.
+4. **`ViewPoint` replaces `Azimuth` and `Elevation` on the heads**, a hard rename, when §10.6
+   slice 1 reads it; the box keeps its own fields. What `ViewPoint` means is §10.7's lean 4.
+5. **The painter stays as the fallback and says nothing** when it draws a self-crossing surface
+   without WebGL.
+6. **`Tube` is not in these slices**; it comes with the round primitives of §10, on the same
+   mesh builder. Knots are drawn as curves until then.
+7. **`ListPointPlot3D` replaces `Type -> "points"`** on `ListPlot3D`.
+8. **After slice 2, the three parametric heads default to one lit `PlotStyle` color**, as
+   Wolfram's do, not the height gradient. A gradient by `z` is arbitrary on a torus or a Klein
+   bottle. In slice 1 the gradient stays the default, because the painter has no lighting and a
+   single flat color cannot be read.
+
+## 10. 3-D heads, options and primitives
+
+Status: **accepted** (2026-11-28, every lean in §10.7). Rows 3 and 4 of §2, the part that sits on §9's mesh and drawer: which heads,
+what each option means, `Graphics3D` as a value, and what a 3-D figure is without a GPU. §9 owns
+the mesh, the sampler and the WebGL backend; where this section names an option §9 already reads,
+it states the full meaning and §9's first slice reads the part it lists.
+
+### 10.1 What Wolfram's examples ask for
+
+Counted over the documentation examples of the symbols we map (the frontier collection of
+2026-11-24, about 54 thousand examples; a count is the number of examples that use the name).
+
+| head | examples | have |
+|---|---|---|
+| `Plot3D` | 639 | yes |
+| `Graphics3D` | 452 | `Line(points)` only |
+| `ComplexPlot3D` | 303 | yes, own element |
+| `ListPlot3D` | 207 | yes |
+| `BarChart3D` | 178 | yes |
+| `ParametricPlot3D` | 94 | §9 |
+| `DiscretePlot3D` | 68 | no |
+| `ContourPlot3D`, `RegionPlot3D` | 22, 19 | no (§9.5 slice 4) |
+| `Histogram3D` | 20 | no |
+| `ListPointPlot3D` | 11 | §9 |
+| `RevolutionPlot3D`, `SphericalPlot3D` | 7, 4 | §9 |
+| `ListLinePlot3D`, `ArrayPlot3D`, `SmoothHistogram3D` | 6 to 7 each | no |
+| the 3-D vector heads, `PieChart3D`, `GraphPlot3D` | 4 or fewer each | no |
+
+Two things follow. The heads we already have carry most of the use, so their **options** are worth
+more than any new head but `ParametricPlot3D`. And `Graphics3D` is the second most used 3-D head
+while we read one primitive of it.
+
+Options, by the examples of a 3-D head that set them:
+
+| option | where | examples |
+|---|---|---|
+| `Mesh` | every surface head | about 330 on `Plot3D`, 95 on `ListPlot3D`, 31 on `ParametricPlot3D` |
+| `PlotRange` | all | about 210 on `Plot3D`; `All` is the commonest value |
+| `PlotLegends`, `ColorFunction`, `PlotStyle` | all | 130 to 160 each on `Plot3D` |
+| `MeshFunctions`, `MeshShading`, `MeshStyle` | surfaces | about 100, 60, 40 on `Plot3D` |
+| `Exclusions` | `Plot3D` | about 90, mostly `None` |
+| `PlotPoints` | surfaces | about 80 |
+| `RegionFunction` | surfaces | about 60 |
+| `BoxRatios` | all | about 60; a triple more often than `Automatic` |
+| `Boxed` | `Graphics3D` | about 90, nearly always `False` |
+| `ViewPoint` | all | about 40; a triple, or `Top`, `Front` |
+| `Lighting` | all | about 40, mostly `"Neutral"` |
+| `Filling` | `Plot3D`, `ListPlot3D` | about 45, mostly `Bottom` |
+| `ExtentSize` | `DiscretePlot3D` | nearly every example |
+
+`Graphics3D` primitives and directives, by its examples that use them: `Sphere` 95, `Cylinder` 73,
+`Polygon` 71, `GraphicsComplex` 68, `Point` 67, `Arrow` 64, `Opacity` 62, `Line` 49, `Cuboid` 45,
+`PointSize` 43, `Arrowheads` 35, `EdgeForm` 30, `Tube` 28, `BSplineCurve` 27, `Specularity` 13,
+`Cone` 7, the transforms 7 each.
+
+### 10.2 The options, read once
+
+One table, `GRAPHICS_3D_OPTIONS`, as today, read through the one options reader, each option
+declared in its head's record and held by the declared-option guard (a declared option changes the
+box or is reported). Surface heads are `Plot3D`, `ListPlot3D`, `ComplexPlot3D` and §9's three.
+
+| option | values read | meaning, and what is ours |
+|---|---|---|
+| `PlotPoints` | `n`, `(nu, nv)` | the sample grid. No `MaxRecursion` yet: the grid is uniform, and the record says so. |
+| `Mesh` | `Automatic`, `None`, `n`, `(nu, nv)`, `All`, `Full` | lines of constant parameter, as `Line3DBox` with role `Mesh`. `n` is n lines each way strictly inside the domain, evenly spaced; `All` every grid line of the sample; `Automatic` 15; `Full` the grid of the data on a list head. A line between grid rows is interpolated along the faces. |
+| `MeshFunctions` | a list of functions of the head's `ColorFunction` arguments | level curves of each function on the mesh, by marching the faces, in place of the parameter lines. `Mesh -> n` then counts levels. |
+| `MeshStyle` | a directive, or one per mesh function | through `lookOf`. |
+| `MeshShading` | a list, or a matrix, of directives or `None` | the bands between mesh lines, cycled; `None` leaves a band out (a hole). Faces are split at the lines, so a band's edge is the line. |
+| `ColorFunction` | a named gradient, a function | arguments scaled to 0..1 unless `ColorFunctionScaling -> False`: `Plot3D` and the list heads (x, y, z); `ParametricPlot3D` (x, y, z, u, v); `SphericalPlot3D` (x, y, z, θ, φ, r); `RevolutionPlot3D` (x, y, z, t, θ, r). A name is applied to scaled z. Written to `VertexColors`. |
+| `PlotStyle` | a directive, or one per surface | the surface's color and opacity when no `ColorFunction` is given; `Opacity` sends it through §9.3's transparent pass. |
+| `PlotRange` | `All`, `Automatic`, `(zmin, zmax)`, the triple of pairs | the box. A face outside it is cut at the box, not dropped whole. `Automatic` trims outliers as the 2-D reader does. |
+| `ClippingStyle` | `None`, `Automatic`, a directive | what stands where the surface was cut: nothing, or a flat cap. |
+| `RegionFunction` | a function of the `ColorFunction` arguments | faces are cut along its zero set; the part where it is false is not drawn. |
+| `Exclusions` | `None`, `Automatic`, a list of equations | faces that cross an excluded curve are left out, so a branch cut is a gap and not a wall. `Automatic` asks the interval compile, as §4 does for curves. |
+| `BoxRatios` | `Automatic`, `(a, b, c)` | the shape of the box. `Automatic` is true scale and the default of §9's heads; `Plot3D` and the list heads keep our present framing, where Wolfram's is `(1, 1, 0.4)`. |
+| `Boxed`, `Axes`, `AxesLabel`, `Ticks`, `PlotLabel` | as the 2-D frame's | the chrome. `Boxed -> False` draws no box edges. |
+| `ViewPoint` | `(x, y, z)`, `Top`, `Bottom`, `Front`, `Back`, `Left`, `Right`, `Above`, `Below` | the direction the camera looks from. While the camera is orthographic the distance is ignored, and the record says so. Replaces `Azimuth` and `Elevation` on the heads (§9.6 lean 4); the box keeps its fields. |
+| `ViewVertical` | `(0, 0, 1)` | any other value is reported. |
+| `ViewProjection` | `"Orthographic"` | `"Perspective"` is reported until the camera has it. |
+| `Lighting` | `Automatic`, `"Neutral"`, `None` | §9.3's table of constants gains named rows; `None` is flat color. A list of light sources is reported. |
+| `Filling` | `Bottom`, `Top`, `Axis`, a number | walls from the surface's boundary to that height, with `FillingStyle`. |
+| `PlotLegends` | `Automatic`, `True`, a list, `"Expressions"` | the color bar for a `ColorFunction`, swatches for several surfaces. |
+| `ScalingFunctions`, `Gpu` | as today | unchanged. |
+
+Not read, and reported by the guard when given: `PlotTheme`, `NormalsFunction`,
+`TextureCoordinateFunction`, `Texture` in a style, `BoundaryStyle` (until `Mesh` in full lands),
+`InterpolationOrder`, `ImageSize`.
+
+### 10.3 `Graphics3D` as a value
+
+`Graphics3D(primitives, options)` becomes what `Graphics` is in §6: a held list read by the same
+two readers. `directive` already carries everything a 3-D look needs but `Specularity` and `Glow`,
+which are read and kept on the look for §9.3's shader and ignored by the painter. `primitivesOf`
+gains a 3-D table beside its plane one, chosen by the head (`Graphics3D`) and not by counting
+coordinates.
+
+- **Flat primitives** lower to the box primitives that exist: `Point`, `Line`, `Polygon`,
+  `Triangle`, `Arrow` (a line with a cone head sized by `Arrowheads`), `Cuboid`, `Text`,
+  `GraphicsComplex` (already the box's own shape, with `VertexColors` and `VertexNormals` passed
+  through), `Parallelepiped`, `Tetrahedron`, `Hexahedron`, `Prism`, `Pyramid`.
+- **Round primitives** lower to meshes built by §9.2's mesh assembly, called with a grid of points
+  and which sides wrap: `Sphere` and `Ball`, `Ellipsoid`, `Cylinder`, `Cone`, `Tube` (a circle swept
+  along a polyline or a `BSplineCurve`, by parallel transport so it does not twist), `Torus`. So a
+  primitive has welded seams and normals for free, and there is one mesh in the code.
+- **Curves**: `BezierCurve` and `BSplineCurve` flatten as in the plane.
+- **Transforms**: `Translate`, `Rotate` (angle and axis), `Scale`, `GeometricTransformation` with a
+  matrix, applied to vertices and to normals.
+- `EdgeForm` and `FaceForm` scope as in the plane; `EdgeForm` on a mesh draws its feature edges
+  (a cuboid's twelve, none on a sphere).
+- The present `Graphics3D(Line(points), Torus -> …, Closed -> …, Clock -> …)` keeps drawing: `Line`
+  is in the table, and the three options, which are ours, stay declared.
+
+Not read: `Inset`, `Texture`, `BSplineSurface`, `InfinitePlane`, `HalfSpace`, the named polyhedra
+beyond the five above (they come with `PolyhedronData`, which is not this lane's). An unread
+primitive is reported under the figure, as in the plane.
+
+`Show` over 3-D layers (`Show(Plot3D(…), Graphics3D(…))`) merges boxes that share a camera. It is
+the 3-D twin of §6.5 and waits for it to be asked for; the frontier shows few such calls.
+
+### 10.4 Thin heads
+
+Each is a rewrite onto a head that exists, with a test holding it to the direct form:
+
+- `ListPointPlot3D`, `ListLinePlot3D`: `Point3DBox` and `Line3DBox` over the data (§9.2 has the
+  first).
+- `DiscretePlot3D(f, (i, a, b), (j, c, d))`: `f` on the integer grid, drawn as `BarChart3D` draws
+  (`ExtentSize -> Full`, the commonest setting) or as stems with points (the default).
+- `Histogram3D(pairs)`: bin, then `BarChart3D`.
+
+Not thin, and not in this section: `ContourPlot3D` and `RegionPlot3D` (§9.5), `ArrayPlot3D`, the
+3-D vector heads, `SmoothHistogram3D`.
+
+### 10.5 Without a GPU
+
+A 3-D figure is its box. Everything in §10.2 and §10.3 is decided in the lowering and written
+into the box (vertices, colors, mesh lines, cut faces), so a host needs only a camera and a way to
+draw triangles and lines.
+
+- **Sampling moves to the one sampler** (§7). `plot-sample.ts` gains the surface plan: a 3-D head's
+  compiled items, grid and domains, as `figurePlanOf` gives for curves. The element, the Node
+  lowering and the prerender call it; the grid code in the 3-D lowering goes.
+- **Node** (`example-boxes`) lowers every 3-D example as today, now through that plan, and holds the
+  `boxes` shape.
+- **Prerender**: the page's first paint of a 3-D example is `graphics3dSvg` of the sampled box at
+  the default camera, in the markup, as `plotPreview` does for curves. The element takes over on
+  upgrade. A surface that crosses itself is drawn wrongly by the painter for that moment only.
+- **Print, and a page without WebGL**: the painter, as §9.3 says.
+- **Terminal**: `graphics3dSvg` through the path that already rasterizes a plane figure where the
+  terminal shows images; elsewhere a surface is a shaded character grid from a depth buffer the
+  size of the cell grid (cheap: it is the box's triangles at 80 by 40), and a `Graphics3D` of
+  lines is drawn as lines. `--figure` chooses as it does for plane plots.
+
+### 10.6 Slices
+
+They interleave with §9.5's; each names what it needs.
+
+1. **Options that need no new drawer**, on the present heads: `PlotPoints`, `Mesh` (`None`, `n`,
+   `All`), `MeshStyle`, `PlotStyle`, `PlotRange` in full with face cutting, `BoxRatios`, `Boxed`,
+   `AxesLabel`, `ViewPoint`, and the surface plan in the one sampler with the prerender's first
+   paint. Needs nothing from §9; lands before or beside §9.5 slice 1 and shares its `Mesh` lines.
+2. **`Graphics3D` as a value**: the flat primitives, transforms and directives on the painter.
+   Needs nothing from §9.
+3. **Round primitives and `Tube`**: needs §9.5 slice 1's mesh assembly; reads well only after
+   slice 2's lighting.
+4. **Surface options in full** (§9.5 slice 3 is this): `MeshFunctions`, `MeshShading`,
+   `RegionFunction`, `Exclusions`, `ClippingStyle`, `Filling`, `Lighting`.
+5. **Thin heads** (§10.4) and the terminal's character surface.
+
+### 10.7 Leans (2026-11-28: every lean accepted)
+
+1. **`Graphics3D` reads its primitives by the head, in the same readers as `Graphics`**, not in a
+   3-D copy of them.
+2. **Round primitives are meshes from §9's assembly**, not analytic shapes in a shader. One mesh,
+   one drawer; a sphere costs a few hundred triangles.
+3. **The height gradient stays the default of `Plot3D` and the list heads**, where z is the value,
+   after lighting lands. (The default of §9's three heads is §9.6's lean.)
+4. **`ViewPoint` is a direction only** while the camera is orthographic, and `ViewProjection ->
+   "Perspective"` is reported, not approximated.
+5. **`Plot3D` keeps our framing** where Wolfram's `BoxRatios` default is `(1, 1, 0.4)`; an explicit
+   `BoxRatios` is honored.
+6. **Faces are cut at `PlotRange`, `RegionFunction` and mesh bands**, not dropped whole. It is more
+   code in the lowering and the only way an edge looks like Wolfram's.
+7. **The prerender paints 3-D with the painter**, accepting a wrong first frame on a self-crossing
+   surface over a blank one.
+8. **The terminal draws a surface as shaded characters** where it cannot show an image.
