@@ -800,7 +800,7 @@ They interleave with §9.5's; each names what it needs.
 Status: **proposed**. `ColorFunction`, `MeshFunctions` and `RegionFunction` take a function of a
 point of the figure (§10.2). This says how one is written, on every head that reads one, the 2-D
 field plots included. §9.5 slice 1 reads `ColorFunction` as one string only (a gradient's name, or
-the name of one of the head's arguments), and nothing here changes that.
+the name of one of the head's arguments), and that holds until this lands.
 
 **The trouble.** A plot's own variables are the ones the call names (`u`, `v`). The point's
 coordinates (`x`, `y`, `z`, and `r` on a spherical or revolution plot) have no name the user gave,
@@ -839,14 +839,22 @@ on every head:
 
 **What a `ColorFunction` returns.** By what its value is:
 
-- a **string** is a gradient's name, applied to the head's default argument (z on a surface), as
-  today; or the name of one of the head's arguments, colored on the default gradient (§9's reading);
+- a **string** is a gradient's name, applied to the head's default argument (z on a surface), and
+  nothing else;
 - an expression or `Function` whose value is a **color** (`Hue(…)`, `RGBColor(…)`, `GrayLevel(…)`,
   `Blend([c1, c2], t)`, a named color) is that color;
 - one whose value is a **number** is placed on the head's default gradient, clamped to 0..1;
 - `ColorData("Magma", t)` places the number `t` on the named gradient. Wolfram writes
   `ColorData["Magma"][t]`, which Epsil has no call syntax for; the two-argument form is ours, and
   the Wolfram transpiler writes and reads the curried one.
+
+**The argument-name string goes.** §9.5 slice 1 reads `ColorFunction -> "u"` as "color by the
+argument the table calls u", whatever the call named it, and `Plot` reads `ColorFunction -> "x"`
+the same way. Beside the expression form that is a second way to say one thing, resolving names
+by another rule: on a call written with `(s, t)` the string `"u"` would work where the expression
+`u` does not. So when this lands the string form is removed, by hard rename in the same slice, on
+the 3-D heads and on `Plot` alike: `ColorFunction -> "x"` becomes `ColorFunction -> x`, and the
+rows that use it are rewritten.
 
 Arguments are scaled to 0..1 over the figure unless `ColorFunctionScaling -> False`, as §10.2
 says; `MeshFunctions` and `RegionFunction` always get them unscaled, as in Wolfram.
@@ -870,3 +878,5 @@ rule, the name table, the shared reader, and the field plots moved onto it. `Col
    number.
 5. The coordinate names are `x`, `y`, `z` and `r`, in English letters; an angle the call did not
    name is reached only by position.
+6. A string is a gradient's name only. The argument-name string (`"u"` on §9's heads, `"x"` and
+   `"y"` on `Plot`) is removed in the slice that lands this, a hard rename to the expression form.
