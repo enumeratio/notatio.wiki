@@ -4,9 +4,10 @@
 
 Status: the first slice, **field plots drawn per pixel** (§3), is built (BL-396, #1331 and #1335;
 approved 2026-11-12 with every lean in §5). The second, **graphics as values** (§6), the **one plot
-sampler** (§7) and **a complex function by its parts** (§8) are built too. **3-D is approved and not
-built** (2026-11-28): §9 is the mesh and the depth-buffered drawer for surfaces that are not height
-fields, §10 the 3-D heads, their options, `Graphics3D` as a value and the hosts without a GPU.
+sampler** (§7) and **a complex function by its parts** (§8) are built too. **3-D is approved** (2026-11-28) and
+its first slices are building: §9 is the mesh and the depth-buffered drawer for surfaces that are
+not height fields, §10 the 3-D heads, their options, `Graphics3D` as a value and the hosts without
+a GPU. §10.8, how an option whose value is a function is written, is proposed.
 
 A survey of what notatio draws, the gap to Wolfram's visualization functions (and
 Sage's where it adds something), and the slices in order. Nothing here adds a math head; plots
@@ -793,3 +794,79 @@ They interleave with §9.5's; each names what it needs.
 7. **The prerender paints 3-D with the painter**, accepting a wrong first frame on a self-crossing
    surface over a blank one.
 8. **The terminal draws a surface as shaded characters** where it cannot show an image.
+
+### 10.8 Options whose value is a function
+
+Status: **proposed**. `ColorFunction`, `MeshFunctions` and `RegionFunction` take a function of a
+point of the figure (§10.2). This says how one is written, on every head that reads one, the 2-D
+field plots included. §9.5 slice 1 reads `ColorFunction` as one string only (a gradient's name, or
+the name of one of the head's arguments), and nothing here changes that.
+
+**The trouble.** A plot's own variables are the ones the call names (`u`, `v`). The point's
+coordinates (`x`, `y`, `z`, and `r` on a spherical or revolution plot) have no name the user gave,
+and the user may have named a parameter `x`. And `parseExpression` refuses a `Function` anywhere,
+so Wolfram's own spelling cannot be typed.
+
+**One spelling, with a way out.** §5's decision 4 stands and becomes the rule for all three options
+on every head:
+
+1. **An expression over names** is the primary form: `RegionFunction -> (x^2 + y^2 < 9)`,
+   `MeshFunctions -> [z, x + y]`, `ColorFunction -> Hue(z)`. The names it may use are the plot's own
+   variables, as the call wrote them, and the head's coordinate names where the call left them free:
+
+   | head | the call's names | coordinate names | a `Function`'s arguments, in order |
+   |---|---|---|---|
+   | `Plot3D`, `ListPlot3D`, `ComplexPlot3D` | its two variables | `z` | x, y, z |
+   | `ParametricPlot3D` | its one or two parameters | `x`, `y`, `z` | x, y, z, u, v |
+   | `SphericalPlot3D` | its two angles | `x`, `y`, `z`, `r` | x, y, z, θ, φ, r |
+   | `RevolutionPlot3D` | its variable, and its angle if named | `x`, `y`, `z`, `r` | x, y, z, t, θ, r |
+   | `ContourPlot`, `DensityPlot`, `RegionPlot` | its two variables | `z`, the field's value | x, y, z |
+
+   A name the call uses for a variable means that variable. On `ParametricPlot3D((…), (x, 0, 1), (v, 0, 1))`
+   an option's `x` is the parameter, and the coordinate is out of reach by name. That is not an
+   error and is not reported: it is what the expression says.
+2. **A `Function` is accepted**, and binds by position, in Wolfram's order (the last column):
+   `ColorFunction -> Function(Hue(c), a, b, c)` colors by the third argument whatever the call's
+   names are. It is the way out of a clash, and what a Wolfram input transpiles to. A `Function`
+   with fewer parameters takes the first ones.
+3. **`parseExpression` lets a `Function` through in one place**: as the value of an option its
+   enclosing head declares, or an entry of that value when it is a list (`MeshFunctions`). It
+   already knows the declared options (`optionsOf`). Anywhere else a lambda stays refused.
+4. **Bound names are bound.** Inside such an option's value, the head's coordinate names and a
+   `Function`'s parameters are not free: they are not wildcards, and a `Manipulate` infers no
+   control from them. One helper says which names an option's value binds on a head, and the
+   reader, the control inference and the compile all ask it.
+
+**What a `ColorFunction` returns.** By what its value is:
+
+- a **string** is a gradient's name, applied to the head's default argument (z on a surface), as
+  today; or the name of one of the head's arguments, colored on the default gradient (§9's reading);
+- an expression or `Function` whose value is a **color** (`Hue(…)`, `RGBColor(…)`, `GrayLevel(…)`,
+  `Blend([c1, c2], t)`, a named color) is that color;
+- one whose value is a **number** is placed on the head's default gradient, clamped to 0..1;
+- `ColorData("Magma", t)` places the number `t` on the named gradient. Wolfram writes
+  `ColorData["Magma"][t]`, which Epsil has no call syntax for; the two-argument form is ours, and
+  the Wolfram transpiler writes and reads the curried one.
+
+Arguments are scaled to 0..1 over the figure unless `ColorFunctionScaling -> False`, as §10.2
+says; `MeshFunctions` and `RegionFunction` always get them unscaled, as in Wolfram.
+
+**One reader.** `regionFunctionOf` (the field plots') becomes the shared reader of a
+function-valued option: given the option's value and the head's name table, the body and the
+names it is over, in order. The field plots, the 3-D heads and the per-pixel shader's margin all
+call it, and the compile of the body is the one a plot's own expression gets.
+
+**Where it lands.** With §10.6 slice 4 (surface options in full), as its first part: the parse
+rule, the name table, the shared reader, and the field plots moved onto it. `ColorFunction` on
+§9's heads gains the expression and `Function` forms in the same slice.
+
+**Leans, open**
+
+1. Expression over names first, `Function` accepted and positional; one rule for the three options
+   on the field plots and the 3-D heads alike.
+2. On a clash the call's name wins, silently; a `Function` reaches the coordinate.
+3. `parseExpression` admits a `Function` only as a declared option's value.
+4. A `ColorFunction` may return a color or a number; `ColorData(name, t)` names the gradient for a
+   number.
+5. The coordinate names are `x`, `y`, `z` and `r`, in English letters; an angle the call did not
+   name is reached only by position.
