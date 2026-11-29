@@ -9,7 +9,7 @@ its first slices are building: §9 is the mesh and the depth-buffered drawer for
 not height fields, §10 the 3-D heads, their options, `Graphics3D` as a value and the hosts without
 a GPU. §10.8, how an option whose value is a function is written, is accepted and not
 built; §11, how a vector field's arrows are scaled, is built (BL-664); §12, contrast for marks
-colored from a gradient, is accepted and not built.
+colored from a gradient, is built for the plot and chart drawers (BL-673).
 
 A survey of what notatio draws, the gap to Wolfram's visualization functions (and
 Sage's where it adds something), and the slices in order. Nothing here adds a math head; plots
@@ -915,7 +915,9 @@ predator-prey) come back with it.
 
 ## 12. A mark colored from a gradient keeps contrast with the page
 
-Status: **accepted** (2026-11-28); not built (BL-673).
+Status: **built** for the plot and chart drawers (BL-673, #1516; accepted 2026-11-28). Not reached yet:
+the 3-D painter's gradient-colored points, contour lines drawn by the per-pixel shader, and a color
+bar beside marks (none exists).
 
 **The trouble.** A gradient runs from a dark end to a pale one. A thin mark drawn in the dark end is
 lost on a dark page, and one drawn in the pale end is lost on a light page. With a vector field's
