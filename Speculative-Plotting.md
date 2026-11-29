@@ -7,8 +7,9 @@ approved 2026-11-12 with every lean in §5). The second, **graphics as values** 
 sampler** (§7) and **a complex function by its parts** (§8) are built too. **3-D is approved** (2026-11-28) and
 its first slices are building: §9 is the mesh and the depth-buffered drawer for surfaces that are
 not height fields, §10 the 3-D heads, their options, `Graphics3D` as a value and the hosts without
-a GPU. §10.8, how an option whose value is a function is written, and §11, how a vector field's
-arrows are scaled, are accepted and not built.
+a GPU. §10.8, how an option whose value is a function is written, is accepted and not
+built; §11, how a vector field's arrows are scaled, is built (BL-664); §12, contrast for marks
+colored from a gradient, is accepted and not built.
 
 A survey of what notatio draws, the gap to Wolfram's visualization functions (and
 Sage's where it adds something), and the slices in order. Nothing here adds a math head; plots
@@ -884,7 +885,7 @@ rule, the name table, the shared reader, and the field plots moved onto it. `Col
 
 ## 11. How a vector field's arrows are scaled
 
-Status: **accepted** (2026-11-28); not built (BL-664). Row 5 of §2, the part that decides what a
+Status: **built** (BL-664, #1513; accepted 2026-11-28). Row 5 of §2, the part that decides what a
 `VectorPlot` looks like by default.
 
 **The trouble.** An arrow's length and its color were both |F| over the largest |F| on the sample
@@ -911,3 +912,38 @@ field and a predator-prey field all drew as almost nothing.
 Every existing `VectorPlot` drawing changes with the default, and their records' arrow counts with
 it, since no arrow is dropped for being short. The rows held out for this (dipole, van der Pol,
 predator-prey) come back with it.
+
+## 12. A mark colored from a gradient keeps contrast with the page
+
+Status: **accepted** (2026-11-28); not built (BL-673).
+
+**The trouble.** A gradient runs from a dark end to a pale one. A thin mark drawn in the dark end is
+lost on a dark page, and one drawn in the pale end is lost on a light page. With a vector field's
+magnitude carried by color alone (§11), the weak part of a field with a pole is nearly all at the
+low end, and in the dark theme it is faint. Low bars colored from "Magma" vanish the same way, and
+so do the lowest lines of an unfilled contour plot.
+
+**Why the box cannot fix it.** One box serves both themes, and its colors are resolved when it is
+built. The terminal reads them as channels, and the records' shapes hold them. So the box keeps
+the gradient's own color.
+
+**The rule.**
+
+- The box says which of a mark's colors are values on the plot's gradient.
+- The SVG drawer writes such a color mixed a fixed share toward the page's foreground
+  (`color-mix` with the foreground variable the plot's chrome already uses). On a dark page that
+  lifts the dark end, on a light page it deepens the pale end, and the middle moves little. The
+  share is one named constant, judged on the contact sheets.
+- The terminal, and any host without a page, draws the gradient's own color.
+- **Marks, not areas.** It applies to arrows, streamlines, unfilled contour lines, points, curve
+  segments colored by `ColorFunction`, and bars colored from a gradient. A density raster, a filled
+  contour band and a region's fill are areas: their color is the data, and they stay plain.
+- **A legend follows what it explains.** A color bar beside marks is drawn with the same mix,
+  through the same helper, so it cannot drift from them; beside an area it stays the plain gradient.
+
+Set aside: a gradient per theme (the box would have to know the theme); using only the middle of
+the gradient (its low end is still dark, and the range shrinks everywhere); an outline in the
+foreground (no help to a hairline arrow); a mix toward gray (washes the whole gradient).
+
+The 3-D painter's points colored by a `ColorFunction` take the same rule when the 3-D files are
+free.
