@@ -941,9 +941,13 @@ the gradient's own color.
 - **A legend follows what it explains.** A color bar beside marks is drawn with the same mix,
   through the same helper, so it cannot drift from them; beside an area it stays the plain gradient.
 
+- **A bar is bounded.** A bar colored from a gradient also gets a hairline outline in the page's
+  foreground. A gradient that ends in black (Magma) leaves its lowest bar the color of a dark page
+  even after the mix, and a filled bar, unlike a hairline, can carry an outline.
+
 Set aside: a gradient per theme (the box would have to know the theme); using only the middle of
 the gradient (its low end is still dark, and the range shrinks everywhere); an outline in the
-foreground (no help to a hairline arrow); a mix toward gray (washes the whole gradient).
+foreground for every mark (no help to a hairline arrow; bars take one, above); a mix toward gray (washes the whole gradient).
 
 The 3-D painter's points colored by a `ColorFunction` take the same rule when the 3-D files are
 free.
