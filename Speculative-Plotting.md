@@ -916,8 +916,9 @@ predator-prey) come back with it.
 ## 12. A mark colored from a gradient keeps contrast with the page
 
 Status: **built** for the plot and chart drawers (BL-673, #1516; accepted 2026-11-28). Not reached yet:
-the 3-D painter's gradient-colored points, contour lines drawn by the per-pixel shader, and a color
-bar beside marks (none exists).
+the 3-D painter's gradient-colored points, and a color bar beside marks (none exists). The per-pixel
+shader needs nothing: it draws only implicit curves and region edges, in series colors, which the rule
+leaves alone; level lines on the gradient are always drawn by the box.
 
 **The trouble.** A gradient runs from a dark end to a pale one. A thin mark drawn in the dark end is
 lost on a dark page, and one drawn in the pale end is lost on a light page. With a vector field's
