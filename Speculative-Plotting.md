@@ -7,7 +7,8 @@ approved 2026-11-12 with every lean in §5). The second, **graphics as values** 
 sampler** (§7) and **a complex function by its parts** (§8) are built too. **3-D is approved** (2026-11-28) and
 its first slices are building: §9 is the mesh and the depth-buffered drawer for surfaces that are
 not height fields, §10 the 3-D heads, their options, `Graphics3D` as a value and the hosts without
-a GPU. §10.8, how an option whose value is a function is written, is proposed.
+a GPU. §10.8, how an option whose value is a function is written, and §11, how a vector field's
+arrows are scaled, are accepted and not built.
 
 A survey of what notatio draws, the gap to Wolfram's visualization functions (and
 Sage's where it adds something), and the slices in order. Nothing here adds a math head; plots
@@ -797,7 +798,7 @@ They interleave with §9.5's; each names what it needs.
 
 ### 10.8 Options whose value is a function
 
-Status: **proposed**. `ColorFunction`, `MeshFunctions` and `RegionFunction` take a function of a
+Status: **accepted** (2026-11-28, every lean below); not built. `ColorFunction`, `MeshFunctions` and `RegionFunction` take a function of a
 point of the figure (§10.2). This says how one is written, on every head that reads one, the 2-D
 field plots included. §9.5 slice 1 reads `ColorFunction` as one string only (a gradient's name, or
 the name of one of the head's arguments), and that holds until this lands.
@@ -868,7 +869,7 @@ call it, and the compile of the body is the one a plot's own expression gets.
 rule, the name table, the shared reader, and the field plots moved onto it. `ColorFunction` on
 §9's heads gains the expression and `Function` forms in the same slice.
 
-**Leans, open**
+**Leans (2026-11-28: every lean accepted)**
 
 1. Expression over names first, `Function` accepted and positional; one rule for the three options
    on the field plots and the 3-D heads alike.
@@ -880,3 +881,33 @@ rule, the name table, the shared reader, and the field plots moved onto it. `Col
    name is reached only by position.
 6. A string is a gradient's name only. The argument-name string (`"u"` on §9's heads, `"x"` and
    `"y"` on `Plot`) is removed in the slice that lands this, a hard rename to the expression form.
+
+## 11. How a vector field's arrows are scaled
+
+Status: **accepted** (2026-11-28); not built (BL-664). Row 5 of §2, the part that decides what a
+`VectorPlot` looks like by default.
+
+**The trouble.** An arrow's length and its color were both |F| over the largest |F| on the sample
+grid, and an arrow under 0.4 px was dropped. One sample near a pole sets the largest, so the rest
+of the field is dots, and the color ramp is spent on that one sample. A dipole, the van der Pol
+field and a predator-prey field all drew as almost nothing.
+
+**The default: one length, magnitude in color.**
+
+- `VectorScaling -> None` is the default: every arrow is the same length, about nine tenths of its
+  cell, and shows direction; magnitude is read from color. It is how Wolfram's `VectorPlot` draws.
+- `VectorColorFunction -> Automatic` is the default: |F| on the gradient, whose top is the 95th
+  percentile of |F| over the samples and not the largest, so a pole takes the top color and the
+  rest of the field still spans the ramp. `VectorColorFunction -> None` draws one color. A
+  gradient's name picks the ramp, as `ColorFunction -> name` still does.
+- `VectorScaling -> Automatic`: length proportional to |F| up to that same cap, full length past
+  it, and never under a fifth of full, so a slow region still shows its direction.
+  `VectorScaling -> "Linear"` is strictly proportional to the largest, the old drawing.
+- `VectorPoints -> n | (nx, ny)` is the arrow grid, and `StreamPoints -> n` the seeds of a
+  `StreamPlot`; `N` stays read on both.
+- A zero vector draws nothing in every mode: it has no direction.
+- `StreamPlot` and the two list heads take the color rule and nothing else.
+
+Every existing `VectorPlot` drawing changes with the default, and their records' arrow counts with
+it, since no arrow is dropped for being short. The rows held out for this (dipole, van der Pol,
+predator-prey) come back with it.
