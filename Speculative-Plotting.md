@@ -915,8 +915,8 @@ predator-prey) come back with it.
 
 ## 12. A mark colored from a gradient keeps contrast with the page
 
-Status: **built** for the plot and chart drawers (BL-673, #1516; accepted 2026-11-28). Not reached yet:
-the 3-D painter's gradient-colored points, and a color bar beside marks (none exists). The per-pixel
+Status: **built** for the plot and chart drawers (BL-673, #1516; accepted 2026-11-28). The color bar beside marks is
+BL-673d (#1525). Not reached yet: the 3-D painter's gradient-colored points. The per-pixel
 shader needs nothing: it draws only implicit curves and region edges, in series colors, which the rule
 leaves alone; level lines on the gradient are always drawn by the box.
 
@@ -943,6 +943,15 @@ the gradient's own color.
   contour band and a region's fill are areas: their color is the data, and they stay plain.
 - **A legend follows what it explains.** A color bar beside marks is drawn with the same mix,
   through the same helper, so it cannot drift from them; beside an area it stays the plain gradient.
+  `PlotLegends -> Automatic` (or `True`) asks for the bar on `ContourPlot`, `ListContourPlot`,
+  `VectorPlot`, `StreamPlot`, `ListVectorPlot` and `ListStreamPlot`, as it does on `DensityPlot`:
+  - beside contour lines it is the whole gradient from the least sampled value to the greatest, the
+    scale each line's color is read on;
+  - beside filled bands it shows each band at its own height, so unevenly spaced `Contours` read true;
+  - beside arrows or streamlines it runs from 0 to the color cap (§11), above which every mark is the
+    top color; a field drawn in one color (`VectorColorFunction -> None`) has no bar.
+
+  The box says whether its bar keys marks, and only the bar's two ends are numbered, as on `DensityPlot`.
 
 - **A bar is bounded.** A bar colored from a gradient also gets a hairline outline in the page's
   foreground. A gradient that ends in black (Magma) leaves its lowest bar the color of a dark page
