@@ -883,6 +883,13 @@ rule, the name table, the shared reader, and the field plots moved onto it. `Col
 6. A string is a gradient's name only. The argument-name string (`"u"` on §9's heads, `"x"` and
    `"y"` on `Plot`) is removed in the slice that lands this, a hard rename to the expression form.
 
+**`Reverse` goes with it (ruled 2026-11-30).** The option `Reverse`, which flips the color scale on
+`ArrayPlot`, `DensityPlot`, `Plot` and `ComplexPlot`, shares its name with a head, and a name is a head
+or an option, never both. It is retired by codemod, with no alias, when this section is built: a
+reversed gradient is written in `ColorFunction`'s own value, in whatever form Wolfram spells it
+(checked on a kernel first; `ColorData(("Viridis", "Reverse"))` is one candidate). Retiring the
+argument-name string frees the pair form for it.
+
 ## 11. How a vector field's arrows are scaled
 
 Status: **built** (BL-664, #1513; accepted 2026-11-28). Row 5 of §2, the part that decides what a
